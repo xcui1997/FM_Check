@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chapter 9: Earthquakes &amp; Source Theory | Interactive Seismology Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e40af'/%3E%3Cpath d='M3 17h6l3-9 5 17 4-13 2 5h6' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,12 +67,44 @@
     input[type="range"].accent-amber::-webkit-slider-thumb { background: #D97706; }
     canvas {
       display: block;
-      touch-action: none;
+      touch-action: pan-y;
     }
+    #canvas-mt-3d { touch-action: none; }
     .card-academic {
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
       box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+    }
+    /* Keep the lab switcher usable on small screens and at large zoom. */
+    [data-labs] { gap: 8px; }
+    [data-labs] > * { display: flex; align-items: center; justify-content: center; min-height: 32px; text-align: center; line-height: 1.35; border-radius: 8px; }
+    @media (max-width: 1023px), (max-height: 650px) {
+      header.sticky { position: static; }
+    }
+    @media (max-width: 680px) {
+      nav[data-labs] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+      nav[data-labs] > * { padding: 6px 5px; min-height: 35px; text-wrap: balance; }
+      nav[data-labs] > :last-child { grid-column: 1 / -1; }
+    }
+    header [aria-pressed=true][id^=btn-lang-] { color: #fff; background: #0f172a; }
+    header [id^=btn-lang-] { padding: 5px 10px; font-weight: 600; border-radius: 7px; }
+
+    #section-navigation { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; }
+    #section-navigation button { justify-content: center; text-align: left; line-height: 1.35; white-space: normal; text-wrap: balance; }
+    #section-navigation button > span:first-child { flex-shrink: 0; }
+    .tab-short { display: none; }
+    @media (max-width: 1023px) {
+      .tab-long { display: none; }
+      .tab-short { display: inline; }
+      #section-navigation button { min-height: 36px; font-size: 12px; padding: 5px 3px; gap: 5px; }
+    }
+    @media (max-width: 680px) {
+      #section-navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding-block: 5px; }
+      #section-navigation button { justify-content: flex-start; border-radius: 7px; }
+      #section-navigation button > span:first-child { width: 17px; height: 17px; font-size: 11px; }
+    }
+    @media (max-width: 365px) {
+      #section-navigation button { font-size: 11px; gap: 3px; }
     }
   </style>
 </head>
@@ -122,11 +155,12 @@
       </div>
     </div>
 
-    <nav id="lab-navigation" aria-label="互动实验" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
+    <nav data-labs id="lab-navigation" aria-label="互动实验" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
       <a href="./index.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Focal Mechanisms" data-zh="三维震源机制">三维震源机制</a>
       <a href="./section_9_1_green_s_functions_the_moment_tensor_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Green’s Functions &amp; Moment Tensor" data-zh="格林函数与地震矩张量">格林函数与地震矩张量</a>
-      <span aria-current="page" class="rounded-lg px-2.5 py-1.5 bg-blue-100 text-blue-800" data-en="Chapter 9: Source Theory" data-zh="第 9 章：震源理论">第 9 章：震源理论</span>
+      <span aria-current="page" class="rounded-lg px-2.5 py-1.5 bg-blue-100 text-blue-800" data-en="Chapter 9 · Source Theory" data-zh="第 9 章 · 震源理论">第 9 章 · 震源理论</span>
       <a href="./section_9_4_9_7_magnitude_saturation_source_spectra_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Magnitude Saturation &amp; Source Spectra" data-zh="震级饱和与震源谱">震级饱和与震源谱</a>
+      <a href="./finite_fault_inversion_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Finite-Fault Inversion" data-zh="有限断层反演">有限断层反演</a>
     </nav>
 
     <!-- 5-Module Navigation Tabs -->
@@ -134,27 +168,32 @@
       <button type="button" onclick="switchTab('tab-directivity')" id="btn-tab-directivity"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-blue-600 text-blue-700 bg-blue-50/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center text-xs font-mono">1</span>
-        <span data-en="9.4.1 Directivity" data-zh="9.4.1 破裂方向性">9.4.1 破裂方向性</span>
+        <span class="tab-long" data-en="9.4.1 Directivity" data-zh="9.4.1 破裂方向性">9.4.1 破裂方向性</span>
+        <span class="tab-short" data-en="Directivity" data-zh="方向性">方向性</span>
       </button>
       <button type="button" onclick="switchTab('tab-spectra')" id="btn-tab-spectra"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-mono">2</span>
-        <span data-en="9.4.2 &amp; 9.7 Spectra &amp; Saturation" data-zh="9.4.2 &amp; 9.7 震源谱与震级饱和">9.4.2 &amp; 9.7 震源谱与震级饱和</span>
+        <span class="tab-long" data-en="9.4.2 &amp; 9.7 Spectra &amp; Saturation" data-zh="9.4.2 &amp; 9.7 震源谱与震级饱和">9.4.2 &amp; 9.7 震源谱与震级饱和</span>
+        <span class="tab-short" data-en="Spectra" data-zh="震源谱">震源谱</span>
       </button>
       <button type="button" onclick="switchTab('tab-nondc')" id="btn-tab-nondc"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-mono">3</span>
-        <span data-en="9.1 &amp; 9.2 Non-DC &amp; Hudson" data-zh="9.1 &amp; 9.2 矩张量分解与非双力偶">9.1 &amp; 9.2 矩张量分解与非双力偶</span>
+        <span class="tab-long" data-en="9.1 &amp; 9.2 Non-DC &amp; Hudson" data-zh="9.1 &amp; 9.2 矩张量分解与非双力偶">9.1 &amp; 9.2 矩张量分解与非双力偶</span>
+        <span class="tab-short" data-en="Non-DC" data-zh="非双力偶">非双力偶</span>
       </button>
       <button type="button" onclick="switchTab('tab-scaling')" id="btn-tab-scaling"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-mono">4</span>
-        <span data-en="9.5 Scaling &amp; Stress Drop" data-zh="9.5 自相似标度与应力降">9.5 自相似标度与应力降</span>
+        <span class="tab-long" data-en="9.5 Scaling &amp; Stress Drop" data-zh="9.5 自相似标度与应力降">9.5 自相似标度与应力降</span>
+        <span class="tab-short" data-en="Scaling" data-zh="标度律">标度律</span>
       </button>
       <button type="button" onclick="switchTab('tab-egf')" id="btn-tab-egf"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-mono">5</span>
-        <span data-en="9.4.3 EGF Deconvolution" data-zh="9.4.3 经验格林函数反褶积">9.4.3 经验格林函数反褶积</span>
+        <span class="tab-long" data-en="9.4.3 EGF Deconvolution" data-zh="9.4.3 经验格林函数反褶积">9.4.3 经验格林函数反褶积</span>
+        <span class="tab-short" data-en="EGF" data-zh="经验格林函数">经验格林函数</span>
       </button>
     </nav>
   </header>
@@ -489,7 +528,7 @@
                 <span data-en="Tensile Crack" data-zh="火山张裂">火山张裂</span>
               </button>
               <button type="button" onclick="setNonDCPreset('mixed')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold transition">
-                <span data-en="ISO+DC+CLVD" data-zh="混合非DC">混合非DC</span>
+                <span data-en="ISO + DC + CLVD" data-zh="混合非DC">混合非DC</span>
               </button>
             </div>
 
@@ -693,7 +732,7 @@
               <span class="text-slate-700" data-en="Static Stress Drop Δσ (Log)" data-zh="静态应力降 Δσ (对数滑块)">静态应力降 Δσ (对数滑块)</span>
               <span id="scl-val-ds" class="font-mono text-sm text-amber-700 font-bold">3.0 MPa</span>
             </div>
-            <input type="range" id="scl-ds" min="-1" max="2" step="0.05" value="0.477" class="w-full accent-amber" oninput="updateScalingParams()">
+            <input type="range" id="scl-ds" min="-1" max="2" step="0.001" value="0.477" class="w-full accent-amber" oninput="updateScalingParams()">
             <div class="flex justify-between text-[10px] text-slate-400 font-mono">
               <span>0.1 MPa (tsunami)</span><span>3 MPa (global avg)</span><span>100 MPa (intraplate)</span>
             </div>
@@ -745,9 +784,9 @@
                 自适应等比例尺度对比：破裂断层 vs. 现实地理参照与位错标尺
               </h3>
               <p class="text-xs text-slate-500"
-                data-en="Reference landmark automatically switches among Football Field, Manhattan/City, and Taiwan/San Andreas as rupture grows."
-                data-zh="右侧绿色参照物随震级自动切换为足球场 (105m)、北京四环/曼哈顿岛 (20km) 或台湾岛/圣安德烈斯断层 (400km)。">
-                右侧绿色参照物随震级自动切换为足球场 (105m)、北京四环/曼哈顿岛 (20km) 或台湾岛/圣安德烈斯断层 (400km)。
+                data-en="Reference landmark automatically switches among a soccer field, Manhattan Island, and Taiwan as rupture grows."
+                data-zh="右侧绿色参照物随震级自动切换为足球场 (105m)、曼哈顿岛 (21.6 km) 或台湾岛 (394 km)。">
+                右侧绿色参照物随震级自动切换为足球场 (105m)、曼哈顿岛 (21.6 km) 或台湾岛 (394 km)。
               </p>
             </div>
           </div>
@@ -1034,8 +1073,21 @@
       document.getElementById('header-eq-math').innerHTML = info.math;
     }
 
+    // Direct links may select a language. Carry it through to the other labs.
+    function syncLabLanguage(lang) {
+      document.querySelectorAll('[data-labs] a').forEach(link => { link.search = '?lang=' + lang; });
+      if (location.protocol === 'file:') return;
+      const url = new URL(location.href);
+      if (url.searchParams.get('lang') !== lang) {
+        url.searchParams.set('lang', lang);
+        history.replaceState(history.state, '', url);
+      }
+    }
+
     window.setLanguage = function(lang) {
       state.lang = (lang === 'en') ? 'en' : 'zh';
+      document.title = lang === 'zh' ? '第 9 章 · 震源理论 · 互动实验' : 'Chapter 9 · Source Theory · Interactive Lab';
+      syncLabLanguage(state.lang);
       document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-CN';
       document.getElementById('lab-navigation').setAttribute('aria-label', state.lang === 'en' ? 'Interactive labs' : '互动实验');
       document.getElementById('section-navigation').setAttribute('aria-label', state.lang === 'en' ? 'Lab sections' : '实验模块');
@@ -1057,7 +1109,9 @@
       });
 
       updateHeaderEquation();
-      updateDirRegimeBadge();
+      updatePauseLabel();
+      resizeAllCanvases();
+      updateDirectivityParams();
       renderActiveTab();
     };
 
@@ -1117,7 +1171,7 @@
       ids.forEach(id => {
         const c = document.getElementById(id);
         if (!c || !c.parentElement) return;
-        const rect = c.parentElement.getBoundingClientRect();
+        const rect = c.getBoundingClientRect();
         if (rect.width > 10 && rect.height > 10) {
           c.width = Math.floor(rect.width * dpr);
           c.height = Math.floor(rect.height * dpr);
@@ -1174,7 +1228,7 @@
       state.dir.vrRatio = parseFloat(document.getElementById('dir-vr').value);
       state.dir.length = parseFloat(document.getElementById('dir-len').value);
       state.dir.riseTime = parseFloat(document.getElementById('dir-rise').value);
-      document.getElementById('dir-val-vr').textContent = state.dir.vrRatio.toFixed(2) + (state.dir.vrRatio > 1.001 ? ' (Supershear!)' : '');
+      document.getElementById('dir-val-vr').textContent = state.dir.vrRatio.toFixed(2) + (state.dir.vrRatio > 1.001 ? (state.lang === 'zh' ? ' (超剪切)' : ' (Supershear)') : '');
       document.getElementById('dir-val-len').textContent = state.dir.length.toFixed(0) + ' km';
       document.getElementById('dir-val-rise').textContent = state.dir.riseTime.toFixed(1) + ' s';
       updateDirRegimeBadge();
@@ -1185,22 +1239,20 @@
     function triggerDirectivityQuake() {
       state.dir.animTime = 0.0;
       state.dir.playing = true;
-      const pauseBtn = document.getElementById('btn-dir-pause');
-      if (pauseBtn) {
-        pauseBtn.innerHTML = state.lang === 'zh' ? '暂停' : 'Pause';
-      }
+      updatePauseLabel();
       drawDirectivityMap();
       drawDirectivityPulses();
     }
 
+    function updatePauseLabel() {
+      document.getElementById('btn-dir-pause').textContent = state.dir.playing
+        ? (state.lang === 'zh' ? '暂停' : 'Pause')
+        : (state.lang === 'zh' ? '继续' : 'Resume');
+    }
+
     function toggleDirPause() {
       state.dir.playing = !state.dir.playing;
-      const pauseBtn = document.getElementById('btn-dir-pause');
-      if (pauseBtn) {
-        pauseBtn.innerHTML = state.dir.playing
-          ? (state.lang === 'zh' ? '暂停' : 'Pause')
-          : (state.lang === 'zh' ? '继续' : 'Resume');
-      }
+      updatePauseLabel();
     }
 
     // Normalized boxcar convolution -> trapezoidal pulse of exact unit area
@@ -1565,7 +1617,7 @@
       stations.forEach((st, idx) => {
         const res = results[idx];
         const yBase = rowH * (idx + 0.84);
-        const ampH = rowH * 0.56;
+        const ampH = rowH * (w < 490 ? 0.42 : 0.56);
 
         // Subtle highlight if this station sits on the Mach Cone
         if (res.isMach) {
@@ -1618,9 +1670,9 @@
         ctx.font = '600 10.5px "JetBrains Mono", monospace';
         ctx.textAlign = 'right';
         ctx.fillText(
-          `Td=${res.td.toFixed(1)}s  |  Peak=${res.peak.toFixed(2)}  |  Area=${res.area.toFixed(2)}`,
+          `Td=${res.td.toFixed(1)}s   Peak=${res.peak.toFixed(2)}   Area=${res.area.toFixed(2)}`,
           w - padR - 2,
-          rowH * idx + 18
+          rowH * idx + (w < 490 ? 33 : 18), plotW - 2
         );
       });
 
@@ -2073,7 +2125,7 @@
       const d1 = l1 - mIsoVal, d2 = l2 - mIsoVal, d3 = l3 - mIsoVal;
       const mMaxDev = Math.max(Math.abs(d1), Math.abs(d3));
 
-      let pIso = 0, pDC = 100, pCLVD = 0;
+      let pIso = 0, pDC = 0, pCLVD = 0;
       const denom = Math.abs(mIsoVal) + mMaxDev;
       if (denom > 1e-6) {
         pIso = (Math.abs(mIsoVal) / denom) * 100;
@@ -2092,7 +2144,8 @@
       // Hudson (T, k)
       nd.k = denom > 1e-6 ? mIsoVal / denom : 0;
       nd.T = mMaxDev > 1e-6 ? (2 * d2) / mMaxDev : 0;
-      document.getElementById('ndc-tk-badge').textContent = `T=${nd.T.toFixed(2)}, k=${nd.k.toFixed(2)}`;
+      nd.zero = denom <= 1e-6;
+      document.getElementById('ndc-tk-badge').textContent = nd.zero ? 'T=—, k=—' : `T=${nd.T.toFixed(2)}, k=${nd.k.toFixed(2)}`;
 
       drawMT3D();
       drawNonDCBeachball();
@@ -2268,7 +2321,7 @@
       ctx.clearRect(0, 0, w, h);
 
       const cx = w * 0.5, cy = h * 0.5;
-      const rx = w * 0.36, ry = h * 0.38;
+      const rx = Math.max(1, Math.min(w * 0.36, w / 2 - 43)), ry = h * 0.38;
       const toPx = (u, v) => ({ x: cx + u * rx, y: cy - v * ry });
 
       // Diamond boundary |u| + |v| = 1
@@ -2315,6 +2368,7 @@
       });
 
       // Current Source (u, v) = (T*(1-|k|), k)
+      if (state.nondc.zero) { ctx.restore(); return; }
       const u = state.nondc.T * (1 - Math.abs(state.nondc.k));
       const v = state.nondc.k;
       const cur = toPx(u, v);
@@ -2352,7 +2406,7 @@
 
     function setScalePreset(mw, dsMPa) {
       document.getElementById('scl-mw').value = mw;
-      document.getElementById('scl-ds').value = Math.log10(dsMPa).toFixed(2);
+      document.getElementById('scl-ds').value = Math.log10(dsMPa).toFixed(3);
       updateScalingParams();
     }
 
@@ -2400,14 +2454,14 @@
         };
       } else if (diamKm < 65) {
         ref = {
-          nameZh: '北京四环路尺度 (~18 km × 15 km)', nameEn: 'Manhattan Island (21.6 km × 3.7 km)',
+          nameZh: '曼哈顿岛 (21.6 km × 3.7 km)', nameEn: 'Manhattan Island (21.6 km × 3.7 km)',
           lenKm: 21.6, widKm: 3.7,
           viewKm: Math.max(26, diamKm * 1.9),
           shape: 'island'
         };
       } else {
         ref = {
-          nameZh: '台湾岛尺度 (394 km × 144 km)', nameEn: 'Taiwan / San Andreas Segment (394 km)',
+          nameZh: '台湾岛尺度 (394 km × 144 km)', nameEn: 'Taiwan (394 km × 144 km)',
           lenKm: 394, widKm: 144,
           viewKm: Math.max(430, diamKm * 1.5),
           shape: 'taiwan'
@@ -2415,8 +2469,8 @@
       }
 
       const pxPerKm = Math.min(w * 0.65, h * 0.72) / ref.viewKm;
-      const leftCx = w * 0.34, cy = h * 0.50;
-      const rightCx = w * 0.72;
+      const leftCx = w * 0.29, cy = h * 0.40;
+      const rightCx = w * 0.76;
 
       // Fault patch on left (equivalent circle + 2:1 rectangle of same area)
       const rPx = (diamKm * 0.5) * pxPerKm;
@@ -2456,7 +2510,7 @@
       ctx.font = 'bold 11.5px "Inter", "Noto Sans SC", sans-serif';
       ctx.textAlign = 'center';
       const dimLbl = diamKm >= 1 ? `${diamKm.toFixed(1)} km` : `${(diamKm*1000).toFixed(0)} m`;
-      ctx.fillText((state.lang === 'zh' ? '断层破裂区 ' : 'Rupture ') + `2r = ${dimLbl}`, leftCx, cy + Math.max(rPx, rectH/2) + 18);
+      ctx.fillText('2r = ' + dimLbl, leftCx, cy + Math.max(rPx, rectH/2) + 18);
 
       // Geographic reference on right
       const refW = ref.widKm * pxPerKm;
@@ -2490,7 +2544,11 @@
 
       ctx.fillStyle = '#065F46';
       ctx.font = 'bold 11px "Inter", "Noto Sans SC", sans-serif';
-      ctx.fillText(state.lang === 'zh' ? ref.nameZh : ref.nameEn, rightCx, cy + Math.max(refH/2, 40) + 18);
+      const refName = state.lang === 'zh' ? ref.nameZh : ref.nameEn;
+      const [name, dimensions] = refName.split(' (');
+      const refY = cy + Math.max(refH/2, 40) + 18;
+      ctx.fillText(name, rightCx, refY);
+      ctx.fillText(dimensions.slice(0,-1), rightCx, refY + 15, w * .46);
 
       // Bottom Slip D̄ Comparison Bar
       const barY = h - 38;
@@ -2500,19 +2558,11 @@
       ctx.fillRect(14, barY - 12, w - 28, 38);
       ctx.strokeRect(14, barY - 12, w - 28, 38);
 
-      const slipCmp = ph.slipMeters < 0.05
-        ? (state.lang === 'zh' ? '≈ 硬币厚度 (数厘米)' : '≈ Coin / Finger width')
-        : ph.slipMeters < 1.0
-        ? (state.lang === 'zh' ? '≈ 膝盖到腰部高度' : '≈ Knee to Waist height')
-        : ph.slipMeters < 5.0
-        ? (state.lang === 'zh' ? '≈ 一至两层楼房高度' : '≈ 1–2 Story Building')
-        : (state.lang === 'zh' ? '≈ 3~10 层大楼级巨型错动！' : '≈ Multi-Story Building Offset!');
-
       ctx.fillStyle = '#0F172A';
       ctx.font = 'bold 11.5px "Inter", "Noto Sans SC", sans-serif';
-      ctx.textAlign = 'left';
-      const slipStr = ph.slipMeters >= 0.1 ? `${ph.slipMeters.toFixed(2)} m` : `${(ph.slipMeters*100).toFixed(1)} cm`;
-      ctx.fillText((state.lang === 'zh' ? `平均错距 D̄ = ${slipStr}  ` : `Average Slip D̄ = ${slipStr}  `) + slipCmp, 24, barY + 11);
+      ctx.textAlign = 'center';
+      const slipStr = ph.slipMeters >= 0.1 ? ph.slipMeters.toFixed(2) + ' m' : (ph.slipMeters*100).toFixed(1) + ' cm';
+      ctx.fillText((state.lang === 'zh' ? '平均错距 D̄ = ' : 'Average slip D̄ = ') + slipStr, w/2, barY + 11);
 
       ctx.restore();
     }
@@ -2530,7 +2580,7 @@
 
       const padL = 52, padR = 18, padT = 22, padB = 38;
       const plotW = w - padL - padR, plotH = h - padT - padB;
-      const logRMin = 2.0, logRMax = 5.6; // 100 m to 400 km
+      const logRMin = 1.9, logRMax = 6.0; // Include both slider extremes.
       const logMMin = 13.5, logMMax = 23.5;
 
       const xOf = lr => padL + ((lr - logRMin) / (logRMax - logRMin)) * plotW;
@@ -2573,11 +2623,11 @@
         // Label near top or right edge
         const rLabel = Math.pow(Math.pow(10, 22.4) / ((16/7)*ds*1e6), 1/3);
         const lrLbl = Math.log10(rLabel);
-        if (lrLbl > logRMin + 0.2 && lrLbl < logRMax - 0.1) {
+        if (ds === 3 || w > 950) {
           ctx.fillStyle = ds === 3 ? '#059669' : '#64748B';
           ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
-          ctx.fillText(`${ds} MPa`, xOf(lrLbl), yOf(22.5));
+          ctx.fillText(`${ds} MPa`, xOf(lrLbl), padT - 6);
         }
       });
 
@@ -2593,8 +2643,9 @@
         ctx.fillStyle = '#475569';
         ctx.beginPath(); ctx.arc(x, y, 3.8, 0, Math.PI * 2); ctx.fill();
         ctx.font = '10px "Inter", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(rf.name, x + 6, y + 3);
+        const leftSide = x + 8 + ctx.measureText(rf.name).width > w;
+        ctx.textAlign = leftSide ? 'right' : 'left';
+        ctx.fillText(rf.name, x + (leftSide ? -6 : 6), y + 3);
       });
 
       // Current User Point
@@ -2904,14 +2955,14 @@
       ctx.strokeStyle = '#CBD5E1'; ctx.beginPath(); ctx.moveTo(padL, y1); ctx.lineTo(w - padR, y1); ctx.stroke();
       drawWave(uMain, nSeis, y1, 1 / maxU, '#0F172A', 1.8);
       ctx.fillStyle = '#0F172A'; ctx.font = 'bold 11.5px "Inter", "Noto Sans SC", sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(state.lang === 'zh' ? '1. 主震观测波形 U_main(t) = STF * G_path (0 ~ 22 s)' : '1. Mainshock Seismogram U_main(t) = STF * G_path (0–22 s)', padL + 2, 16);
+      ctx.fillText(w < 510 ? (state.lang === 'zh' ? '1. 主震记录 (0–22 s)' : '1. Mainshock (0–22 s)') : state.lang === 'zh' ? '1. 主震观测波形 U_main(t) = STF * G_path (0 ~ 22 s)' : '1. Mainshock Seismogram U_main(t) = STF * G_path (0–22 s)', padL + 2, 16);
 
       // Row 2: EGF
       const y2 = rowH * 1.56;
       ctx.strokeStyle = '#CBD5E1'; ctx.beginPath(); ctx.moveTo(padL, y2); ctx.lineTo(w - padR, y2); ctx.stroke();
       drawWave(gEGF, nSeis, y2, 1 / maxG, '#059669', 1.8);
       ctx.fillStyle = '#059669'; ctx.font = 'bold 11.5px "Inter", "Noto Sans SC", sans-serif';
-      ctx.fillText(state.lang === 'zh' ? '2. 小震经验格林函数 g_EGF(t) ≈ δ(t) * G_path (0 ~ 22 s)' : '2. Small Earthquake EGF g_EGF(t) ≈ δ(t) * G_path (0–22 s)', padL + 2, rowH + 16);
+      ctx.fillText(w < 510 ? (state.lang === 'zh' ? '2. 小震记录 EGF (0–22 s)' : '2. EGF (0–22 s)') : state.lang === 'zh' ? '2. 小震经验格林函数 g_EGF(t) ≈ δ(t) * G_path (0 ~ 22 s)' : '2. Small Earthquake EGF g_EGF(t) ≈ δ(t) * G_path (0–22 s)', padL + 2, rowH + 16);
 
       // Row 3: Recovered STF vs True STF
       const y3 = rowH * 2.66;
@@ -2924,7 +2975,7 @@
       drawWave(stfTrue, 0, y3, 1 / maxTrue, '#DC2626', 2.0, true, true);
 
       ctx.fillStyle = '#1E3A8A'; ctx.font = 'bold 11.5px "Inter", "Noto Sans SC", sans-serif';
-      ctx.fillText(state.lang === 'zh' ? '3. 反褶积提取结果：蓝色实线 = 恢复 STF(t)  |  红色虚线 = 真实 STF(t) (−1.5 ~ 9.5 s)' : '3. Deconvolved STF: Solid Blue = Recovered  |  Dashed Red = True (−1.5 to 9.5 s)', padL + 2, rowH * 2 + 18);
+      ctx.fillText(w < 510 ? (state.lang === 'zh' ? '3. 蓝色为反演，红色为真值 (−1.5–9.5 s)' : '3. Blue fit, red truth (−1.5–9.5 s)') : state.lang === 'zh' ? '3. 反褶积提取结果：蓝色实线 = 恢复 STF(t)  |  红色虚线 = 真实 STF(t) (−1.5 ~ 9.5 s)' : '3. Deconvolved STF: Solid Blue = Recovered  |  Dashed Red = True (−1.5 to 9.5 s)', padL + 2, rowH * 2 + 18);
 
       ctx.restore();
     }
@@ -2975,7 +3026,7 @@
         const x = xOf(f);
         ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
         ctx.fillStyle = '#64748B'; ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
-        ctx.fillText(f + ' Hz', x, h - 18);
+        ctx.fillText(f + ' Hz', Math.min(x,w-16), h - 18);
       });
       [-3, -2, -1, 0].forEach(ly => {
         const y = yOf(ly);
@@ -3104,7 +3155,7 @@
       // Start with an active directivity demo
       state.dir.animTime = 24.0;
       state.dir.playing = true;
-      window.setLanguage('zh');
+      window.setLanguage(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh');
       requestAnimationFrame(animationLoop);
     }
 

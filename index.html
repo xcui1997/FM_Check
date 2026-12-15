@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3D Focal Mechanism &amp; Stereographic Projection Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e40af'/%3E%3Cpath d='M3 17h6l3-9 5 17 4-13 2 5h6' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -71,6 +72,32 @@
     canvas {
       display: block;
       outline: none;
+    }
+    [id^="btn2"][aria-pressed="true"], [id^="btn3"][aria-pressed="true"] {
+      background: #164e63;
+      border-color: #22d3ee;
+      color: #ecfeff;
+    }
+    [id^="btn3"][aria-pressed="true"] {
+      background: #78350f;
+      border-color: #fbbf24;
+      color: #fffbeb;
+    }
+    [id^="btn2"][aria-pressed="false"], [id^="btn3"][aria-pressed="false"] {
+      background: #1e293b;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+    /* Keep the lab switcher usable on small screens and at large zoom. */
+    [data-labs] { gap: 8px; }
+    [data-labs] > * { display: flex; align-items: center; justify-content: center; min-height: 32px; text-align: center; line-height: 1.35; border-radius: 8px; }
+    @media (max-width: 1279px), (max-height: 650px) {
+      header.sticky { position: static; }
+    }
+    @media (max-width: 680px) {
+      nav[data-labs] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+      nav[data-labs] > * { padding: 6px 5px; min-height: 35px; text-wrap: balance; }
+      nav[data-labs] > :last-child { grid-column: 1 / -1; }
     }
   </style>
 </head>
@@ -142,16 +169,19 @@
       </div>
     </div>
     <div class="border-t border-slate-800/85">
-      <nav id="labNavigation" aria-label="Interactive labs" class="max-w-[1860px] mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold">
+      <nav data-labs id="labNavigation" aria-label="Interactive labs" class="max-w-[1860px] mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold">
         <span id="navFocalMechanisms" aria-current="page" class="rounded-lg px-2.5 py-1.5 bg-cyan-950 text-cyan-200">Focal Mechanisms</span>
         <a id="navGreenFunctions" href="./section_9_1_green_s_functions_the_moment_tensor_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-800/80 text-slate-100 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
           Green’s Functions &amp; Moment Tensor
         </a>
         <a id="navSourceTheory" href="./chapter_9_source_theory_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-800/80 text-slate-100 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
-          Chapter 9: Source Theory
+          Chapter 9 · Source Theory
         </a>
         <a id="navMagSaturation" href="./section_9_4_9_7_magnitude_saturation_source_spectra_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-800/80 text-slate-100 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
           Magnitude Saturation &amp; Source Spectra
+        </a>
+        <a id="navFiniteFault" href="./finite_fault_inversion_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-800/80 text-slate-100 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
+          Finite-Fault Inversion
         </a>
       </nav>
     </div>
@@ -164,20 +194,21 @@
     <!-- ===================================================================== -->
     <section class="obs-card rounded-2xl p-3.5 space-y-3">
       <!-- Top Row: Multi-Format Seismological Query Input + Live Telemetry -->
-      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 flex-1">
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
             <span id="uiQueryLabel" class="text-xs font-bold text-slate-200 uppercase tracking-wider">Mechanism Query:</span>
           </div>
 
-          <div class="flex items-center gap-1.5 flex-1 max-w-2xl">
+          <div class="grid grid-cols-2 sm:flex items-center gap-1.5 flex-1 max-w-2xl">
             <input
               type="text"
               id="inputQuery"
+              aria-labelledby="uiQueryLabel"
               value="135 / 60 / 40"
               placeholder="Strike/Dip/Rake, Mrr Mtt Mpp Mrt Mrp Mtp, NP1:..., or P: tr/pl T: tr/pl"
-              class="w-full bg-slate-950/95 text-xs text-slate-100 font-mono px-3 py-1.5 rounded-xl border border-slate-700/90 focus:border-cyan-400 outline-none shadow-inner"
+              class="col-span-2 min-w-0 w-full bg-slate-950/95 text-xs text-slate-100 font-mono px-3 py-1.5 rounded-xl border border-slate-700/90 focus:border-cyan-400 outline-none shadow-inner"
             />
             <button id="btnParseQuery" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-md shadow-sky-500/20 transition whitespace-nowrap">
               Parse &amp; Plot
@@ -197,7 +228,7 @@
             NP1: <strong id="readNP1">135° / 60° / 40°</strong>
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-900/95 border border-slate-800 text-purple-300">
-            NP2: <strong id="readNP2">22° / 56° / 164°</strong>
+            NP2: <strong id="readNP2">22° / 56° / 143°</strong>
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-900/95 border border-slate-800 text-rose-400">
             P: <strong id="readP">258° / 2°</strong>
@@ -427,7 +458,7 @@
           <div class="absolute top-2.5 left-2.5 pointer-events-none bg-slate-950/85 backdrop-blur-md border border-slate-800/90 rounded-xl p-2 text-[10px] space-y-1">
             <div id="legBackTitle" class="font-bold text-amber-300">Back Hemisphere (Behind A–A')</div>
             <div id="legBackAxes" class="text-slate-300">Horizontal: <span class="text-amber-200 font-semibold">A → A'</span> · Vertical: <span class="text-sky-200 font-semibold">Depth ↓</span></div>
-            <div id="legBackNote" class="text-slate-400">True subsurface dip angle projected on screen</div>
+            <div id="legBackNote" class="text-slate-400">Section Front shows the equal-area projection</div>
           </div>
 
           <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 text-[10px]">
@@ -458,8 +489,9 @@
         labNavigation: 'Interactive labs',
         navFocalMechanisms: 'Focal Mechanisms',
         navGreenFunctions: 'Green’s Functions & Moment Tensor',
-        navSourceTheory: 'Chapter 9: Source Theory',
+        navSourceTheory: 'Chapter 9 · Source Theory',
         navMagSaturation: 'Magnitude Saturation & Source Spectra',
+        navFiniteFault: 'Finite-Fault Inversion',
         uiBadgeTheory: 'Aki & Richards (1980) · GMT pscoupe',
         uiSubtitle: 'Synchronized 3-Column Observatory: 3D Fault Kinematics · Lower-Hemisphere Map Cutaway · Back-Hemisphere Section Cutaway',
         uiRegimesLabel: 'Regimes:',
@@ -509,7 +541,7 @@
         btn3Front: 'Section Front',
         legBackTitle: "Back Hemisphere (Behind A–A')",
         legBackAxes: "Horizontal: A → A' · Vertical: Depth ↓",
-        legBackNote: 'True subsurface dip angle projected on screen',
+        legBackNote: 'Section Front shows the equal-area projection',
         regimes: {
           low_thrust: 'Low-Angle Thrust',
           thrust: 'Thrust / Reverse',
@@ -518,14 +550,14 @@
           oblique: 'Oblique-Slip'
         },
         formats: {
-          mt: 'Global CMT / Moment Tensor (6-comp)',
-          pt: 'Principal Stress Axes (P & T Trend/Plunge)',
+          mt: 'Moment tensor · double-couple approximation',
+          pt: 'P & T axes (trend/plunge)',
           np: 'USGS / Key-Value Nodal Plane',
           sdr: 'Strike / Dip / Rake'
         },
         statusDefault: '✓ Format: Strike / Dip / Rake',
         statusSwapped: (np1, np2) => `⇄ Swapped Conjugate Planes: NP1 (${np1}) ↔ NP2 (${np2})`,
-        statusError: '⚠ Unrecognized format. Try "210/32/90", "1.52, -0.85, -0.67, 0.42, -0.31, 0.25", or "P: 135/05, T: 225/05"',
+        statusError: '⚠ Cannot determine a mechanism. Check the format, dip (0–90°) or whether the tensor or axes define a unique pair of planes.',
         statusParsed: (fmt, s, d, r) => `✓ Parsed [${fmt}] → ${s}° / ${d}° / ${r}°`,
         statusPreset: (lbl) => `✓ Loaded Regime Preset (${lbl})`,
         secSurface: 'Surface',
@@ -537,8 +569,9 @@
         labNavigation: '互动实验',
         navFocalMechanisms: '三维震源机制',
         navGreenFunctions: '格林函数与地震矩张量',
-        navSourceTheory: '第 9 章：震源理论',
+        navSourceTheory: '第 9 章 · 震源理论',
         navMagSaturation: '震级饱和与震源谱',
+        navFiniteFault: '有限断层反演',
         uiBadgeTheory: 'Aki & Richards (1980) 震源理论 · GMT pscoupe 剖面规范',
         uiSubtitle: '三列同步观测台：三维断层运动学 · 下半球地图平面切割投影 · 后半球深度剖面切割投影',
         uiRegimesLabel: '典型机制：',
@@ -588,7 +621,7 @@
         btn3Front: '剖面正视',
         legBackTitle: "后半球碗壳 (位于 A–A' 剖面后方)",
         legBackAxes: "水平轴: A → A' · 垂直轴: 深度 Depth ↓",
-        legBackNote: '直观呈现地下断层面真实倾角',
+        legBackNote: '切换至剖面正视图查看等面积投影',
         regimes: {
           low_thrust: '低角度逆冲断层',
           thrust: '逆冲 / 逆断层',
@@ -597,14 +630,14 @@
           oblique: '斜滑断层'
         },
         formats: {
-          mt: 'Global CMT / USGS 六分量矩张量',
-          pt: 'P / T 主应力轴 (倾伏向/倾伏角)',
+          mt: '六分量矩张量的双力偶近似',
+          pt: 'P / T 轴（倾伏向 / 倾伏角）',
           np: 'USGS / 键值对节面参数',
           sdr: '走向 / 倾角 / 滑动角'
         },
         statusDefault: '✓ 当前格式：走向 / 倾角 / 滑动角',
         statusSwapped: (np1, np2) => `⇄ 已无损互换共轭节面：NP1 (${np1}) ↔ NP2 (${np2})`,
-        statusError: '⚠ 未能识别输入格式，请尝试 "210/32/90"、"1.52, -0.85, -0.67, 0.42, -0.31, 0.25" 或 "P: 135/05, T: 225/05"',
+        statusError: '⚠ 无法确定震源机制。请检查输入格式、倾角（0–90°）或矩张量及主轴是否能确定唯一一对节面。',
         statusParsed: (fmt, s, d, r) => `✓ 成功解析 [${fmt}] → ${s}° / ${d}° / ${r}°`,
         statusPreset: (lbl) => `✓ 已加载典型机制预设 (${lbl})`,
         secSurface: '地表 Surface',
@@ -698,20 +731,18 @@
       const sRad = strike * DEG2RAD;
       const dRad = dip * DEG2RAD;
       const strikeDir = [Math.cos(sRad), Math.sin(sRad), 0];
+      // This is sdrToNormalSlip's +90° slip vector, orthogonal to n.
       const upDipDir = [
-        -Math.cos(dRad) * Math.sin(sRad),
-         Math.cos(dRad) * Math.cos(sRad),
+         Math.cos(dRad) * Math.sin(sRad),
+        -Math.cos(dRad) * Math.cos(sRad),
         -Math.sin(dRad)
       ];
       let rake = Math.atan2(dotVec(d, upDipDir), dotVec(d, strikeDir)) * RAD2DEG;
       if (rake <= -180 + 1e-6) rake += 360;
       if (rake > 180) rake -= 360;
 
-      return {
-        strike: Math.round(strike * 100) / 100,
-        dip: Math.max(0, Math.min(90, Math.round(dip * 100) / 100)),
-        rake: Math.round(rake * 100) / 100
-      };
+      // Preserve the tensor on swapping planes. Round only the displayed angles.
+      return { strike, dip, rake };
     }
 
     function buildConjugatePair(strikeDeg, dipDeg, rakeDeg) {
@@ -811,12 +842,13 @@
     }
 
     function parseFocalMechanismInput(rawInput) {
-      const str = rawInput.trim();
+      const str = rawInput.trim().replace(/−/g, '-');
       if (!str) return null;
 
       // Format A: 6-component Moment Tensor
-      const hasMTKeys = /m(rr|tt|pp|rt|rp|tp|xx|yy|zz|xy|xz|yz)/i.test(str);
-      const nums = str.match(/[+-]?\d+(\.\d+)?([eE][+-]?\d+)?/g)?.map(Number) || [];
+      const hasMTKeys = /m_?(rr|tt|pp|rt|rp|tp|xx|yy|zz|xy|xz|yz)/i.test(str);
+      const nums = str.match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g)?.map(Number) || [];
+      if (nums.some(x => !Number.isFinite(x))) return null;
 
       if (hasMTKeys || nums.length === 6) {
         let mrr, mtt, mpp, mrt, mrp, mtp;
@@ -825,14 +857,14 @@
           return m ? parseFloat(m[1]) : null;
         };
 
-        if (/m_?rr/i.test(str)) {
+        if (/m_?(rr|tt|pp|rt|rp|tp)/i.test(str)) {
           mrr = extractKey(/m_?rr\s*[:=]?\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/i) ?? 0;
           mtt = extractKey(/m_?tt\s*[:=]?\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/i) ?? 0;
           mpp = extractKey(/m_?pp\s*[:=]?\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/i) ?? 0;
           mrt = extractKey(/m_?rt\s*[:=]?\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/i) ?? 0;
           mrp = extractKey(/m_?rp\s*[:=]?\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/i) ?? 0;
           mtp = extractKey(/m_?tp\s*[:=]?\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/i) ?? 0;
-        } else if (/m_?xx/i.test(str)) {
+        } else if (/m_?(xx|yy|zz|xy|xz|yz)/i.test(str)) {
           const mxx = extractKey(/m_?xx\s*[:=]?\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/i) ?? 0;
           const myy = extractKey(/m_?yy\s*[:=]?\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/i) ?? 0;
           const mzz = extractKey(/m_?zz\s*[:=]?\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/i) ?? 0;
@@ -850,7 +882,11 @@
             [-mtp,  mpp, -mrp],
             [ mrt, -mrp,  mrr]
           ];
-          const eig = eigenSymmetric3x3(M_ned);
+          const scale = Math.max(...M_ned.flat().map(Math.abs));
+          if (!scale) return null;
+          const eig = eigenSymmetric3x3(M_ned.map(row => row.map(x => x / scale)));
+          // A repeated extreme eigenvalue leaves the double-couple axes ambiguous.
+          if (eig[1].val - eig[0].val < 1e-12 || eig[2].val - eig[1].val < 1e-12) return null;
           const pVec = eig[0].vec;
           const tVec = eig[2].vec;
           const nVec = normalizeVec([tVec[0] + pVec[0], tVec[1] + pVec[1], tVec[2] + pVec[2]]);
@@ -868,6 +904,7 @@
           const pVec = trendPlungeToNed(parseFloat(pMatch[1]), parseFloat(pMatch[2]));
           let tVec = trendPlungeToNed(parseFloat(tMatch[1]), parseFloat(tMatch[2]));
           const dotPT = dotVec(pVec, tVec);
+          if (Math.abs(dotPT) > 1 - 1e-10) return null;
           tVec = normalizeVec([tVec[0] - dotPT * pVec[0], tVec[1] - dotPT * pVec[1], tVec[2] - dotPT * pVec[2]]);
           const nVec = normalizeVec([tVec[0] + pVec[0], tVec[1] + pVec[1], tVec[2] + pVec[2]]);
           const dVec = normalizeVec([tVec[0] - pVec[0], tVec[1] - pVec[1], tVec[2] - pVec[2]]);
@@ -900,9 +937,10 @@
       }
 
       if (s !== undefined && d !== undefined && r !== undefined) {
+        if (d < 0 || d > 90) return null;
         let strike = ((s % 360) + 360) % 360;
-        const dip = Math.min(90, Math.max(0, d));
-        const rake = Math.min(180, Math.max(-180, r));
+        const dip = d;
+        const rake = r >= -180 && r <= 180 ? r : ((r % 360 + 540) % 360) - 180;
         return {
           strike: Math.round(strike * 100) / 100,
           dip: Math.round(dip * 100) / 100,
@@ -967,6 +1005,9 @@
       ctx.fillStyle = colorStr;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.strokeStyle = '#020617';
+      ctx.lineWidth = 5;
+      ctx.strokeText(text, 140, 32);
       ctx.fillText(text, 140, 32);
       const tex = new THREE.CanvasTexture(c);
       const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
@@ -1199,8 +1240,9 @@
 
         ctx.fillStyle = '#fcd34d';
         ctx.font = 'bold 26px Inter, sans-serif';
-        ctx.fillText('A', cx - Math.cos(secRad) * (R + 42), cy - Math.sin(secRad) * (R + 42));
-        ctx.fillText("A'", cx + Math.cos(secRad) * (R + 42), cy + Math.sin(secRad) * (R + 42));
+        const axisRadius = R + (Math.abs(Math.sin(2 * secRad)) < 0.18 ? 77 : 42);
+        ctx.fillText('A', cx - Math.cos(secRad) * axisRadius, cy - Math.sin(secRad) * axisRadius);
+        ctx.fillText("A'", cx + Math.cos(secRad) * axisRadius, cy + Math.sin(secRad) * axisRadius);
       } else {
         const dict = I18N[lang] || I18N.en;
         ctx.fillStyle = '#e2e8f0';
@@ -1208,7 +1250,7 @@
         ctx.fillText(dict.secDepth, cx, cy + R + 40);
         ctx.fillStyle = '#fcd34d';
         ctx.fillText('A', cx - R - 38, cy);
-        ctx.fillText("A'", cx + R - 38, cy);
+        ctx.fillText("A'", cx + R + 38, cy);
       }
 
       const tex = new THREE.CanvasTexture(c);
@@ -1535,16 +1577,18 @@
         new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide })
       );
       pDotMesh.add(new THREE.Mesh(new THREE.RingGeometry(0.055, 0.072, 32), new THREE.MeshBasicMaterial({ color: 0x060913, side: THREE.DoubleSide })));
-      const pDiscLbl = makeSpriteLabel('P', '#ffffff', 0.28);
+      const pDiscLbl = makeSpriteLabel('P', '#ffffff', 0.40);
 
       const tDotMesh = new THREE.Mesh(
         new THREE.CircleGeometry(0.055, 32),
         new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
       );
       tDotMesh.add(new THREE.Mesh(new THREE.RingGeometry(0.055, 0.072, 32), new THREE.MeshBasicMaterial({ color: 0x060913, side: THREE.DoubleSide })));
-      const tDiscLbl = makeSpriteLabel('T', '#ffffff', 0.28);
+      const tDiscLbl = makeSpriteLabel('T', '#ffffff', 0.40);
 
       projGroup.add(pDotMesh, pDiscLbl, tDotMesh, tDiscLbl);
+      // In a face-on view the opaque bowl would hide the projected beachball.
+      projGroup.traverse(obj => obj.layers.enable(1));
       rootGroup.add(projGroup);
 
       const projRays = new THREE.LineSegments(
@@ -1562,12 +1606,28 @@
       rootGroup.add(projRays, pRayLine, tRayLine);
 
       let lastRenderedKey = '';
+      let lastAzimuth = state.profileAz;
+      const mapView = mode === 'map';
+      const obliqueBtn = document.getElementById(mapView ? 'btn2Oblique' : 'btn3Oblique');
+      const faceBtn = document.getElementById(mapView ? 'btn2Top' : 'btn3Front');
+      const vectorControls = document.getElementById(mapView ? 'chk2Field' : 'chk3Field').parentElement.parentElement;
 
       function resetCamera(presetView = 'oblique', profileAzDeg = state.profileAz) {
+        const faceOn = presetView !== 'oblique';
+        camera.layers.set(faceOn ? 1 : 0);
+        controls.enabled = !faceOn;
+        renderer.domElement.style.touchAction = faceOn ? 'pan-y' : 'none';
+        vectorControls.style.visibility = faceOn ? 'hidden' : '';
+        obliqueBtn.setAttribute('aria-pressed', String(!faceOn));
+        faceBtn.setAttribute('aria-pressed', String(faceOn));
+        // Flush inertial rotation before applying the requested camera position.
+        controls.enableDamping = false;
+        controls.update();
+        controls.enableDamping = true;
         if (mode === 'map') {
           if (presetView === 'top') {
-            camera.position.set(0, 6.9, 0.001);
-            controls.target.set(0, -1.15, 0);
+            controls.target.set(0, -PROJ_OFFSET, -0.30);
+            camera.position.set(0, 7.25 - PROJ_OFFSET, -0.2999);
           } else {
             camera.position.set(4.1, 3.3, 4.6);
             controls.target.set(0, -1.15, 0);
@@ -1579,8 +1639,9 @@
           const r3 = nedToThree(right);
           const i3 = nedToThree(into);
           if (presetView === 'front') {
-            camera.position.copy(i3).multiplyScalar(-5.4);
-            controls.target.copy(i3).multiplyScalar(0.95);
+            controls.target.copy(i3).multiplyScalar(PROJ_OFFSET);
+            camera.position.copy(i3).multiplyScalar(PROJ_OFFSET - 7.25);
+            controls.target.y = camera.position.y = 0.30;
           } else {
             camera.position.copy(i3).multiplyScalar(-4.5).addScaledVector(r3, -2.5).add(new THREE.Vector3(0, 2.1, 0));
             controls.target.copy(i3).multiplyScalar(0.9);
@@ -1592,6 +1653,14 @@
       resetCamera('oblique', state.profileAz);
 
       function update(fm, profileAzDeg, stressMag, showField, showRays, lang) {
+        if (!mapView && lastAzimuth !== profileAzDeg) {
+          // Follow the section, preserving the user's orbit and zoom.
+          const delta = (lastAzimuth - profileAzDeg) * DEG2RAD;
+          camera.position.applyAxisAngle(camera.up, delta);
+          controls.target.applyAxisAngle(camera.up, delta);
+          controls.update();
+          lastAzimuth = profileAzDeg;
+        }
         const basis = getViewBasis(mode, profileAzDeg);
         const right3 = nedToThree(basis.right).normalize();
         const down3  = nedToThree(basis.down).normalize();
@@ -1625,34 +1694,19 @@
           labelRingMesh.material.needsUpdate = true;
         }
 
+        // Trace the visible semicircle in order, starting at the rim. When
+        // the nodal plane coincides with the cut plane, draw the entire rim.
         const buildBowlArc = (planeNormal) => {
-          const ref = Math.abs(planeNormal[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
-          const u = normalizeVec(crossVec(planeNormal, ref));
-          const v = normalizeVec(crossVec(planeNormal, u));
+          const edge = crossVec(basis.into, planeNormal);
+          const fullRim = Math.hypot(...edge) < 1e-10;
+          const u = fullRim ? basis.right : normalizeVec(edge);
+          const v = fullRim ? basis.down : normalizeVec(crossVec(planeNormal, u));
+          const span = fullRim ? 2 * Math.PI : Math.PI;
           const pts = [];
-          for (let i = 0; i <= 180; i++) {
-            const th = (i / 180) * Math.PI * 2;
-            const ptNed = [
-              u[0] * Math.cos(th) + v[0] * Math.sin(th),
-              u[1] * Math.cos(th) + v[1] * Math.sin(th),
-              u[2] * Math.cos(th) + v[2] * Math.sin(th)
-            ];
-            if (dotVec(ptNed, basis.into) >= 0) {
-              pts.push(nedToThree(ptNed).multiplyScalar(R * 1.005));
-            }
-          }
-          if (pts.length > 2) {
-            const center = new THREE.Vector3();
-            pts.forEach(p => center.add(p));
-            center.divideScalar(pts.length);
-            const nThree = nedToThree(planeNormal).normalize();
-            const refDir = pts[0].clone().sub(center).normalize();
-            const perpDir = new THREE.Vector3().crossVectors(nThree, refDir).normalize();
-            pts.sort((a, b) => {
-              const va = a.clone().sub(center);
-              const vb = b.clone().sub(center);
-              return Math.atan2(va.dot(perpDir), va.dot(refDir)) - Math.atan2(vb.dot(perpDir), vb.dot(refDir));
-            });
+          for (let i = 0; i <= 120; i++) {
+            const th = span * i / 120;
+            const xyz = u.map((component, k) => component * Math.cos(th) + v[k] * Math.sin(th));
+            pts.push(nedToThree(xyz).multiplyScalar(R * 0.997));
           }
           return pts;
         };
@@ -1746,7 +1800,7 @@
           const rayVerts = [];
           fPts.forEach((pt3, i) => {
             if (i % 3 !== 0) return;
-            const vNed = [-pt3.z / R, pt3.x / R, -pt3.y / R];
+            const vNed = normalizeVec([-pt3.z, pt3.x, -pt3.y]);
             const xR = dotVec(vNed, basis.right);
             const yD = dotVec(vNed, basis.down);
             const zI = Math.max(0, dotVec(vNed, basis.into));
@@ -1794,14 +1848,28 @@
     // =========================================================================
     let currentFM = null;
 
+    // Direct links may select a language. Carry it through to the other labs.
+    function syncLabLanguage(lang) {
+      document.querySelectorAll('[data-labs] a').forEach(link => { link.search = '?lang=' + lang; });
+      if (location.protocol === 'file:') return;
+      const url = new URL(location.href);
+      if (url.searchParams.get('lang') !== lang) {
+        url.searchParams.set('lang', lang);
+        history.replaceState(history.state, '', url);
+      }
+    }
+
     function applyLanguage(lang) {
       state.lang = lang;
       const d = I18N[lang];
+      syncLabLanguage(state.lang);
       document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
       document.title = d.docTitle;
 
       const btnEN = document.getElementById('btnLangEN');
       const btnZH = document.getElementById('btnLangZH');
+      btnEN.setAttribute('aria-pressed', String(lang === 'en'));
+      btnZH.setAttribute('aria-pressed', String(lang === 'zh'));
       if (lang === 'en') {
         btnEN.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-sky-600 text-white shadow transition';
         btnZH.className = 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
@@ -1816,6 +1884,7 @@
       document.getElementById('navGreenFunctions').textContent = d.navGreenFunctions;
       document.getElementById('navSourceTheory').textContent = d.navSourceTheory;
       document.getElementById('navMagSaturation').textContent = d.navMagSaturation;
+      document.getElementById('navFiniteFault').textContent = d.navFiniteFault;
       document.getElementById('uiBadgeTheory').textContent = d.uiBadgeTheory;
       document.getElementById('uiSubtitle').textContent = d.uiSubtitle;
       document.getElementById('uiRegimesLabel').textContent = d.uiRegimesLabel;
@@ -2091,6 +2160,11 @@
 
     document.getElementById('btnAutoSweep').addEventListener('click', () => {
       state.autoSweep = !state.autoSweep;
+      if (state.autoSweep) {
+        sweepStrike = state.strike;
+        state.lastStatusType = 'default';
+        refreshStatusText();
+      }
       document.getElementById('autoSweepIcon').textContent = state.autoSweep ? '⏸' : '▶';
       document.getElementById('autoSweepText').textContent = state.autoSweep
         ? I18N[state.lang].autoSweepPause
@@ -2147,6 +2221,7 @@
       views.forEach(({ el, cam, ren }) => {
         if (!el.clientWidth || !el.clientHeight) return;
         cam.aspect = el.clientWidth / el.clientHeight;
+        cam.zoom = Math.min(1, cam.aspect / 0.8);
         cam.updateProjectionMatrix();
         ren.setSize(el.clientWidth, el.clientHeight);
       });
@@ -2160,6 +2235,7 @@
     // =========================================================================
     let lastTime = performance.now();
     let sweepAccum = 0;
+    let sweepStrike = state.strike;
 
     function animate(now) {
       requestAnimationFrame(animate);
@@ -2169,7 +2245,9 @@
 
       if (state.autoSweep) {
         sweepAccum += dt;
-        const s = Math.round((state.strike + dt * 6.5) % 360);
+        // Accumulate sub-degree motion before rounding the slider value.
+        sweepStrike = (sweepStrike + dt * 6.5) % 360;
+        const s = Math.round(sweepStrike) % 360;
         const d = Math.round(45 + Math.sin(sweepAccum * 0.35) * 32);
         const r = Math.round(Math.sin(sweepAccum * 0.22) * 155);
         setPrimarySDR(s, d, r, true);
@@ -2221,7 +2299,7 @@
     }
 
     window.onload = function () {
-      applyLanguage('en');
+      applyLanguage(new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en');
       requestAnimationFrame(animate);
     };
   </script>

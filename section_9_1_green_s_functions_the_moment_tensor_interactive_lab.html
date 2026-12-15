@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Section 9.1: Green's Functions &amp; The Moment Tensor | Interactive Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e40af'/%3E%3Cpath d='M3 17h6l3-9 5 17 4-13 2 5h6' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,12 +64,17 @@
     }
     canvas {
       display: block;
-      touch-action: none;
+      touch-action: pan-y;
     }
     .card-academic {
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
       box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+    }
+    #canvas-green-field, #canvas-couples { touch-action: none; }
+    #diag-panel-box button:disabled { opacity:.52; cursor:not-allowed; }
+    @media (max-width:400px) {
+      #tab-couples .mat-cell { padding-inline:2px; font-size:12px; }
     }
     .mat-cell {
       transition: all 0.15s ease;
@@ -91,6 +97,37 @@
     .slider-updated {
       animation: sliderFlash 1.2s ease-out;
       border-radius: 0.5rem;
+    }
+    /* Keep the lab switcher usable on small screens and at large zoom. */
+    [data-labs] { gap: 8px; }
+    [data-labs] > * { display: flex; align-items: center; justify-content: center; min-height: 32px; text-align: center; line-height: 1.35; border-radius: 8px; }
+    @media (max-width: 1023px), (max-height: 650px) {
+      header.sticky { position: static; }
+    }
+    @media (max-width: 680px) {
+      nav[data-labs] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+      nav[data-labs] > * { padding: 6px 5px; min-height: 35px; text-wrap: balance; }
+      nav[data-labs] > :last-child { grid-column: 1 / -1; }
+    }
+    header [aria-pressed=true][id^=btn-lang-] { color: #fff; background: #0f172a; }
+    header [id^=btn-lang-] { padding: 5px 10px; font-weight: 600; border-radius: 7px; }
+
+    #section-navigation { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+    #section-navigation button { justify-content: center; text-align: left; line-height: 1.35; white-space: normal; text-wrap: balance; }
+    #section-navigation button > span:first-child { flex-shrink: 0; }
+    .tab-short { display: none; }
+    @media (max-width: 1023px) {
+      .tab-long { display: none; }
+      .tab-short { display: inline; }
+      #section-navigation button { min-height: 36px; font-size: 12px; padding: 5px 3px; gap: 5px; }
+    }
+    @media (max-width: 680px) {
+      #section-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding-block: 5px; }
+      #section-navigation button { justify-content: flex-start; border-radius: 7px; }
+      #section-navigation button > span:first-child { width: 17px; height: 17px; font-size: 11px; }
+    }
+    @media (max-width: 365px) {
+      #section-navigation button { font-size: 11px; gap: 3px; }
     }
   </style>
 </head>
@@ -148,11 +185,12 @@
       </div>
     </div>
 
-    <nav id="lab-navigation" aria-label="Interactive labs" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
+    <nav data-labs id="lab-navigation" aria-label="Interactive labs" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
       <a href="./index.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Focal Mechanisms" data-zh="三维震源机制">Focal Mechanisms</a>
       <span aria-current="page" class="rounded-lg px-2.5 py-1.5 bg-blue-100 text-blue-800" data-en="Green’s Functions &amp; Moment Tensor" data-zh="格林函数与地震矩张量">Green’s Functions &amp; Moment Tensor</span>
-      <a href="./chapter_9_source_theory_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Chapter 9: Source Theory" data-zh="第 9 章：震源理论">Chapter 9: Source Theory</a>
+      <a href="./chapter_9_source_theory_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Chapter 9 · Source Theory" data-zh="第 9 章 · 震源理论">Chapter 9 · Source Theory</a>
       <a href="./section_9_4_9_7_magnitude_saturation_source_spectra_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Magnitude Saturation &amp; Source Spectra" data-zh="震级饱和与震源谱">Magnitude Saturation &amp; Source Spectra</a>
+      <a href="./finite_fault_inversion_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Finite-Fault Inversion" data-zh="有限断层反演">Finite-Fault Inversion</a>
     </nav>
 
     <!-- 4-Module Navigation Tabs -->
@@ -160,22 +198,26 @@
       <button type="button" onclick="switchTab('tab-intuition')" id="btn-tab-intuition"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-blue-600 text-blue-700 bg-blue-50/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center text-xs font-mono">0</span>
-        <span data-en="What is a Green's Function? Visual Guide" data-zh="什么是格林函数？物理直觉与图解">What is a Green's Function? Visual Guide</span>
+        <span class="tab-long" data-en="What is a Green's Function? Visual Guide" data-zh="什么是格林函数？物理直觉与图解">What is a Green's Function? Visual Guide</span>
+        <span class="tab-short" data-en="Green’s functions" data-zh="格林函数">Green’s functions</span>
       </button>
       <button type="button" onclick="switchTab('tab-couples')" id="btn-tab-couples"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-mono">1</span>
-        <span data-en="Nine Force Couples &amp; Moment Tensor Mᵢⱼ" data-zh="九个基本力偶与矩张量 Mᵢⱼ">Nine Force Couples &amp; Moment Tensor Mᵢⱼ</span>
+        <span class="tab-long" data-en="Nine Force Couples &amp; Moment Tensor Mᵢⱼ" data-zh="九个基本力偶与矩张量 Mᵢⱼ">Nine Force Couples &amp; Moment Tensor Mᵢⱼ</span>
+        <span class="tab-short" data-en="Moment tensor" data-zh="矩张量">Moment tensor</span>
       </button>
       <button type="button" onclick="switchTab('tab-green')" id="btn-tab-green"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-mono">2</span>
-        <span data-en="Spatial Derivative ∂Gᵢⱼ/∂ξₖ &amp; Wavefield" data-zh="空间导数 ∂Gᵢⱼ/∂ξₖ 与波场演化">Spatial Derivative ∂Gᵢⱼ/∂ξₖ &amp; Wavefield</span>
+        <span class="tab-long" data-en="Spatial Derivative ∂Gᵢⱼ/∂ξₖ &amp; Wavefield" data-zh="空间导数 ∂Gᵢⱼ/∂ξₖ 与波场演化">Spatial Derivative ∂Gᵢⱼ/∂ξₖ &amp; Wavefield</span>
+        <span class="tab-short" data-en="Wavefield" data-zh="波场演化">Wavefield</span>
       </button>
       <button type="button" onclick="switchTab('tab-synth')" id="btn-tab-synth"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-mono">3</span>
-        <span data-en="Linear Superposition of Seismograms" data-zh="线性叠加合成地震图">Linear Superposition of Seismograms</span>
+        <span class="tab-long" data-en="Linear Superposition of Seismograms" data-zh="线性叠加合成地震图">Linear Superposition of Seismograms</span>
+        <span class="tab-short" data-en="Synthesis" data-zh="波形合成">Synthesis</span>
       </button>
     </nav>
   </header>
@@ -623,7 +665,7 @@
             <div id="cell-detail-card" class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 flex items-center gap-3">
               <svg id="svg-mini-couple" viewBox="0 0 76 76" class="w-16 h-16 shrink-0 bg-white rounded-lg border border-blue-200"></svg>
               <div class="text-xs space-y-1">
-                <div id="cell-detail-title" class="font-bold text-blue-900">M₁₂ (Mₓᵧ): Horizontal Shear Couple (f₁ force, δξ₂ arm)</div>
+                <div id="cell-detail-title" class="font-bold text-blue-900">M₁₂ (M_xy): Horizontal Shear Couple (f₁ force, δξ₂ arm)</div>
                 <p id="cell-detail-desc" class="text-slate-700 leading-snug">
                   Opposing forces ±f₁ along North (x₁) offset along East (x₂). Generates clockwise torque around vertical axis; pairs with M₂₁.
                 </p>
@@ -632,47 +674,47 @@
 
             <!-- 6 Independent Component Sliders -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs pt-1">
-              <div id="wrap-m11" class="p-1 -m-1 transition">
+              <div id="wrap-m11" class="py-1 -my-1 transition">
                 <div class="flex justify-between mb-1 font-mono">
                   <span class="text-slate-700 font-semibold">M₁₁ (N-N Dipole)</span>
                   <span id="val-m11" class="text-slate-900 font-bold">0.00</span>
                 </div>
-                <input type="range" id="slider-m11" min="-1" max="1" step="0.05" value="0" class="w-full" oninput="updateMFromSliders()">
+                <input type="range" id="slider-m11" min="-1" max="1" step="0.05" value="0" class="w-full" oninput="updateMFromSliders(this)">
               </div>
-              <div id="wrap-m12" class="p-1 -m-1 transition">
+              <div id="wrap-m12" class="py-1 -my-1 transition">
                 <div class="flex justify-between mb-1 font-mono">
                   <span class="text-slate-700 font-semibold">M₁₂=M₂₁ (Horiz. Shear)</span>
                   <span id="val-m12" class="text-red-600 font-bold">+1.00</span>
                 </div>
-                <input type="range" id="slider-m12" min="-1" max="1" step="0.05" value="1" class="w-full" oninput="updateMFromSliders()">
+                <input type="range" id="slider-m12" min="-1" max="1" step="0.05" value="1" class="w-full" oninput="updateMFromSliders(this)">
               </div>
-              <div id="wrap-m22" class="p-1 -m-1 transition">
+              <div id="wrap-m22" class="py-1 -my-1 transition">
                 <div class="flex justify-between mb-1 font-mono">
                   <span class="text-slate-700 font-semibold">M₂₂ (E-E Dipole)</span>
                   <span id="val-m22" class="text-slate-900 font-bold">0.00</span>
                 </div>
-                <input type="range" id="slider-m22" min="-1" max="1" step="0.05" value="0" class="w-full" oninput="updateMFromSliders()">
+                <input type="range" id="slider-m22" min="-1" max="1" step="0.05" value="0" class="w-full" oninput="updateMFromSliders(this)">
               </div>
-              <div id="wrap-m13" class="p-1 -m-1 transition">
+              <div id="wrap-m13" class="py-1 -my-1 transition">
                 <div class="flex justify-between mb-1 font-mono">
                   <span class="text-slate-700 font-semibold">M₁₃=M₃₁ (N-D Shear)</span>
                   <span id="val-m13" class="text-slate-900 font-bold">0.00</span>
                 </div>
-                <input type="range" id="slider-m13" min="-1" max="1" step="0.05" value="0" class="w-full" oninput="updateMFromSliders()">
+                <input type="range" id="slider-m13" min="-1" max="1" step="0.05" value="0" class="w-full" oninput="updateMFromSliders(this)">
               </div>
-              <div id="wrap-m33" class="p-1 -m-1 transition">
+              <div id="wrap-m33" class="py-1 -my-1 transition">
                 <div class="flex justify-between mb-1 font-mono">
                   <span class="text-slate-700 font-semibold">M₃₃ (D-D Vert. Dipole)</span>
                   <span id="val-m33" class="text-slate-900 font-bold">0.00</span>
                 </div>
-                <input type="range" id="slider-m33" min="-1" max="1" step="0.05" value="0" class="w-full" oninput="updateMFromSliders()">
+                <input type="range" id="slider-m33" min="-1" max="1" step="0.05" value="0" class="w-full" oninput="updateMFromSliders(this)">
               </div>
-              <div id="wrap-m23" class="p-1 -m-1 transition">
+              <div id="wrap-m23" class="py-1 -my-1 transition">
                 <div class="flex justify-between mb-1 font-mono">
                   <span class="text-slate-700 font-semibold">M₂₃=M₃₂ (E-D Shear)</span>
                   <span id="val-m23" class="text-slate-900 font-bold">0.00</span>
                 </div>
-                <input type="range" id="slider-m23" min="-1" max="1" step="0.05" value="0" class="w-full" oninput="updateMFromSliders()">
+                <input type="range" id="slider-m23" min="-1" max="1" step="0.05" value="0" class="w-full" oninput="updateMFromSliders(this)">
               </div>
             </div>
           </div>
@@ -1058,65 +1100,65 @@
     const cellDetails = {
       '11': {
         fDir: 'x', armDir: 'x',
-        titleZh: 'M₁₁ (Mₓₓ)：北-南向线性偶极 (N-N Linear Dipole)',
+        titleZh: 'M₁₁ (M_xx)：北-南向线性偶极 (N-N Linear Dipole)',
         descZh: '沿 x₁(北) 方向错开力臂，并沿 x₁(北) 方向施加反向共线力。+M₁₁ 表示南北向拉张，-M₁₁ 表示南北向挤压。',
-        titleEn: 'M₁₁ (Mₓₓ): North-South Linear Dipole',
+        titleEn: 'M₁₁ (M_xx): North-South Linear Dipole',
         descEn: 'Opposing collinear forces along x₁ (North) separated along x₁. +M₁₁ represents N-S extension; -M₁₁ represents N-S compression.'
       },
       '12': {
         fDir: 'x', armDir: 'y',
-        titleZh: 'M₁₂ (Mₓᵧ)：水平剪切力偶 (x₁-力, x₂-力臂)',
+        titleZh: 'M₁₂ (M_xy)：水平剪切力偶 (x₁-力, x₂-力臂)',
         descZh: '沿 y 方向(东)错开力臂 δξ₂，施加沿 x 方向(北)的反向力偶 ±f₁。产生绕垂向轴的顺时针剪切趋势，需与 M₂₁ 配对平衡。',
-        titleEn: 'M₁₂ (Mₓᵧ): Horizontal Shear Couple (f₁ force, δξ₂ arm)',
+        titleEn: 'M₁₂ (M_xy): Horizontal Shear Couple (f₁ force, δξ₂ arm)',
         descEn: 'Opposing forces ±f₁ along North (x₁) offset along East (x₂). Generates clockwise torque around vertical axis; pairs with M₂₁.'
       },
       '13': {
         fDir: 'x', armDir: 'z',
-        titleZh: 'M₁₃ (Mₓ₂)：北-垂向倾滑剪切力偶 (f₁-力, δξ₃-力臂)',
+        titleZh: 'M₁₃ (M_xz)：北-垂向倾滑剪切力偶 (f₁-力, δξ₃-力臂)',
         descZh: '沿深度方向 x₃(下)错开力臂 δξ₃，施加南北向水平力 ±f₁。对应水平面上的南北向错动趋势，需与 M₃₁ 配对。',
-        titleEn: 'M₁₃ (Mₓ₂): North-Vertical Dip-Slip Couple (f₁ force, δξ₃ arm)',
+        titleEn: 'M₁₃ (M_xz): North-Vertical Dip-Slip Couple (f₁ force, δξ₃ arm)',
         descEn: 'Opposing N-S forces ±f₁ offset vertically along depth x₃. Represents horizontal shear across a horizontal plane; pairs with M₃₁.'
       },
       '21': {
         fDir: 'y', armDir: 'x',
-        titleZh: 'M₂₁ (Mᵧₓ)：水平互补剪切力偶 (f₂-力, δξ₁-力臂)',
+        titleZh: 'M₂₁ (M_yx)：水平互补剪切力偶 (f₂-力, δξ₁-力臂)',
         descZh: '沿 x 方向(北)错开力臂 δξ₁，施加沿 y 方向(东)的反向力偶 ±f₂。当 M₂₁ = M₁₂ 时，净外力矩为零，构成纯走滑双力偶。',
-        titleEn: 'M₂₁ (Mᵧₓ): Complementary Horizontal Shear Couple (f₂ force, δξ₁ arm)',
+        titleEn: 'M₂₁ (M_yx): Complementary Horizontal Shear Couple (f₂ force, δξ₁ arm)',
         descEn: 'Opposing East-West forces ±f₂ offset along North (x₁). Balancing M₂₁ = M₁₂ cancels net torque to form a pure strike-slip double couple.'
       },
       '22': {
         fDir: 'y', armDir: 'y',
-        titleZh: 'M₂₂ (Mᵧᵧ)：东-西向线性偶极 (E-E Linear Dipole)',
+        titleZh: 'M₂₂ (M_yy)：东-西向线性偶极 (E-E Linear Dipole)',
         descZh: '沿 x₂(东) 方向错开力臂并施加东西向共线反向力。正断层(+M₂₂, -M₃₃)与逆断层(-M₂₂, +M₃₃)中起主导作用。',
-        titleEn: 'M₂₂ (Mᵧᵧ): East-West Linear Dipole',
+        titleEn: 'M₂₂ (M_yy): East-West Linear Dipole',
         descEn: 'Opposing collinear forces along x₂ (East) separated along x₂. Plays a primary role in 45°-dipping normal (+M₂₂) and reverse (-M₂₂) faults.'
       },
       '23': {
         fDir: 'y', armDir: 'z',
-        titleZh: 'M₂₃ (Mᵧ₂)：东-垂向倾滑剪切力偶 (f₂-力, δξ₃-力臂)',
+        titleZh: 'M₂₃ (M_yz)：东-垂向倾滑剪切力偶 (f₂-力, δξ₃-力臂)',
         descZh: '沿深度 x₃(下)错开力臂 δξ₃，施加东西向水平力 ±f₂。与 M₃₂ 配对构成东西向倾滑断层（陡倾正/逆断层）的双力偶。',
-        titleEn: 'M₂₃ (Mᵧ₂): East-Vertical Dip-Slip Couple (f₂ force, δξ₃ arm)',
+        titleEn: 'M₂₃ (M_yz): East-Vertical Dip-Slip Couple (f₂ force, δξ₃ arm)',
         descEn: 'Opposing E-W forces ±f₂ offset vertically along depth x₃. Pairs with M₃₂ to form a steep E-W dip-slip double couple.'
       },
       '31': {
         fDir: 'z', armDir: 'x',
-        titleZh: 'M₃₁ (M₂ₓ)：垂向-北向互补力偶 (f₃-力, δξ₁-力臂)',
+        titleZh: 'M₃₁ (M_zx)：垂向-北向互补力偶 (f₃-力, δξ₁-力臂)',
         descZh: '沿 x₁(北) 错开力臂 δξ₁，施加垂向力 ±f₃。与 M₁₃ 相等时抵消绕东西轴的净旋转力矩。',
-        titleEn: 'M₃₁ (M₂ₓ): Vertical-North Complementary Couple (f₃ force, δξ₁ arm)',
+        titleEn: 'M₃₁ (M_zx): Vertical-North Complementary Couple (f₃ force, δξ₁ arm)',
         descEn: 'Opposing vertical forces ±f₃ offset along North (x₁). Equalizing M₃₁ = M₁₃ cancels net torque around the E-W axis.'
       },
       '32': {
         fDir: 'z', armDir: 'y',
-        titleZh: 'M₃₂ (M₂ᵧ)：垂向-东向互补力偶 (f₃-力, δξ₂-力臂)',
+        titleZh: 'M₃₂ (M_zy)：垂向-东向互补力偶 (f₃-力, δξ₂-力臂)',
         descZh: '沿 x₂(东) 错开力臂 δξ₂，施加垂向力 ±f₃。与 M₂₃ 相等时抵消绕南北轴的净旋转力矩。',
-        titleEn: 'M₃₂ (M₂ᵧ): Vertical-East Complementary Couple (f₃ force, δξ₂ arm)',
+        titleEn: 'M₃₂ (M_zy): Vertical-East Complementary Couple (f₃ force, δξ₂ arm)',
         descEn: 'Opposing vertical forces ±f₃ offset along East (x₂). Equalizing M₃₂ = M₂₃ cancels net torque around the N-S axis.'
       },
       '33': {
         fDir: 'z', armDir: 'z',
-        titleZh: 'M₃₃ (M₂₂)：垂向线性偶极 (D-D Vertical Dipole)',
+        titleZh: 'M₃₃ (M_zz)：垂向线性偶极 (D-D Vertical Dipole)',
         descZh: '沿 x₃(下) 方向错开力臂并施加垂向共线力。+M₃₃ 表示垂向拉张（如逆断层上盘抬升），-M₃₃ 表示垂向挤压（如正断层塌陷）。',
-        titleEn: 'M₃₃ (M₂₂): Vertical Linear Dipole',
+        titleEn: 'M₃₃ (M_zz): Vertical Linear Dipole',
         descEn: 'Opposing collinear vertical forces along x₃ (Down). +M₃₃ represents vertical extension (reverse faulting); -M₃₃ represents vertical compression (normal faulting).'
       }
     };
@@ -1124,9 +1166,22 @@
     // =========================================================================
     // 2. Language Switcher & Tab Navigation
     // =========================================================================
+    // Direct links may select a language. Carry it through to the other labs.
+    function syncLabLanguage(lang) {
+      document.querySelectorAll('[data-labs] a').forEach(link => { link.search = '?lang=' + lang; });
+      if (location.protocol === 'file:') return;
+      const url = new URL(location.href);
+      if (url.searchParams.get('lang') !== lang) {
+        url.searchParams.set('lang', lang);
+        history.replaceState(history.state, '', url);
+      }
+    }
+
     window.setLanguage = function(lang) {
       if (lang !== 'en' && lang !== 'zh') lang = 'en';
       state.lang = lang;
+      document.title = lang === 'zh' ? '格林函数与地震矩张量 · 互动实验' : 'Green’s Functions & Moment Tensor · Interactive Lab';
+      syncLabLanguage(state.lang);
       document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
       document.getElementById('lab-navigation').setAttribute('aria-label', lang === 'en' ? 'Interactive labs' : '互动实验');
       document.getElementById('section-navigation').setAttribute('aria-label', lang === 'en' ? 'Lab sections' : '实验模块');
@@ -1147,6 +1202,7 @@
         el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-zh');
       });
 
+      resizeAllCanvases();
       setDiag1Force(state.diag1Force);
       selectMatrixCell(state.selectedCell);
       updateMomentTensorUI();
@@ -1342,21 +1398,21 @@
           data: stf,
           color: '#DC2626',
           fill: 'rgba(220, 38, 38, 0.12)',
-          label: '1. Source f(t)',
+          label: state.lang === 'zh' ? '1. 震源 f(t)' : '1. Source f(t)',
           op: '*'
         },
         {
           data: gf,
           color: '#2563EB',
           fill: 'rgba(37, 99, 235, 0.10)',
-          label: "2. Green's Function G(t)",
+          label: state.lang === "zh" ? "2. 格林函数 G(t)" : "2. Green's Function G(t)",
           op: '='
         },
         {
           data: conv,
           color: '#0F172A',
           fill: 'rgba(15, 23, 42, 0.08)',
-          label: '3. Synthetic Displacement u(t) = f(t) * G(t)',
+          label: state.lang === 'zh' ? '3. 合成位移 u(t) = f(t) ∗ G(t)' : '3. Displacement u(t) = f(t) ∗ G(t)',
           op: ''
         }
       ];
@@ -1383,9 +1439,9 @@
 
         ctx.fillStyle = '#94A3B8';
         ctx.font = '9px "JetBrains Mono", monospace';
-        ctx.fillText('Amplitude', w - 62, rowH * idx + 14);
+        if (w > 350) ctx.fillText(state.lang === 'zh' ? '振幅' : 'Amplitude', w - 62, rowH * idx + 14);
         if (idx === 2) {
-          ctx.fillText('Time (s) →', w - 64, h - 5);
+          ctx.fillText(state.lang === 'zh' ? '时间 (s) →' : 'Time (s) →', w - 68, h - 5);
         }
 
         if (idx === 1) {
@@ -1498,6 +1554,7 @@
     }
 
     function applyPreset(type) {
+      document.getElementById('repair-diff-toast').classList.add('hidden');
       const toggle = document.getElementById('toggle-torque-demo');
       state.nonSymmetricMode = false;
       toggle.checked = false;
@@ -1528,6 +1585,7 @@
     }
 
     function toggleTorqueMode(checked) {
+      document.getElementById('repair-diff-toast').classList.add('hidden');
       state.nonSymmetricMode = checked;
       if (checked) {
         if (Math.abs(state.M.m12) < 0.2) state.M.m12 = 1.0;
@@ -1540,22 +1598,18 @@
     }
 
     function syncSlidersWithM() {
-      document.getElementById('slider-m11').value = state.M.m11;
-      document.getElementById('slider-m22').value = state.M.m22;
-      document.getElementById('slider-m33').value = state.M.m33;
-      document.getElementById('slider-m12').value = state.M.m12;
-      document.getElementById('slider-m13').value = state.M.m13;
-      document.getElementById('slider-m23').value = state.M.m23;
+      const limit = Math.max(1, Math.ceil(Math.max(...Object.values(state.M).map(Math.abs)) * 100) / 100);
+      for (const slider of document.querySelectorAll('input[id^="slider-m"]')) {
+        slider.max = limit;
+        slider.min = -limit;
+        slider.step = '0.01';
+        slider.value = state.M[slider.id.slice(7)];
+      }
     }
 
-    function updateMFromSliders() {
-      state.M.m11 = parseFloat(document.getElementById('slider-m11').value);
-      state.M.m22 = parseFloat(document.getElementById('slider-m22').value);
-      state.M.m33 = parseFloat(document.getElementById('slider-m33').value);
-      state.M.m12 = parseFloat(document.getElementById('slider-m12').value);
-      state.M.m13 = parseFloat(document.getElementById('slider-m13').value);
-      state.M.m23 = parseFloat(document.getElementById('slider-m23').value);
-
+    function updateMFromSliders(slider) {
+      state.M[slider.id.slice(7)] = +slider.value;
+      document.getElementById('repair-diff-toast').classList.add('hidden');
       state.M.m21 = state.nonSymmetricMode ? 0.0 : state.M.m12;
       state.M.m31 = state.M.m13;
       state.M.m32 = state.M.m23;
@@ -1675,7 +1729,7 @@
       const maxDev = Math.max(Math.abs(dev[0]), Math.abs(dev[2]));
       const totalMag = Math.abs(iso) + maxDev;
 
-      let pctIso = 0, pctDc = 100, pctClvd = 0;
+      let pctIso = 0, pctDc = 0, pctClvd = 0;
       if (totalMag > 1e-6) {
         pctIso = Math.round((Math.abs(iso) / totalMag) * 100);
         const rem = 100 - pctIso;
@@ -1722,14 +1776,14 @@
         desc.textContent = lang === 'en'
           ? 'M₁₂ ≠ M₂₁ creates a net external torque that would spin the Earth. Click "Remove Volume Change" or "Extract Best-Fit DC" below to restore symmetry.'
           : '当前 M₁₂ ≠ M₂₁ 导致顺时针与逆时针力偶无法抵消，产生净外力矩，在天然内源地震中不可能出现。可点击下方按钮自动恢复对称平衡。';
-      } else if (m0 < 0.03) {
+      } else if (m0 < 1e-8) {
         panel.className = 'card-academic rounded-2xl p-4 space-y-3 border-slate-200 bg-slate-50/70 transition-colors duration-200';
         badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700';
         badge.textContent = lang === 'en' ? 'Zero Moment Tensor (M = 0)' : '零震源状态 (M ≈ 0)';
         desc.textContent = lang === 'en'
           ? 'All moment tensor components are near zero. Adjust sliders or select a preset above.'
           : '当前所有矩张量分量接近零，请拖动滑块或选择上方典型震源预设。';
-      } else if (pctIso >= 92) {
+      } else if (Math.abs(trace / 3 - eigSys[0].val) < 1e-8 && Math.abs(trace / 3 - eigSys[2].val) < 1e-8) {
         const isExp = trace > 0;
         panel.className = 'card-academic rounded-2xl p-4 space-y-3 border-blue-300 bg-blue-50/40 transition-colors duration-200';
         badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-300';
@@ -1762,11 +1816,27 @@
           : `力学力矩已平衡，但偏离单一纯构造断层：${volHintZh}${clvdHintZh}。可点击下方“一键修复”提取纯构造断层。`;
       }
 
+      // Repeated eigenvalues leave the best-fit double-couple orientation undetermined.
+      const unique = hasUniqueAxes(eigSys);
+      const mini = document.getElementById('canvas-dc-miniball');
+      mini.style.visibility = unique ? 'visible' : 'hidden';
+      document.querySelector('button[onclick="repairBestDC()"]').disabled = !unique;
+      document.querySelector('button[onclick="repairNormalizeM0()"]').disabled = m0 < 1e-8;
+      if (!unique) {
+        for (const id of ['sdr-plane1', 'sdr-plane2']) {
+          document.getElementById(id).textContent = lang === 'en' ? 'Undetermined' : '无法唯一确定';
+        }
+        return;
+      }
       const planes = computeNodalPlanesFromPT(eigSys[0].vec, eigSys[2].vec);
       document.getElementById('sdr-plane1').textContent = `${planes[0].strike}° / ${planes[0].dip}° / ${planes[0].rake}°`;
       document.getElementById('sdr-plane2').textContent = `${planes[1].strike}° / ${planes[1].dip}° / ${planes[1].rake}°`;
 
       drawBestDCMiniball(eigSys);
+    }
+
+    function hasUniqueAxes(eig) {
+      return eig[0].val - eig[1].val > 1e-8 && eig[1].val - eig[2].val > 1e-8;
     }
 
     function computeNodalPlanesFromPT(tVec, pVec) {
@@ -1869,13 +1939,8 @@
       const toggle = document.getElementById('toggle-torque-demo');
       if (toggle) toggle.checked = false;
 
-      const clampRound = v => Math.max(-1, Math.min(1, Math.round(v * 100) / 100));
-      state.M.m11 = clampRound(newM.m11);
-      state.M.m22 = clampRound(newM.m22);
-      state.M.m33 = clampRound(newM.m33);
-      state.M.m12 = state.M.m21 = clampRound(newM.m12);
-      state.M.m13 = state.M.m31 = clampRound(newM.m13);
-      state.M.m23 = state.M.m32 = clampRound(newM.m23);
+      // Keep the projected tensor at full precision, including diagonal entries above one.
+      Object.assign(state.M, newM, {m21:newM.m12, m31:newM.m13, m32:newM.m23});
 
       syncSlidersWithM();
       updateMomentTensorUI();
@@ -1937,8 +2002,8 @@
         [0.5*(M.m13+M.m31), 0.5*(M.m23+M.m32), M.m33]
       ];
       const eig = computeEigenSystem(symMat);
-      let lamDC = 0.5 * (eig[0].val - eig[2].val);
-      if (lamDC < 0.05) lamDC = 1.0;
+      if (!hasUniqueAxes(eig)) return;
+      const lamDC = 0.5 * (eig[0].val - eig[2].val);
       const e1 = eig[0].vec;
       const e3 = eig[2].vec;
 
@@ -1947,9 +2012,6 @@
         m11: rec(0, 0), m22: rec(1, 1), m33: rec(2, 2),
         m12: rec(0, 1), m13: rec(0, 2), m23: rec(1, 2)
       };
-      const maxAbs = Math.max(1.0, ...Object.values(raw).map(Math.abs));
-      for (const k in raw) raw[k] /= maxAbs;
-
       applyRepairedTensor(raw, '提取最佳纯断层', 'Extract Best-Fit DC');
     }
 
@@ -1960,15 +2022,8 @@
       const m23s = 0.5 * (M.m23 + M.m32);
       const sumSq = M.m11*M.m11 + M.m22*M.m22 + M.m33*M.m33 + 2*(m12s*m12s + m13s*m13s + m23s*m23s);
       const m0 = Math.sqrt(0.5 * sumSq);
-      if (m0 < 1e-4) {
-        applyRepairedTensor({ m11: 0, m22: 0, m33: 0, m12: 1, m13: 0, m23: 0 }, '归一化地震矩', 'Normalize M₀');
-        return;
-      }
-      let scale = 1.0 / m0;
-      const maxComp = Math.max(Math.abs(M.m11), Math.abs(M.m22), Math.abs(M.m33), Math.abs(m12s), Math.abs(m13s), Math.abs(m23s));
-      if (maxComp * scale > 1.0) {
-        scale = 1.0 / maxComp;
-      }
+      if (m0 < 1e-8) return;
+      const scale = 1 / m0;
       applyRepairedTensor({
         m11: M.m11 * scale,
         m22: M.m22 * scale,
@@ -2079,7 +2134,7 @@
       if (state.eigenSystem) {
         const tItem = state.eigenSystem[0];
         const pItem = state.eigenSystem[2];
-        if (tItem.val > 0.1) {
+        if (tItem.val > 0.1 && tItem.val - state.eigenSystem[1].val > 1e-8) {
           const tv = tItem.vec;
           const tP1 = project3D(tv[0]*1.05, tv[1]*1.05, tv[2]*1.05, cx, cy, scale);
           const tP2 = project3D(-tv[0]*1.05, -tv[1]*1.05, -tv[2]*1.05, cx, cy, scale);
@@ -2087,9 +2142,9 @@
           drawArrow3D(ctx, origin, tP2, 'rgba(220, 38, 38, 0.35)', 4, 10);
           ctx.fillStyle = '#B91C1C';
           ctx.font = 'bold 11px monospace';
-          ctx.fillText('T-axis (Tension)', tP1.x + 4, tP1.y - 4);
+          ctx.fillText('T', Math.min(w - 12, tP1.x + 4), tP1.y - 4);
         }
-        if (pItem.val < -0.1) {
+        if (pItem.val < -0.1 && state.eigenSystem[1].val - pItem.val > 1e-8) {
           const pv = pItem.vec;
           const pP1 = project3D(pv[0]*1.05, pv[1]*1.05, pv[2]*1.05, cx, cy, scale);
           const pP2 = project3D(-pv[0]*1.05, -pv[1]*1.05, -pv[2]*1.05, cx, cy, scale);
@@ -2097,7 +2152,7 @@
           drawArrow3D(ctx, pP2, origin, 'rgba(37, 99, 235, 0.35)', 4, 10);
           ctx.fillStyle = '#1D4ED8';
           ctx.font = 'bold 11px monospace';
-          ctx.fillText('P-axis (Compression)', pP1.x + 4, pP1.y - 4);
+          ctx.fillText('P', Math.min(w - 12, pP1.x + 4), pP1.y - 4);
         }
       }
 
@@ -2467,7 +2522,8 @@
 
       ctx.fillStyle = '#0F172A';
       ctx.font = 'bold 11px "Inter", sans-serif';
-      ctx.fillText(`Station x (${Math.round(state.green.stationAzDeg)}°)`, 12, 4);
+      const station = (state.lang === 'zh' ? '台站 ' : 'Station ') + Math.round(state.green.stationAzDeg) + '°';
+      ctx.fillText(station, Math.min(12, w - ctx.measureText(station).width - 6 - sx), -14);
       ctx.restore();
 
       ctx.restore();
@@ -2543,21 +2599,21 @@
         {
           data: tr1,
           color: '#DC2626',
-          title: '① Single Force +f (ξ + δξ/2)'
+          title: state.lang === 'zh' ? '① 正向力 +f (ξ + δξ/2)' : '① Force +f (ξ + δξ/2)'
         },
         {
           data: tr2,
           color: '#2563EB',
           title: mode === 'single'
-            ? '② Opposing Force: None (Single Force Mode)'
-            : '② Single Force -f (ξ - δξ/2)'
+            ? (state.lang === 'zh' ? '② 单力模式，无反向力' : '② No opposing force')
+            : (state.lang === 'zh' ? '② 反向力 −f (ξ − δξ/2)' : '② Force −f (ξ − δξ/2)')
         },
         {
           data: tr3,
           color: '#0F172A',
           title: mode === 'single'
-            ? '③ Far-Field Pulse u(t) ∝ f(t)'
-            : '③ Combined Wavefield (∂G/∂ξ) ∝ Ṁ(t)'
+            ? (state.lang === 'zh' ? '③ 远场脉冲 u(t) ∝ f(t)' : '③ Far-field pulse u(t) ∝ f(t)')
+            : (state.lang === 'zh' ? '③ 叠加波场 ∂G/∂ξ' : '③ Combined field ∂G/∂ξ')
         }
       ];
 
@@ -2588,9 +2644,9 @@
         ctx.fillText(tr.title, padL, rowH * idx + 14);
         ctx.fillStyle = '#94A3B8';
         ctx.font = '9px "JetBrains Mono", monospace';
-        ctx.fillText('Amplitude', w - 62, rowH * idx + 14);
+        if (w > 350) ctx.fillText(state.lang === 'zh' ? '振幅' : 'Amplitude', w - 62, rowH * idx + 14);
         if (idx === 2) {
-          ctx.fillText('Time (s) →', w - 64, h - 4);
+          ctx.fillText(state.lang === 'zh' ? '时间 (s) →' : 'Time (s) →', w - 68, h - 4);
         }
 
         ctx.beginPath();
@@ -2625,6 +2681,9 @@
     }
 
     function setSynPreset(type) {
+      state.nonSymmetricMode = false;
+      document.getElementById('toggle-torque-demo').checked = false;
+      document.getElementById('repair-diff-toast').classList.add('hidden');
       if (type === 'oblique') {
         Object.assign(state.M, { m11: 0, m22: -0.7, m33: 0.7, m12: 0.8, m21: 0.8, m13: 0.3, m31: 0.3, m23: 0, m32: 0 });
       } else if (type === 'volcanic') {
@@ -2703,30 +2762,27 @@
       const g2 = sinIh * Math.sin(az);
       const g3 = cosIh;
 
+      // Split each basis tensor times the ray direction into longitudinal and
+      // transverse vectors. A purely isotropic tensor then radiates no shear.
+      const receiver = comp === 'Z' ? [0,0,1] : comp === 'R'
+        ? [Math.cos(az),Math.sin(az),0] : [-Math.sin(az),Math.cos(az),0];
       const items = [
-        { key: 'M₁₁', weight: M.m11, fDir: 'x', armDir: 'x', color: '#DC2626',
-          pGain: comp === 'T' ? 0 : g1 * g1 * (comp === 'Z' ? cosIh : sinIh),
-          sGain: comp === 'T' ? -Math.sin(az)*cosIh : 0.7 * Math.cos(2*az) * sinIh },
-        { key: 'M₂₂', weight: M.m22, fDir: 'y', armDir: 'y', color: '#2563EB',
-          pGain: comp === 'T' ? 0 : g2 * g2 * (comp === 'Z' ? cosIh : sinIh),
-          sGain: comp === 'T' ? Math.cos(az)*cosIh : -0.7 * Math.cos(2*az) * sinIh },
-        { key: 'M₃₃', weight: M.m33, fDir: 'z', armDir: 'z', color: '#059669',
-          pGain: comp === 'T' ? 0 : g3 * g3 * (comp === 'Z' ? cosIh : sinIh),
-          sGain: comp === 'T' ? 0.0 : -0.85 * sinIh * cosIh },
-        { key: '2M₁₂', weight: M.m12, fDir: 'x', armDir: 'y', color: '#D97706',
-          pGain: comp === 'T' ? 0 : 2 * g1 * g2 * (comp === 'Z' ? cosIh : sinIh),
-          sGain: comp === 'T' ? Math.cos(2*az) * sinIh : 0.85 * Math.sin(2*az) * cosIh },
-        { key: '2M₁₃', weight: M.m13, fDir: 'x', armDir: 'z', color: '#7C3AED',
-          pGain: comp === 'T' ? 0 : 2 * g1 * g3 * (comp === 'Z' ? cosIh : sinIh),
-          sGain: comp === 'T' ? -Math.sin(az) * cosIh : Math.cos(az) * Math.cos(2*ih) },
-        { key: '2M₂₃', weight: M.m23, fDir: 'y', armDir: 'z', color: '#DB2777',
-          pGain: comp === 'T' ? 0 : 2 * g2 * g3 * (comp === 'Z' ? cosIh : sinIh),
-          sGain: comp === 'T' ? Math.cos(az) * cosIh : Math.sin(az) * Math.cos(2*ih) }
+        {key:'M₁₁', weight:M.m11, fDir:'x', armDir:'x', color:'#DC2626', ray:[g1,0,0]},
+        {key:'M₂₂', weight:M.m22, fDir:'y', armDir:'y', color:'#2563EB', ray:[0,g2,0]},
+        {key:'M₃₃', weight:M.m33, fDir:'z', armDir:'z', color:'#059669', ray:[0,0,g3]},
+        {key:'2M₁₂', weight:(M.m12+M.m21)/2, fDir:'x', armDir:'y', color:'#D97706', ray:[g2,g1,0]},
+        {key:'2M₁₃', weight:M.m13, fDir:'x', armDir:'z', color:'#7C3AED', ray:[g3,0,g1]},
+        {key:'2M₂₃', weight:M.m23, fDir:'y', armDir:'z', color:'#DB2777', ray:[0,g3,g2]}
       ];
+      for (const it of items) {
+        const [x,y,z] = it.ray;
+        it.pGain = (x*g1 + y*g2 + z*g3) * (comp === 'Z' ? cosIh : comp === 'R' ? sinIh : 0);
+        it.sGain = x*receiver[0] + y*receiver[1] + z*receiver[2] - it.pGain;
+      }
 
       const totalRows = 7;
       const rowH = h / totalRows;
-      const padL = 128;
+      const padL = w < 380 ? 108 : 128;
       const padR = 14;
       const plotW = w - padL - padR;
       const N = 260;
@@ -2794,10 +2850,10 @@
 
       ctx.fillStyle = '#64748B';
       ctx.font = '9.5px "JetBrains Mono", monospace';
-      ctx.fillText('P-wave', padL + (2.6 / tMax) * plotW - 14, 12);
-      ctx.fillText('S-wave', padL + (5.8 / tMax) * plotW - 14, 12);
-      ctx.fillText('Amplitude', w - 62, 12);
-      ctx.fillText('Time (s) →', w - 64, h - 6);
+      ctx.fillText('P', padL + (2.6 / tMax) * plotW - 3, 12);
+      ctx.fillText('S', padL + (5.8 / tMax) * plotW - 3, 12);
+      if (w > 350) ctx.fillText(state.lang === 'zh' ? '振幅' : 'Amplitude', w - 62, 12);
+      ctx.fillText(state.lang === 'zh' ? '时间 (s) →' : 'Time (s) →', w - 68, h - 6);
 
       ctx.strokeStyle = '#CBD5E1';
       ctx.beginPath(); ctx.moveTo(padL, sumYMid); ctx.lineTo(w - padR, sumYMid); ctx.stroke();
@@ -2900,7 +2956,7 @@
       ids.forEach(id => {
         const c = document.getElementById(id);
         if (!c || !c.parentElement) return;
-        const rect = c.parentElement.getBoundingClientRect();
+        const rect = c.getBoundingClientRect();
         if (rect.width > 10 && rect.height > 10) {
           c.width = rect.width * dpr;
           c.height = rect.height * dpr;
@@ -2932,7 +2988,7 @@
     function initApp() {
       resizeAllCanvases();
       setupInteractions();
-      window.setLanguage('en');
+      window.setLanguage(new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en');
       requestAnimationFrame(animationLoop);
     }
 

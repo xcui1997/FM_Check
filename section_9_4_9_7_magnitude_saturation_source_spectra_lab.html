@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Magnitude Saturation &amp; Source Spectra Lab | Shearer Sections 9.4.2, 9.5.1 &amp; 9.7</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e40af'/%3E%3Cpath d='M3 17h6l3-9 5 17 4-13 2 5h6' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -129,6 +130,38 @@
     canvas {
       display: block;
     }
+    /* Keep the lab switcher usable on small screens and at large zoom. */
+    [data-labs] { gap: 8px; }
+    [data-labs] > * { display: flex; align-items: center; justify-content: center; min-height: 32px; text-align: center; line-height: 1.35; border-radius: 8px; }
+    @media (max-width: 1023px), (max-height: 650px) {
+      header.sticky { position: static; }
+    }
+    @media (max-width: 680px) {
+      nav[data-labs] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+      nav[data-labs] > * { padding: 6px 5px; min-height: 35px; text-wrap: balance; }
+      nav[data-labs] > :last-child { grid-column: 1 / -1; }
+    }
+    header [aria-pressed=true][id^=btn-lang-] { color: #fff; background: #0f172a; }
+    header [id^=btn-lang-] { padding: 5px 10px; font-weight: 600; border-radius: 7px; }
+    #canvas-magnitude { touch-action: pan-y; }
+
+    #section-navigation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+    #section-navigation button { justify-content: center; text-align: left; line-height: 1.35; white-space: normal; text-wrap: balance; }
+    #section-navigation button > span:first-child { flex-shrink: 0; }
+    .tab-short { display: none; }
+    @media (max-width: 1023px) {
+      .tab-long { display: none; }
+      .tab-short { display: inline; }
+      #section-navigation button { min-height: 36px; font-size: 12px; padding: 5px 3px; gap: 5px; }
+    }
+    @media (max-width: 680px) {
+      #section-navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding-block: 5px; }
+      #section-navigation button { justify-content: flex-start; border-radius: 7px; }
+      #section-navigation button > span:first-child { width: 17px; height: 17px; font-size: 11px; }
+    }
+    @media (max-width: 365px) {
+      #section-navigation button { font-size: 11px; gap: 3px; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -180,26 +213,30 @@
     </div>
 
     <!-- Cross-Lab Navigation -->
-    <nav id="lab-navigation" aria-label="Interactive labs" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
+    <nav data-labs id="lab-navigation" aria-label="Interactive labs" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
       <a href="./index.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Focal Mechanisms" data-zh="三维震源机制">Focal Mechanisms</a>
-      <a href="./section_9_1_green_s_functions_the_moment_tensor_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Section 9.1: Green’s Functions &amp; Moment Tensor" data-zh="9.1 节：格林函数与地震矩张量">Section 9.1: Green’s Functions &amp; Moment Tensor</a>
-      <a href="./chapter_9_source_theory_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Chapter 9: Source Theory" data-zh="第 9 章：震源理论">Chapter 9: Source Theory</a>
-      <span aria-current="page" class="rounded-lg px-2.5 py-1.5 bg-blue-100 text-blue-800" data-en="Sections 9.4.2 &amp; 9.7: Magnitude Saturation &amp; Source Spectra" data-zh="9.4.2 &amp; 9.7 节：震级饱和与震源谱">Sections 9.4.2 &amp; 9.7: Magnitude Saturation &amp; Source Spectra</span>
+      <a href="./section_9_1_green_s_functions_the_moment_tensor_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Green’s Functions &amp; Moment Tensor" data-zh="格林函数与地震矩张量">Green’s Functions &amp; Moment Tensor</a>
+      <a href="./chapter_9_source_theory_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Chapter 9 · Source Theory" data-zh="第 9 章 · 震源理论">Chapter 9 · Source Theory</a>
+      <span aria-current="page" class="rounded-lg px-2.5 py-1.5 bg-blue-100 text-blue-800" data-en="Magnitude Saturation &amp; Source Spectra" data-zh="震级饱和与震源谱">Magnitude Saturation &amp; Source Spectra</span>
+      <a href="./finite_fault_inversion_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Finite-Fault Inversion" data-zh="有限断层反演">Finite-Fault Inversion</a>
     </nav>
 
     <!-- Section Navigation Bar -->
     <nav id="section-navigation" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 pt-1 flex items-center gap-2 overflow-x-auto border-t border-slate-100" aria-label="Module Navigation">
       <button type="button" onclick="switchTab(0)" id="tab-btn-0" class="tab-btn active shrink-0 px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center text-[11px] font-mono-code">1</span>
-        <span data-en="Dual-Plot Saturation Lab (Spectrum &amp; M Curves)" data-zh="双图联动实验室（震源谱与震级对比）">Dual-Plot Saturation Lab (Spectrum &amp; M Curves)</span>
+        <span class="tab-long" data-en="Dual-Plot Saturation Lab (Spectrum &amp; M Curves)" data-zh="双图联动实验室（震源谱与震级对比）">Dual-Plot Saturation Lab (Spectrum &amp; M Curves)</span>
+        <span class="tab-short" data-en="Saturation" data-zh="震级饱和">Saturation</span>
       </button>
       <button type="button" onclick="switchTab(1)" id="tab-btn-1" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-slate-600 hover:bg-slate-100 flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-[11px] font-mono-code">2</span>
-        <span data-en="Self-Similarity &amp; Time-Domain Scaling (9.4.2 &amp; 9.5)" data-zh="自相似律与时域脉冲标度（9.4.2 &amp; 9.5 节）">Self-Similarity &amp; Time-Domain Scaling (9.4.2 &amp; 9.5)</span>
+        <span class="tab-long" data-en="Self-Similarity &amp; Time-Domain Scaling (9.4.2 &amp; 9.5)" data-zh="自相似律与时域脉冲标度（9.4.2 &amp; 9.5 节）">Self-Similarity &amp; Time-Domain Scaling (9.4.2 &amp; 9.5)</span>
+        <span class="tab-short" data-en="Scaling" data-zh="标度律">Scaling</span>
       </button>
       <button type="button" onclick="switchTab(2)" id="tab-btn-2" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-slate-600 hover:bg-slate-100 flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-[11px] font-mono-code">3</span>
-        <span data-en="Classic Earthquakes &amp; Physical Derivation (Table 9.1)" data-zh="经典大震案例与公式推导（表 9.1）">Classic Earthquakes &amp; Physical Derivation (Table 9.1)</span>
+        <span class="tab-long" data-en="Classic Earthquakes &amp; Physical Derivation (Table 9.1)" data-zh="经典大震案例与公式推导（表 9.1）">Classic Earthquakes &amp; Physical Derivation (Table 9.1)</span>
+        <span class="tab-short" data-en="Examples" data-zh="地震案例">Examples</span>
       </button>
     </nav>
   </header>
@@ -247,7 +284,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
                 <span data-en="Moment Magnitude (M_W) &amp; Seismic Moment (M₀)" data-zh="矩震级 (M_W) 与标量地震矩 (M₀) 连续调节">Moment Magnitude (M_W) &amp; Seismic Moment (M₀)</span>
               </label>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span id="badge-mw-main" class="font-mono-code text-sm font-bold px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200">M_W 7.00</span>
                 <span id="badge-m0-main" class="font-mono-code text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">M₀ = 3.98 × 10¹⁹ N·m</span>
                 <button id="btn-sweep-mw" type="button" onclick="toggleSweepMw()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
@@ -259,7 +296,7 @@
 
             <div class="flex items-center gap-3">
               <span class="font-mono-code text-xs font-semibold text-slate-500 w-8">4.0</span>
-              <input id="slider-mw" type="range" min="4.0" max="9.5" step="0.05" value="7.0" class="sci-slider w-full" />
+              <input id="slider-mw" type="range" min="4.0" max="9.5" step="0.01" value="7.0" class="sci-slider w-full" />
               <span class="font-mono-code text-xs font-semibold text-slate-500 w-8 text-right">9.5</span>
             </div>
 
@@ -314,9 +351,9 @@
           <button type="button" onclick="applyPresetMw(5.5, 'm55')" id="preset-m55" class="preset-chip px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100" data-en="M_W 5.5 (m_b transition)" data-zh="M_W 5.5（m_b 开始偏折）">M_W 5.5 (m_b transition)</button>
           <button type="button" onclick="applyPresetMw(7.0, 'm70')" id="preset-m70" class="preset-chip active px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100" data-en="M_W 7.0 (f_c ≈ 0.06 Hz)" data-zh="M_W 7.0（f_c ≈ 0.06 Hz）">M_W 7.0 (f_c ≈ 0.06 Hz)</button>
           <button type="button" onclick="applyPresetMw(7.5, 'landers')" id="preset-landers" class="preset-chip px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100" data-en="1992 Landers (M_W 7.5)" data-zh="1992 兰德斯 (M_W 7.5)">1992 Landers (M_W 7.5)</button>
-          <button type="button" onclick="applyPresetMw(7.9, 'wenchuan')" class="preset-chip px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100" data-en="2008 Wenchuan (M_W 7.9)" data-zh="2008 汶川 (M_W 7.9)">2008 Wenchuan (M_W 7.9)</button>
-          <button type="button" onclick="applyPresetMw(9.1, 'sumatra')" class="preset-chip px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100" data-en="2004 Sumatra (M_W 9.1)" data-zh="2004 苏门答腊 (M_W 9.1)">2004 Sumatra (M_W 9.1)</button>
-          <button type="button" onclick="applyPresetMw(9.5, 'chile')" class="preset-chip px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100" data-en="1960 Chile (M_W 9.5)" data-zh="1960 智利 (M_W 9.5)">1960 Chile (M_W 9.5)</button>
+          <button type="button" onclick="applyPresetMw(7.9, 'wenchuan')" id="preset-wenchuan" class="preset-chip px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100" data-en="2008 Wenchuan (M_W 7.9)" data-zh="2008 汶川 (M_W 7.9)">2008 Wenchuan (M_W 7.9)</button>
+          <button type="button" onclick="applyPresetMw(9.1, 'sumatra')" id="preset-sumatra" class="preset-chip px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100" data-en="2004 Sumatra (M_W 9.1)" data-zh="2004 苏门答腊 (M_W 9.1)">2004 Sumatra (M_W 9.1)</button>
+          <button type="button" onclick="applyPresetMw(9.5, 'chile')" id="preset-chile" class="preset-chip px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100" data-en="1960 Chile (M_W 9.5)" data-zh="1960 智利 (M_W 9.5)">1960 Chile (M_W 9.5)</button>
         </div>
 
         <!-- 5-Card Telemetry Strip -->
@@ -393,7 +430,7 @@
               </label>
               <label class="inline-flex items-center gap-1 text-slate-600 cursor-pointer">
                 <input id="chk-velocity-peak" type="checkbox" onchange="renderAll()" class="rounded border-slate-300 text-amber-600" />
-                <span data-en="Velocity f·A(f)" data-zh="速度谱 f·A(f)">Velocity f·A(f)</span>
+                <span data-en="Scaled velocity (f/f_c)·A(f)" data-zh="归一化速度谱 (f/f_c)·A(f)">Scaled velocity (f/f_c)·A(f)</span>
               </label>
             </div>
           </div>
@@ -465,7 +502,7 @@
               <span class="text-slate-700" data-en="Linear Scale Factor b" data-zh="线性尺度因子 b">Linear Scale Factor b</span>
               <span id="val-scale-b" class="font-mono-code text-blue-700">b = 3.16× (ΔM_W = +1.0)</span>
             </div>
-            <input id="slider-scale-b" type="range" min="1.0" max="10.0" step="0.05" value="3.16" class="sci-slider w-full" />
+            <input id="slider-scale-b" type="range" min="1.0" max="10.0" step="0.01" value="3.16" class="sci-slider w-full" />
           </div>
         </div>
 
@@ -730,8 +767,7 @@
         canvas.height = targetH;
       }
       const ctx = canvas.getContext('2d');
-      ctx.save();
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return { canvas, ctx, w: rect.width, h: rect.height };
     }
 
@@ -941,6 +977,7 @@
         ctx.fillStyle = color;
         ctx.font = '700 11px "Inter", "Noto Sans SC", sans-serif';
         ctx.textAlign = 'center';
+        ctx.textBaseline = "middle";
         ctx.fillText(labelTop, xPos, pad.top + 11);
         ctx.font = '500 9.5px "JetBrains Mono", monospace';
         ctx.fillText(labelSub, xPos, pad.top + 23);
@@ -1035,10 +1072,10 @@
       ctx.fillStyle = '#1E40AF';
       ctx.font = '600 10px "Inter", "Noto Sans SC", sans-serif';
       ctx.textAlign = 'left';
-      if (xFc - pad.left > 55) {
+      if (xFc - pad.left > 125) {
         ctx.fillText(isZh ? '低频平台 Ω₀ ∝ M₀' : 'Plateau Ω₀ ∝ M₀ (ω⁰)', pad.left + 10, Math.max(pad.top + 36, yPlateau - 10));
       }
-      if (pad.left + pw - xFc > 60) {
+      if (pw >= 355 && pad.left + pw - xFc > 60) {
         const rx = Math.min(pad.left + pw - 56, xFc + 22);
         const ry = yOfLogA(Math.log10(spectralAmp(Math.min(10, cur.fc * 2.5), cur.m0, cur.fc))) - 10;
         if (ry > pad.top + 30 && ry < pad.top + ph - 28) {
@@ -1052,7 +1089,7 @@
       ctx.strokeRect(pad.left, pad.top, pw, ph);
 
       // X-axis frequency tick labels
-      const labeledFreqs = [0.002, 0.01, 0.05, 0.1, 1, 10];
+      const labeledFreqs = pw < 355 ? [0.002, 0.01, 0.05, 1, 10] : [0.002, 0.01, 0.05, 0.1, 1, 10];
       ctx.fillStyle = '#475569';
       ctx.font = '10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
@@ -1128,6 +1165,7 @@
           ctx.fillText(mwT.toFixed(0), x, pad.top + ph + 5);
 
           // Top log10(M0) ticks
+          if (pw < 270 && mwT % 2) continue;
           const lm0 = 1.5 * mwT + 9.1;
           ctx.fillStyle = '#64748B';
           ctx.textBaseline = 'bottom';
@@ -1203,14 +1241,16 @@
         plotMagCurve(v => v.mbEmp, '#DC2626', 2.8, false);
       }
 
-      // Saturation asymptote annotations
-      ctx.font = '600 10px "Inter", "Noto Sans SC", sans-serif';
-      ctx.fillStyle = '#B91C1C';
-      ctx.textAlign = 'left';
-      ctx.fillText(isZh ? 'm_b 饱和 (~6.5)' : 'm_b plateau (~6.5)', xOfMw(7.45), yOfMag(6.68) - 8);
+      if (showEmp && pw >= 420) {
+        // Saturation asymptote annotations
+        ctx.font = '600 10px "Inter", "Noto Sans SC", sans-serif';
+        ctx.fillStyle = '#B91C1C';
+        ctx.textAlign = 'left';
+        ctx.fillText(isZh ? 'm_b 饱和 (6.68)' : 'm_b plateau (6.68)', xOfMw(7.45), yOfMag(6.68) - 8);
 
-      ctx.fillStyle = '#047857';
-      ctx.fillText(isZh ? 'M_S 饱和 (~8.3)' : 'M_S plateau (~8.3)', xOfMw(8.15), yOfMag(8.42) - 8);
+        ctx.fillStyle = '#047857';
+        ctx.fillText(isZh ? 'M_S 饱和 (8.42)' : 'M_S plateau (8.42)', xOfMw(8.15), yOfMag(8.42) - 8);
+      }
 
       // 3) Table 9.1 Real Earthquake Scatter Points
       if (document.getElementById('chk-table91').checked) {
@@ -1266,7 +1306,7 @@
       ctx.lineTo(cx, curMbY);
       ctx.stroke();
 
-      function drawCursorDot(y, color, label) {
+      function drawCursorDot(y, color, label, labelY) {
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
         ctx.arc(cx, y, 6.2, 0, Math.PI * 2);
@@ -1284,18 +1324,27 @@
         ctx.strokeStyle = color;
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(lx, y - 8.5, tw, 17, 4);
+        ctx.roundRect(lx, labelY - 8.5, tw, 17, 4);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = color;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(label, lx + 4, y);
+        ctx.fillText(label, lx + 4, labelY);
       }
 
-      drawCursorDot(curMwY, '#312E81', `M_W ${state.mw.toFixed(2)}`);
-      drawCursorDot(curMsY, '#059669', `M_S ${(showEmp ? curMags.msEmp : curMags.msSpec).toFixed(2)}`);
-      drawCursorDot(curMbY, '#DC2626', `m_b ${(showEmp ? curMags.mbEmp : curMags.mbSpec).toFixed(2)}`);
+      // Keep coincident magnitude readouts separate, even at the axis limits.
+      const labels = [
+        [curMwY, '#312E81', `M_W ${state.mw.toFixed(2)}`],
+        [curMsY, '#059669', `M_S ${(showEmp ? curMags.msEmp : curMags.msSpec).toFixed(2)}`],
+        [curMbY, '#DC2626', `m_b ${(showEmp ? curMags.mbEmp : curMags.mbSpec).toFixed(2)}`]
+      ].sort((a, b) => a[0] - b[0]);
+      let previousY = pad.top - 10;
+      labels.forEach(([y, color, label], i) => {
+        const bottom = pad.top + ph - 10 - (labels.length - 1 - i) * 20;
+        previousY = Math.min(bottom, Math.max(previousY + 20, y));
+        drawCursorDot(y, color, label, previousY);
+      });
 
       ctx.restore();
 
@@ -1358,7 +1407,7 @@
 
       const cur = computeSourceParams(state.mw, state.stressDropMPa);
       const tau = cur.ruptureDur; // Rupture duration (s)
-      const tMax = Math.max(30, Math.min(400, tau * 1.65));
+      const tMax = Math.max(30, tau * 1.65);
 
       const pad = { left: 52, right: 20, top: 20, bottom: 28 };
       const pw = w - pad.left - pad.right;
@@ -1379,8 +1428,8 @@
       ctx.beginPath(); ctx.moveTo(x20, pad.top); ctx.lineTo(x20, pad.top + ph); ctx.stroke();
       ctx.setLineDash([]);
 
-      // 1 s mb window shaded bar (minimum 3 px visibility)
-      const x1 = Math.max(pad.left + 3, xOfT(1));
+      // 1 s mb window shaded bar
+      const x1 = xOfT(1);
       ctx.fillStyle = 'rgba(220, 38, 38, 0.20)';
       ctx.fillRect(pad.left, pad.top, x1 - pad.left, ph);
       ctx.strokeStyle = '#DC2626';
@@ -1433,7 +1482,7 @@
       ctx.fillText(
         isZh ? `归一化远场震源脉冲 (破裂约 ${formatDuration(tau)})` : `Source Pulse (duration ≈ ${formatDuration(tau)})`,
         Math.min(pad.left + pw - 8, Math.max(pad.left + 8, peakX + 8)),
-        pad.top + 28
+        pad.top + 28, pw * 0.6
       );
 
       // Axes
@@ -1442,7 +1491,7 @@
       ctx.strokeRect(pad.left, pad.top, pw, ph);
 
       // Time axis ticks
-      const stepT = tMax <= 40 ? 5 : (tMax <= 100 ? 20 : (tMax <= 220 ? 40 : 80));
+      const stepT = [5, 10, 20, 40, 80, 100, 200].find(step => pw * step / tMax >= 40) || 400;
       ctx.fillStyle = '#475569';
       ctx.font = '10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
@@ -1529,7 +1578,7 @@
         ctx.fillStyle = '#1D4ED8';
         ctx.fillText(
           isZh ? `放大地震 b²u(t/b): 高度 ×${(b*b).toFixed(1)}, 宽度 ×${b.toFixed(2)}` : `Scaled b²u(t/b): Height ×${(b*b).toFixed(1)}, Width ×${b.toFixed(2)}`,
-          pad.left + 8, pad.top + 30
+          pad.left + 8, pad.top + 30, pw - 16
         );
 
         ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.1;
@@ -1609,7 +1658,7 @@
         ctx.fillStyle = '#1D4ED8';
         ctx.fillText(
           isZh ? `平台 ×${Math.pow(b, 3).toFixed(1)}, 拐角 f_c ×${(1/b).toFixed(2)}` : `Plateau ×${Math.pow(b, 3).toFixed(1)}, f_c ×${(1/b).toFixed(2)}`,
-          pad.left + 10, pad.top + 16
+          pad.left + 10, pad.top + 16, pw - 20
         );
 
         ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.1;
@@ -1677,8 +1726,8 @@
         ? `m_b ≈ ${m.mbEmp.toFixed(2)} (ω⁻²: ${m.mbSpec.toFixed(2)})`
         : `m_b ≈ ${m.mbSpec.toFixed(2)} (ω⁻²)`;
       document.getElementById('kpi-mb-diff').textContent = Math.abs(mbGap) < 0.08
-        ? (isZh ? '接近 M_W（未饱和）' : 'Tracks M_W closely')
-        : (isZh ? `相对 M_W 偏低 ${mbGap.toFixed(2)} 级` : `Offset vs M_W: ${mbGap >= 0 ? '+' : ''}${mbGap.toFixed(2)}`);
+        ? (isZh ? '接近 M_W' : 'Tracks M_W closely')
+        : (isZh ? `相对 M_W 偏差 ${mbGap >= 0 ? '+' : ''}${mbGap.toFixed(2)} 级` : `Offset vs M_W: ${mbGap >= 0 ? '+' : ''}${mbGap.toFixed(2)}`);
 
       // KPI 5: Ms
       const expMs = localM0Exponent(PHYS.fMs, m.fc);
@@ -1689,7 +1738,7 @@
         ? `M_S ≈ ${m.msEmp.toFixed(2)} (ω⁻²: ${m.msSpec.toFixed(2)})`
         : `M_S ≈ ${m.msSpec.toFixed(2)} (ω⁻²)`;
       document.getElementById('kpi-ms-diff').textContent = Math.abs(msGap) < 0.12
-        ? (isZh ? '与 M_W 吻合（未饱和）' : 'Matches M_W closely')
+        ? (isZh ? '接近 M_W' : 'Matches M_W closely')
         : (isZh ? `相对 M_W 偏差 ${msGap >= 0 ? '+' : ''}${msGap.toFixed(2)} 级` : `Offset vs M_W: ${msGap >= 0 ? '+' : ''}${msGap.toFixed(2)}`);
 
       // Time-domain badge
@@ -1715,16 +1764,20 @@
       document.getElementById('callout-spectrum').innerHTML = specMsg;
 
       // Magnitude plot callout
-      const magMsg = isZh
-        ? `<b>饱和拐点诊断：</b>当前 M_W = ${state.mw.toFixed(2)} 时，m_b ≈ ${mbDisp.toFixed(2)}，M_S ≈ ${msDisp.toFixed(2)}。实线反映真实地震台网观测（受有限破裂时间窗与长断层相消干涉限制，m_b 上限 ~6.5，M_S 上限 ~8.3）；虚线为纯 ω⁻² 频谱预测（跨过 f_c 后斜率由 1.5 降至 0.5）。`
-        : `<b>Saturation Curve Diagnosis:</b> At M_W = ${state.mw.toFixed(2)}, m_b ≈ ${mbDisp.toFixed(2)} and M_S ≈ ${msDisp.toFixed(2)}. Solid curves show empirical catalog saturation (finite P-wave window &amp; 20 s Rayleigh-wave fault-length interference capping m_b near ~6.5 and M_S near ~8.3); dashed curves show pure ω⁻² spectral scaling (slope dropping from 1.5 to 0.5 past f_c).`;
+      const curveKey = showEmp
+        ? (isZh ? '红、绿虚线给出频谱预测。实线加入平滑饱和上限，分别趋近 6.68 和 8.42。' : 'Red and green dashed lines give spectral predictions. The solid curves apply soft caps approaching 6.68 and 8.42 respectively.')
+        : (isZh ? '红、绿实线仅显示频谱预测。启用经验饱和线，可以比较加入饱和上限后的结果。' : 'The solid red and green lines show spectral predictions alone. Enable empirical saturation to compare the capped curves.');
+      const magMsg = (isZh
+        ? `<b>模型读数</b>　M_W = ${state.mw.toFixed(2)} 时，m_b ≈ ${mbDisp.toFixed(2)}，M_S ≈ ${msDisp.toFixed(2)}。`
+        : `<b>Model estimates</b>　At M_W = ${state.mw.toFixed(2)}, m_b ≈ ${mbDisp.toFixed(2)} and M_S ≈ ${msDisp.toFixed(2)}. `) + curveKey;
       document.getElementById('callout-magnitude').innerHTML = magMsg;
 
       // Render Table 9.1 rows
+      if (state.activeTab !== 2) return;
       const tbody = document.getElementById('table-events-body');
       tbody.innerHTML = TABLE_9_1_EVENTS.map(ev => {
-        const diff = (ev.mw - ev.ms).toFixed(1);
-        const activeRow = Math.abs(state.mw - ev.mw) < 0.06 ? 'bg-blue-50/80' : 'hover:bg-slate-50';
+        const diff = (ev.mw > ev.ms ? "+" : "") + (ev.mw - ev.ms).toFixed(1);
+        const activeRow = Math.abs(state.mw - ev.mw) < 0.005 ? 'bg-blue-50/80' : 'hover:bg-slate-50';
         return `
           <tr class="${activeRow} cursor-pointer transition" onclick="loadEventFromTable(${ev.mw}, '${ev.id}')">
             <td class="px-4 py-2.5 font-semibold text-slate-900">${isZh ? ev.nameZh : ev.nameEn}</td>
@@ -1732,7 +1785,7 @@
             <td class="px-4 py-2.5 font-mono-code text-emerald-700">${ev.ms.toFixed(1)}</td>
             <td class="px-4 py-2.5 font-mono-code font-bold text-indigo-800">${ev.mw.toFixed(1)}</td>
             <td class="px-4 py-2.5 font-mono-code text-slate-700">${ev.m0_1e20}</td>
-            <td class="px-4 py-2.5 font-mono-code font-semibold text-amber-700">+${diff}</td>
+            <td class="px-4 py-2.5 font-mono-code font-semibold text-amber-700">${diff}</td>
             <td class="px-4 py-2.5 text-right">
               <span class="inline-flex items-center px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-semibold">${isZh ? '载入实验室' : 'Load in Lab'}</span>
             </td>
@@ -1756,7 +1809,7 @@
     }
 
     function setMw(val, clearPreset = true) {
-      state.mw = Math.max(4.0, Math.min(9.5, Math.round(val * 20) / 20));
+      state.mw = Math.max(4.0, Math.min(9.5, Math.round(val * 100) / 100));
       document.getElementById('slider-mw').value = state.mw;
       if (clearPreset) {
         document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
@@ -1794,6 +1847,7 @@
     }
 
     function switchTab(idx) {
+      if (idx !== 0) stopSweep();
       state.activeTab = idx;
       for (let i = 0; i < 3; i++) {
         const panel = document.getElementById(`tab-${i}`);
@@ -1817,13 +1871,28 @@
       document.getElementById('pedagogy-panel').classList.toggle('hidden');
     }
 
+    // Direct links may select a language. Carry it through to the other labs.
+    function syncLabLanguage(lang) {
+      document.querySelectorAll('[data-labs] a').forEach(link => { link.search = '?lang=' + lang; });
+      if (location.protocol === 'file:') return;
+      const url = new URL(location.href);
+      if (url.searchParams.get('lang') !== lang) {
+        url.searchParams.set('lang', lang);
+        history.replaceState(history.state, '', url);
+      }
+    }
+
     window.setLanguage = function(lang) {
       state.lang = lang;
+      document.title = lang === 'zh' ? '震级饱和与震源谱 · 互动实验' : 'Magnitude Saturation & Source Spectra · Interactive Lab';
+      syncLabLanguage(state.lang);
       document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
       document.getElementById('lab-navigation').setAttribute('aria-label', lang === 'zh' ? '互动实验' : 'Interactive labs');
       document.getElementById('section-navigation').setAttribute('aria-label', lang === 'zh' ? '实验模块' : 'Lab sections');
       const enBtn = document.getElementById('btn-lang-en');
       const zhBtn = document.getElementById('btn-lang-zh');
+      enBtn.setAttribute('aria-pressed', String(lang === 'en'));
+      zhBtn.setAttribute('aria-pressed', String(lang === 'zh'));
       if (lang === 'en') {
         enBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition';
         zhBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
@@ -1847,6 +1916,7 @@
     };
 
     function stopSweep() {
+      cancelAnimationFrame(state.sweepFrame);
       state.sweeping = false;
       document.getElementById('sweep-icon').textContent = '▶';
       document.getElementById('sweep-label').textContent = state.lang === 'zh' ? '自动扫描 4.0→9.5' : 'Sweep 4.0→9.5';
@@ -1863,7 +1933,7 @@
       state.lastSweepTs = performance.now();
       document.getElementById('sweep-icon').textContent = '⏸';
       document.getElementById('sweep-label').textContent = state.lang === 'zh' ? '暂停扫描' : 'Pause';
-      requestAnimationFrame(stepSweep);
+      state.sweepFrame = requestAnimationFrame(stepSweep);
     }
 
     function stepSweep(ts) {
@@ -1882,7 +1952,7 @@
       document.getElementById('slider-mw').value = nextMw.toFixed(2);
       document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
       renderAll();
-      requestAnimationFrame(stepSweep);
+      state.sweepFrame = requestAnimationFrame(stepSweep);
     }
 
     function setupInteractions() {
@@ -1925,11 +1995,15 @@
       magCanvas.addEventListener('pointercancel', () => { draggingMag = false; });
 
       window.addEventListener('resize', renderAll);
+      if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(renderAll);
+        document.querySelectorAll('canvas').forEach(el => observer.observe(el.parentElement));
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       setupInteractions();
-      setLanguage('en');
+      setLanguage(new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en');
     });
   </script>
 </body>
