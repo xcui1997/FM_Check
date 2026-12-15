@@ -64,7 +64,7 @@ FM_Check 包含五个可在浏览器中使用的地震学实验，适合课堂�
 
 ## 本地运行
 
-在现代浏览器中直接打开对应的 HTML 文件。有限断层反演实验只需 `finite_fault_inversion_lab.html` 一个文件，可离线运行。其他实验从 CDN 加载字体和库，震源机制实验（`index.html`）的三维视图使用 WebGL。
+在现代浏览器中直接打开对应的 HTML 文件。有限断层反演实验只需 `finite_fault_inversion_lab.html` 一个文件，可离线运行。其他四个实验请将 [labs.css](labs.css) 和 HTML 文件保存在同一目录。字体和库通过 CDN 加载。震源机制实验（`index.html`）的三维视图使用 WebGL。
 
 GitHub Pages 从 `main` 分支的根目录发布上述 HTML 文件。
 

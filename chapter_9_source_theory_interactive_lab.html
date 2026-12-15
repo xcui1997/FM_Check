@@ -75,96 +75,37 @@
       border: 1px solid #E2E8F0;
       box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
     }
-    /* Keep the lab switcher usable on small screens and at large zoom. */
-    [data-labs] { gap: 8px; }
-    [data-labs] > * { display: flex; align-items: center; justify-content: center; min-height: 32px; text-align: center; line-height: 1.35; border-radius: 8px; }
-    @media (max-width: 1023px), (max-height: 650px) {
-      header.sticky { position: static; }
-    }
-    @media (max-width: 680px) {
-      nav[data-labs] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
-      nav[data-labs] > * { padding: 6px 5px; min-height: 35px; text-wrap: balance; }
-      nav[data-labs] > :last-child { grid-column: 1 / -1; }
-    }
-    header [aria-pressed=true][id^=btn-lang-] { color: #fff; background: #0f172a; }
-    header [id^=btn-lang-] { padding: 5px 10px; font-weight: 600; border-radius: 7px; }
-
-    #section-navigation { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; }
-    #section-navigation button { justify-content: center; text-align: left; line-height: 1.35; white-space: normal; text-wrap: balance; }
-    #section-navigation button > span:first-child { flex-shrink: 0; }
-    .tab-short { display: none; }
-    @media (max-width: 1023px) {
-      .tab-long { display: none; }
-      .tab-short { display: inline; }
-      #section-navigation button { min-height: 36px; font-size: 12px; padding: 5px 3px; gap: 5px; }
-    }
-    @media (max-width: 680px) {
-      #section-navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding-block: 5px; }
-      #section-navigation button { justify-content: flex-start; border-radius: 7px; }
-      #section-navigation button > span:first-child { width: 17px; height: 17px; font-size: 11px; }
-    }
-    @media (max-width: 365px) {
-      #section-navigation button { font-size: 11px; gap: 3px; }
-    }
   </style>
+  <link rel="stylesheet" href="./labs.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
 
   <!-- ==================== Top Academic Header & Language Switcher ==================== -->
-  <header class="bg-white/95 border-b border-slate-200 sticky top-0 z-40 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div>
-        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-          <span class="px-2.5 py-0.5 rounded-full bg-slate-900 text-white tracking-wide">
-            Peter M. Shearer · Introduction to Seismology (2nd Ed.)
-          </span>
-          <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200"
-            data-en="Chapter 9 · Earthquakes &amp; Source Theory Lab"
-            data-zh="第 9 章 · 地震与震源理论交互实验室">
-            第 9 章 · 地震与震源理论交互实验室
-          </span>
+  <header class="lab-header">
+    <div class="lab-top">
+      <div class="lab-heading">
+        <div class="lab-meta">
+          <span class="lab-tag" data-zh="震源物理 · 震源理论" data-en="Source physics · Source theory">震源物理 · 震源理论</span>
+          <span class="lab-chip">Shearer (2nd ed.) · § 9</span>
         </div>
-        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 tracking-tight"
-          data-en="Chapter 9: Source Physics, Spectra, Scaling &amp; EGF Lab"
-          data-zh="第九章：震源物理、震源谱、标度律与经验格林函数互动教学">
-          第九章：震源物理、震源谱、标度律与经验格林函数互动教学
-        </h1>
+        <h1 data-zh="震源理论实验室" data-en="Source Theory Lab">震源理论实验室</h1>
       </div>
-
-      <!-- Right: Dynamic Core Equation Pill + 中文 / English Switcher -->
-      <div class="flex flex-wrap items-center gap-3">
-        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-1.5 flex items-center gap-2.5">
-          <span id="header-eq-label" class="text-[11px] font-bold text-slate-500 uppercase tracking-wider hidden sm:inline">
-            方向性脉冲时长
-          </span>
-          <div id="header-eq-math" class="text-sm sm:text-base text-slate-900 math-serif font-semibold">
-            <span class="math-var">T<sub>d</sub></span>(θ) = <span class="math-var">L</span>/<span class="math-var">v<sub>r</sub></span> − (<span class="math-var">L</span> cosθ)/<span class="math-var">c</span>
-          </div>
-        </div>
-
-        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 shadow-inner" role="group" aria-label="Language Switcher">
-          <button type="button" data-lang="zh" id="btn-lang-zh" aria-pressed="true"
-            class="lang-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition cursor-pointer">
-            中文
-          </button>
-          <button type="button" data-lang="en" id="btn-lang-en" aria-pressed="false"
-            class="lang-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-            English
-          </button>
+      <div class="lab-actions">
+        <div class="lab-equation"><span id="header-eq-math"></span></div>
+        <div class="lab-lang" role="group" aria-label="中文 / English">
+          <button type="button" id="btn-lang-zh" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" id="btn-lang-en" data-lang="en" aria-pressed="false">English</button>
         </div>
       </div>
     </div>
-
-    <nav data-labs id="lab-navigation" aria-label="互动实验" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
-      <a href="./index.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Focal Mechanisms" data-zh="三维震源机制">三维震源机制</a>
-      <a href="./section_9_1_green_s_functions_the_moment_tensor_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Green’s Functions &amp; Moment Tensor" data-zh="格林函数与地震矩张量">格林函数与地震矩张量</a>
-      <span aria-current="page" class="rounded-lg px-2.5 py-1.5 bg-blue-100 text-blue-800" data-en="Chapter 9 · Source Theory" data-zh="第 9 章 · 震源理论">第 9 章 · 震源理论</span>
-      <a href="./section_9_4_9_7_magnitude_saturation_source_spectra_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Magnitude Saturation &amp; Source Spectra" data-zh="震级饱和与震源谱">震级饱和与震源谱</a>
-      <a href="./finite_fault_inversion_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Finite-Fault Inversion" data-zh="有限断层反演">有限断层反演</a>
+    <nav data-labs id="lab-navigation" aria-label="互动实验">
+      <a href="./index.html" data-en="Focal Mechanisms" data-zh="三维震源机制">三维震源机制</a>
+      <a href="./section_9_1_green_s_functions_the_moment_tensor_interactive_lab.html" data-en="Green’s Functions &amp; Moment Tensor" data-zh="格林函数与地震矩张量">格林函数与地震矩张量</a>
+      <span aria-current="page" data-en="Chapter 9 · Source Theory" data-zh="第 9 章 · 震源理论">第 9 章 · 震源理论</span>
+      <a href="./section_9_4_9_7_magnitude_saturation_source_spectra_lab.html" data-en="Magnitude Saturation &amp; Source Spectra" data-zh="震级饱和与震源谱">震级饱和与震源谱</a>
+      <a href="./finite_fault_inversion_lab.html" data-en="Finite-Fault Inversion" data-zh="有限断层反演">有限断层反演</a>
     </nav>
-
-    <!-- 5-Module Navigation Tabs -->
-    <nav id="section-navigation" aria-label="实验模块" class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 overflow-x-auto pt-2 border-t border-slate-100">
+    <nav id="section-navigation" aria-label="实验模块" style="--lab-count: 5; --lab-small: 3">
       <button type="button" onclick="switchTab('tab-directivity')" id="btn-tab-directivity"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-blue-600 text-blue-700 bg-blue-50/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center text-xs font-mono">1</span>
@@ -174,13 +115,13 @@
       <button type="button" onclick="switchTab('tab-spectra')" id="btn-tab-spectra"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-mono">2</span>
-        <span class="tab-long" data-en="9.4.2 &amp; 9.7 Spectra &amp; Saturation" data-zh="9.4.2 &amp; 9.7 震源谱与震级饱和">9.4.2 &amp; 9.7 震源谱与震级饱和</span>
+        <span class="tab-long" data-en="9.4.2 &amp; 9.7 Spectra &amp; Saturation" data-zh="9.4.2 与 9.7 震源谱与饱和">9.4.2 与 9.7 震源谱与饱和</span>
         <span class="tab-short" data-en="Spectra" data-zh="震源谱">震源谱</span>
       </button>
       <button type="button" onclick="switchTab('tab-nondc')" id="btn-tab-nondc"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-mono">3</span>
-        <span class="tab-long" data-en="9.1 &amp; 9.2 Non-DC &amp; Hudson" data-zh="9.1 &amp; 9.2 矩张量分解与非双力偶">9.1 &amp; 9.2 矩张量分解与非双力偶</span>
+        <span class="tab-long" data-en="9.1 &amp; 9.2 Non-DC &amp; Hudson" data-zh="9.1 与 9.2 非双力偶">9.1 与 9.2 非双力偶</span>
         <span class="tab-short" data-en="Non-DC" data-zh="非双力偶">非双力偶</span>
       </button>
       <button type="button" onclick="switchTab('tab-scaling')" id="btn-tab-scaling"
@@ -199,31 +140,23 @@
   </header>
 
   <!-- ==================== Main Workspace ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="lab-main flex-1 space-y-4">
 
     <!-- ===================================================================== -->
     <!-- MODULE 1: 9.4.1 Rupture Directivity Simulator                         -->
     <!-- ===================================================================== -->
-    <section id="tab-directivity" class="tab-panel space-y-5">
+    <section id="tab-directivity" class="tab-panel space-y-4">
       <!-- Intro Banner -->
-      <div class="card-academic rounded-2xl p-5 bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white border-none">
+      <div class="lab-lead">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1.5 max-w-3xl">
-            <div class="text-xs font-bold uppercase tracking-widest text-sky-300"
+            <div class="lab-kicker"
               data-en="SECTION 9.4.1 · DOPPLER RUPTURE DIRECTIVITY"
               data-zh="第 9.4.1 节 · 断层破裂多普勒方向性效应">
               第 9.4.1 节 · 断层破裂多普勒方向性效应
             </div>
-            <h2 class="text-xl font-extrabold"
-              data-en="Why Do Pulse Width &amp; Peak Amplitude Vary With Azimuth While Moment M₀ Stays Constant?"
-              data-zh="为什么不同方位的地震波脉冲宽窄、振幅大相径庭，但积分面积（地震矩 M₀）始终守恒？">
-              为什么不同方位的地震波脉冲宽窄、振幅大相径庭，但积分面积（地震矩 M₀）始终守恒？
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed"
-              data-en="As rupture propagates at speed vᵣ along a fault of length L, seismic wavefronts compress ahead (θ=0°) and stretch behind (θ=180°). When vᵣ > c (Supershear, 1.0c–1.7c), the rupture tip outruns S-waves to form a Mach cone—focusing peak shaking at the Mach angle θ_M = arccos(c/vᵣ) instead of 0°!"
-              data-zh="当断层破裂以速度 vᵣ 沿长度为 L 的断层传播时，前方波前压缩、后方波前拉长（多普勒效应）。当 vᵣ > c（超剪切破裂，1.0c~1.7c）时，破裂前沿超越 S 波形成“马赫锥 (Mach Cone)”，最大振幅不再位于 0° 而转向马赫角 θ_M = arccos(c/vᵣ) 方向！">
-              当断层破裂以速度 vᵣ 沿长度为 L 的断层传播时，前方波前压缩、后方波前拉长（多普勒效应）。当 vᵣ > c（超剪切破裂，1.0c~1.7c）时，破裂前沿超越 S 波形成“马赫锥 (Mach Cone)”，最大振幅不再位于 0° 而转向马赫角 θ_M = arccos(c/vᵣ) 方向！
-            </p>
+            <h2 data-zh="同一次破裂，为什么不同方向收到的脉冲宽度不同？" data-en="Why does the same rupture produce pulses of different widths?">同一次破裂，为什么不同方向收到的脉冲宽度不同？</h2>
+            <p data-zh="选择单侧破裂，比较 0° 和 180° 的脉冲。试着提高破裂速度，看前方的脉冲何时变窄、峰值如何改变。再把速度调到波速以上，找出峰值最大的方向。" data-en="Choose unilateral rupture and compare the pulses at 0° and 180°. Increase the rupture speed and track the width and peak of the forward pulse. Then exceed the wave speed and find the strongest direction.">选择单侧破裂，比较 0° 和 180° 的脉冲。试着提高破裂速度，看前方的脉冲何时变窄、峰值如何改变。再把速度调到波速以上，找出峰值最大的方向。</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button type="button" onclick="triggerDirectivityQuake()"
@@ -369,9 +302,9 @@
     <!-- MODULE 2: 9.4.2 & 9.7 Source Spectra & Magnitude Saturation Lab       -->
     <!-- ===================================================================== -->
     <section id="tab-spectra" class="tab-panel hidden space-y-5">
-      <div class="card-academic rounded-2xl p-5 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white border-none">
+      <div class="lab-lead">
         <div class="space-y-1.5 max-w-4xl">
-          <div class="text-xs font-bold uppercase tracking-widest text-indigo-300"
+          <div class="lab-kicker"
             data-en="SECTIONS 9.4.2 &amp; 9.7 · BRUNE SPECTRUM &amp; MAGNITUDE SATURATION"
             data-zh="第 9.4.2 &amp; 9.7 节 · 震源位移谱与震级饱和实验室">
             第 9.4.2 &amp; 9.7 节 · 震源位移谱与震级饱和实验室
@@ -381,7 +314,7 @@
             data-zh="为什么特大地震中 m_b（1秒）和 M_s（20秒）会“饱和”，而矩震级 M_w 却不会？">
             为什么特大地震中 m_b（1秒）和 M_s（20秒）会“饱和”，而矩震级 M_w 却不会？
           </h2>
-          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed"
+          <p class="leading-relaxed"
             data-en="Drag M_w upward and watch the corner frequency f_c shift leftward past the 1 Hz (m_b) and 0.05 Hz (M_s) measurement bands. Once f_c drops below a band's frequency, amplitude falls onto the ω⁻² rolloff and grows far more slowly with M₀!"
             data-zh="拖动 M_w 滑块增大地震矩，观察震源位移谱低频平台抬升的同时，拐角频率 f_c 遵循自相似律 M₀ ∝ f_c⁻³ 向左移动。一旦 f_c 越过 1 Hz（m_b）或 0.05 Hz（M_s）竖线，该频段落在 ω⁻² 衰减斜坡上，振幅增长大幅放缓，导致震级饱和！">
             拖动 M_w 滑块增大地震矩，观察震源位移谱低频平台抬升的同时，拐角频率 f_c 遵循自相似律 M₀ ∝ f_c⁻³ 向左移动。一旦 f_c 越过 1 Hz（m_b）或 0.05 Hz（M_s）竖线，该频段落在 ω⁻² 衰减斜坡上，振幅增长大幅放缓，导致震级饱和！
@@ -481,9 +414,9 @@
     <!-- MODULE 3: 9.1 & 9.2 Moment Tensor Decomposition, Non-DC & Hudson Plot -->
     <!-- ===================================================================== -->
     <section id="tab-nondc" class="tab-panel hidden space-y-5">
-      <div class="card-academic rounded-2xl p-5 bg-gradient-to-r from-slate-900 via-slate-800 to-purple-950 text-white border-none">
+      <div class="lab-lead">
         <div class="space-y-1.5 max-w-4xl">
-          <div class="text-xs font-bold uppercase tracking-widest text-purple-300"
+          <div class="lab-kicker"
             data-en="SECTIONS 9.1 &amp; 9.2.1 · NON-DOUBLE-COUPLE SOURCES &amp; HUDSON PLOT"
             data-zh="第 9.1 &amp; 9.2.1 节 · 矩张量分解、非双力偶震源与 Hudson 图">
             第 9.1 &amp; 9.2.1 节 · 矩张量分解、非双力偶震源与 Hudson 图
@@ -493,7 +426,7 @@
             data-zh="各向同性 (ISO)、双力偶 (DC) 与补偿线性矢量偶极 (CLVD) 如何塑形非标准“沙滩球”？">
             各向同性 (ISO)、双力偶 (DC) 与补偿线性矢量偶极 (CLVD) 如何塑形非标准“沙滩球”？
           </h2>
-          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed"
+          <p class="leading-relaxed"
             data-en="Mix ISO (volume explosion/collapse), DC (planar fault shear), and CLVD (volcanic fluid / ring-fault / curved fault) weights to watch the 3D P-wave radiation pattern morph, beachball nodal curves bend into rings, and the source move across the Hudson (T, k) diamond."
             data-zh="自由调节 ISO（体积膨胀/塌陷）、DC（纯剪切双力偶）和 CLVD（流体运移/复杂多断层）权重，实时观察三维 P 波辐射花样形变、环形/牛眼状非标准沙滩球、特征值 (λ₁, λ₂, λ₃) 以及 Hudson 震源类型图落点。">
             自由调节 ISO（体积膨胀/塌陷）、DC（纯剪切双力偶）和 CLVD（流体运移/复杂多断层）权重，实时观察三维 P 波辐射花样形变、环形/牛眼状非标准沙滩球、特征值 (λ₁, λ₂, λ₃) 以及 Hudson 震源类型图落点。
@@ -689,9 +622,9 @@
     <!-- MODULE 4: 9.5 Self-Similar Scaling & Static Stress Drop               -->
     <!-- ===================================================================== -->
     <section id="tab-scaling" class="tab-panel hidden space-y-5">
-      <div class="card-academic rounded-2xl p-5 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white border-none">
+      <div class="lab-lead">
         <div class="space-y-1.5 max-w-4xl">
-          <div class="text-xs font-bold uppercase tracking-widest text-emerald-300"
+          <div class="lab-kicker"
             data-en="SECTION 9.5 · SELF-SIMILAR SCALING &amp; STATIC STRESS DROP"
             data-zh="第 9.5 节 · 地震自相似标度律与静态应力降">
             第 9.5 节 · 地震自相似标度律与静态应力降
@@ -701,7 +634,7 @@
             data-zh="从足球场（M_w 4）到千里海岸线（M_w 9）：震级跨越五个量级，为何静态应力降 Δσ 几乎保持常数？">
             从足球场（M_w 4）到千里海岸线（M_w 9）：震级跨越五个量级，为何静态应力降 Δσ 几乎保持常数？
           </h2>
-          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed"
+          <p class="leading-relaxed"
             data-en="Under self-similar scaling (constant Δσ ≈ 1–10 MPa), increasing M_w by +2 multiplies seismic moment M₀ by 1000×, fault length L by 10×, fault area A by 100×, and average slip D̄ by 10×, keeping strain D̄/L ≈ Δσ/μ ~ 10⁻⁴ invariant across all earthquake sizes."
             data-zh="在自相似标度律（常数应力降 Δσ ≈ 1~10 MPa）下，M_w 每增加 2 级，地震矩 M₀ 增大 1000 倍，断层尺度 L 与平均错距 D̄ 同步增大 10 倍，破裂面积 A 增大 100 倍，从而维持应变释放率 D̄/L ≈ Δσ/μ ≈ 10⁻⁴ 在大小地震间基本不变。">
             在自相似标度律（常数应力降 Δσ ≈ 1~10 MPa）下，M_w 每增加 2 级，地震矩 M₀ 增大 1000 倍，断层尺度 L 与平均错距 D̄ 同步增大 10 倍，破裂面积 A 增大 100 倍，从而维持应变释放率 D̄/L ≈ Δσ/μ ≈ 10⁻⁴ 在大小地震间基本不变。
@@ -819,9 +752,9 @@
     <!-- MODULE 5: 9.4.3 Empirical Green's Function (EGF) Deconvolution Lab    -->
     <!-- ===================================================================== -->
     <section id="tab-egf" class="tab-panel hidden space-y-5">
-      <div class="card-academic rounded-2xl p-5 bg-gradient-to-r from-slate-900 via-slate-800 to-cyan-950 text-white border-none">
+      <div class="lab-lead">
         <div class="space-y-1.5 max-w-4xl">
-          <div class="text-xs font-bold uppercase tracking-widest text-cyan-300"
+          <div class="lab-kicker"
             data-en="SECTION 9.4.3 · EMPIRICAL GREEN'S FUNCTION (EGF) DECONVOLUTION"
             data-zh="第 9.4.3 节 · 经验格林函数 (EGF) 频域反褶积实验">
             第 9.4.3 节 · 经验格林函数 (EGF) 频域反褶积实验
@@ -831,7 +764,7 @@
             data-zh="如何用“同位置、同机制”的小震波形消除复杂传播路径，提取大震真实震源时间函数？">
             如何用“同位置、同机制”的小震波形消除复杂传播路径，提取大震真实震源时间函数？
           </h2>
-          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed"
+          <p class="leading-relaxed"
             data-en="Real seismograms are heavily distorted by crustal reflections and scattering coda. If a small earthquake shares the mainshock's hypocenter and focal mechanism, it acts as an impulse response G(t). Try cranking up 'Path Complexity' first (it still works cleanly!), then break 'Location Offset' or 'Mechanism Mismatch' to see deconvolution fail!"
             data-zh="真实地震图混杂了莫霍面反射与地壳散射尾波。只要小震（EGF）与主震位置极近、机制相同，它就等同于地球脉冲响应 G(t)。试着先把“路径复杂度”拉满（仍能完美恢复双子震脉冲！），再故意偏离“位置”或“机制”，观察反褶积如何产生假象与崩溃！">
             真实地震图混杂了莫霍面反射与地壳散射尾波。只要小震（EGF）与主震位置极近、机制相同，它就等同于地球脉冲响应 G(t)。试着先把“路径复杂度”拉满（仍能完美恢复双子震脉冲！），再故意偏离“位置”或“机制”，观察反褶积如何产生假象与崩溃！
@@ -1069,7 +1002,7 @@
     function updateHeaderEquation() {
       const info = tabEquations[state.activeTab];
       if (!info) return;
-      document.getElementById('header-eq-label').textContent = state.lang === 'zh' ? info.labelZh : info.labelEn;
+      document.getElementById('header-eq-math').title = state.lang === 'zh' ? info.labelZh : info.labelEn;
       document.getElementById('header-eq-math').innerHTML = info.math;
     }
 
@@ -1095,13 +1028,7 @@
       ['zh', 'en'].forEach(l => {
         const btn = document.getElementById('btn-lang-' + l);
         if (!btn) return;
-        if (l === state.lang) {
-          btn.className = 'lang-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition cursor-pointer';
-          btn.setAttribute('aria-pressed', 'true');
-        } else {
-          btn.className = 'lang-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-          btn.setAttribute('aria-pressed', 'false');
-        }
+        btn.setAttribute('aria-pressed', String(l === state.lang));
       });
 
       document.querySelectorAll('[data-en][data-zh]').forEach(el => {

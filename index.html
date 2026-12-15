@@ -11,312 +11,306 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-obsidian: #060913;
-      --bg-card: rgba(13, 19, 34, 0.90);
-      --border-subtle: rgba(148, 163, 184, 0.16);
-    }
-    body {
-      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg-obsidian);
-      background-image:
-        radial-gradient(circle at 16% 0%, rgba(6, 182, 212, 0.14), transparent 44%),
-        radial-gradient(circle at 86% 0%, rgba(168, 85, 247, 0.11), transparent 42%);
-      color: #e2e8f0;
-      overflow-x: hidden;
-    }
+    body { background: #f8fafc; color: #0f172a; }
     .font-mono {
       font-family: 'JetBrains Mono', monospace;
-    }
-    .obs-card {
-      background: var(--bg-card);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.78);
-    }
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 5px;
-      border-radius: 999px;
-      background: #1e293b;
-      outline: none;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #38bdf8;
-      cursor: pointer;
-      border: 2px solid #060913;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
-      transition: transform 0.12s ease;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.22);
-    }
-    input[type="range"].emerald-slider::-webkit-slider-thumb {
-      background: #10b981;
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
-    }
-    input[type="range"].amber-slider::-webkit-slider-thumb {
-      background: #f59e0b;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.85);
-    }
-    input[type="range"].rose-slider::-webkit-slider-thumb {
-      background: #f43f5e;
-      box-shadow: 0 0 8px rgba(244, 63, 94, 0.85);
     }
     canvas {
       display: block;
       outline: none;
     }
-    [id^="btn2"][aria-pressed="true"], [id^="btn3"][aria-pressed="true"] {
-      background: #164e63;
-      border-color: #22d3ee;
-      color: #ecfeff;
+    main.lab-main .fm-views .obs-card { padding: 0; }
+    /* Shared control styles for the focal-mechanism presets and view selectors. */
+    #regimeBar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
     }
-    [id^="btn3"][aria-pressed="true"] {
-      background: #78350f;
-      border-color: #fbbf24;
-      color: #fffbeb;
+    #regimeBar #uiRegimesLabel, #uiQueryLabel {
+      display: inline;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: none;
+      color: #0f172a;
+      letter-spacing: normal;
     }
-    [id^="btn2"][aria-pressed="false"], [id^="btn3"][aria-pressed="false"] {
-      background: #1e293b;
-      border-color: #334155;
-      color: #cbd5e1;
+    main .obs-card button {
+      color: #334155;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 6px 10px;
+      box-shadow: none;
     }
-    /* Keep the lab switcher usable on small screens and at large zoom. */
-    [data-labs] { gap: 8px; }
-    [data-labs] > * { display: flex; align-items: center; justify-content: center; min-height: 32px; text-align: center; line-height: 1.35; border-radius: 8px; }
-    @media (max-width: 1279px), (max-height: 650px) {
-      header.sticky { position: static; }
+    main .obs-card button:hover { background: #f8faff; border-color: #93c5fd; }
+    main .obs-card button[aria-pressed=true] { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    main #btnAutoSweep, main #btnParseQuery { background: #2563eb; border-color: #2563eb; color: #fff; }
+    main #btnAutoSweep { display: flex; gap: 6px; align-items: center; justify-content: center; margin-left: auto; }
+    main #btnAutoSweep:hover, main #btnParseQuery:hover { background: #1d4ed8; }
+    main #inputQuery { min-height: 34px; font-size: 13px; }
+    main #inputQuery:focus { box-shadow: 0 0 0 3px #dbeafe; }
+    main .obs-card button.sample-chip, main .obs-card .fm-align button {
+      font-size: 11px;
+      padding: 4px 7px;
+      border-radius: 6px;
     }
-    @media (max-width: 680px) {
-      nav[data-labs] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
-      nav[data-labs] > * { padding: 6px 5px; min-height: 35px; text-wrap: balance; }
-      nav[data-labs] > :last-child { grid-column: 1 / -1; }
+    main .fm-controls { padding: 16px; }
+    main .fm-sliders > div { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding-bottom: 14px; }
+    main .fm-sliders input { margin-top: 8px; }
+    main .fm-sliders > div > div { gap: 5px; align-items: center; }
+    main .fm-align { flex-wrap: wrap; }
+    main .fm-view-head {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    main .fm-view-head h2 { font-size: 15px; line-height: 1.4; color: #0f172a; }
+    main .fm-view-head h2 > span:first-child {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font: 600 12px/1.4 'JetBrains Mono', monospace;
+      border-radius: 6px;
+      padding: 4px 6px;
+    }
+    main .fm-view-head p { font-size: 12px; line-height: 1.6; color: #475569; margin-top: 6px; }
+    main .fm-view-head > div:last-child { gap: 6px; }
+    main .fm-view-head label, main .fm-view-head button, main .fm-scene label, main .fm-scene button {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      padding: 5px 9px;
+      line-height: 1.45;
+      background: #fff;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+    }
+    main .fm-scene { background: #f8fafc; }
+    main .fm-legend {
+      max-width: calc(100% - 20px);
+      color: #334155;
+      font-size: 11px;
+      line-height: 1.4;
+      border: 1px solid #e2e8f0;
+      background: #ffffffed;
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    main .fm-scene input[type="checkbox"], main .fm-view-head input[type="checkbox"] { accent-color: #2563eb; }
+    @media (min-width:1024px) {
+      main .fm-view-head { min-height: 139px; flex: 1; }
+      main .fm-sliders { grid-template-columns: 1fr 1fr 1fr 1.25fr 1fr; }
+    }
+    @media (max-width:900px) {
+      #regimeBar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+      #regimeBar #uiRegimesLabel { grid-column: 1/-1; }
+      #regimeBar button { width: 100%; height: 100%; padding: 6px; }
+    }
+    @media (max-width:640px) {
+      #regimeBar, main .fm-controls, main .fm-view-head { padding: 12px; }
+      main .fm-legend { font-size: 10.5px; }
+      main .obs-card button.sample-chip { overflow-wrap: anywhere; }
+      main #btnSwapNodal { padding-inline: 4px; font-size: 11px; }
     }
   </style>
+  <link rel="stylesheet" href="./labs.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
 
   <!-- ======================================================================= -->
   <!-- TOP OBSERVATORY HEADER, PRESET BAR & BILINGUAL SWITCHER                 -->
   <!-- ======================================================================= -->
-  <header class="border-b border-slate-800/85 bg-[#060913]/95 sticky top-0 z-30 backdrop-blur-md">
-    <div class="max-w-[1860px] mx-auto px-3 sm:px-5 py-2.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
-      <!-- Brand & Title -->
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0e7490] via-[#06b6d4] to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 border border-cyan-300/30 shrink-0 font-extrabold text-white text-xs tracking-tighter">
-          3D·FM
+  <header class="lab-header">
+    <div class="lab-top">
+      <div class="lab-heading">
+        <div class="lab-meta">
+          <span class="lab-tag"><span lang="zh">震源物理 · 震源机制</span><span lang="en">Source physics · Focal mechanisms</span></span>
+          <span class="lab-chip" id="uiBadgeTheory">Aki &amp; Richards (1980) · GMT pscoupe</span>
         </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 id="uiTitle" class="text-sm sm:text-base font-bold text-white tracking-tight">
-              3D Focal Mechanism &amp; Stereographic Projection Lab
-            </h1>
-            <span id="uiBadgeTheory" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-800/95 text-cyan-300 border border-slate-700/80">
-              Aki &amp; Richards (1980) · GMT pscoupe
-            </span>
-          </div>
-          <p id="uiSubtitle" class="text-[11px] text-slate-400">
-            Synchronized 3-Column Observatory: 3D Fault Kinematics · Lower-Hemisphere Map Cutaway · Back-Hemisphere Section Cutaway
-          </p>
+        <h1 id="uiTitle">3D Focal Mechanism &amp; Stereographic Projection Lab</h1>
+      </div>
+      <div class="lab-actions">
+        <div class="lab-equation">M<sub>ij</sub> = M<sub>0</sub> (ŝ<sub>i</sub> n<sub>j</sub> + n<sub>i</sub> ŝ<sub>j</sub>)</div>
+        <div class="lab-lang" role="group" aria-label="中文 / English">
+          <button id="btnLangZH" type="button" aria-pressed="false">中文</button>
+          <button id="btnLangEN" type="button" aria-pressed="true">English</button>
         </div>
       </div>
+    </div>
+    <nav data-labs id="labNavigation" aria-label="Interactive labs">
+        <span id="navFocalMechanisms" aria-current="page">Focal Mechanisms</span>
+        <a id="navGreenFunctions" href="./section_9_1_green_s_functions_the_moment_tensor_interactive_lab.html">Green’s Functions &amp; Moment Tensor</a>
+        <a id="navSourceTheory" href="./chapter_9_source_theory_interactive_lab.html">Chapter 9 · Source Theory</a>
+        <a id="navMagSaturation" href="./section_9_4_9_7_magnitude_saturation_source_spectra_lab.html">Magnitude Saturation &amp; Source Spectra</a>
+        <a id="navFiniteFault" href="./finite_fault_inversion_lab.html">Finite-Fault Inversion</a>
+      </nav>
+  </header>
 
-      <!-- 4 Classic Faulting Presets + Slow Auto-Sweep + Reset Views + EN/中文 Toggle -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <span id="uiRegimesLabel" class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mr-1 hidden 2xl:inline">Regimes:</span>
-        <button data-preset="strike_slip" id="btnPresetSS" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
+  <main class="lab-main flex-1 space-y-4">
+    <div class="lab-lead">
+      <h2><span lang="zh">交换两个节面，辐射图样会变吗？</span><span lang="en">Does swapping the nodal planes change the radiation pattern?</span></h2>
+      <p id="uiSubtitle"></p>
+    </div>
+    <div id="regimeBar" class="obs-card flex flex-wrap items-center gap-2 rounded-2xl p-4">
+        <span id="uiRegimesLabel" class="text-xs font-bold text-slate-600 mr-1">Regimes:</span>
+        <button data-preset="strike_slip" id="btnPresetSS" class="preset-btn">
           Strike-Slip
         </button>
-        <button data-preset="normal" id="btnPresetNorm" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
+        <button data-preset="normal" id="btnPresetNorm" class="preset-btn">
           Normal Fault
         </button>
-        <button data-preset="thrust" id="btnPresetThrust" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
+        <button data-preset="thrust" id="btnPresetThrust" class="preset-btn">
           Thrust / Reverse
         </button>
-        <button data-preset="oblique" id="btnPresetOblique" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/60 shadow-sm shadow-amber-500/10 transition">
+        <button data-preset="oblique" id="btnPresetOblique" class="preset-btn">
           Oblique-Slip
         </button>
 
-        <div class="h-5 w-px bg-slate-800 mx-0.5"></div>
-
-        <button id="btnAutoSweep" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20 border border-emerald-400/40 transition flex items-center gap-1.5">
+        <button id="btnAutoSweep">
           <span id="autoSweepIcon">▶</span>
           <span id="autoSweepText">Auto-Sweep (Slow)</span>
         </button>
 
-        <button id="btnResetAllViews" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition">
+        <button id="btnResetAllViews">
           Reset Views
         </button>
-
-        <div class="h-5 w-px bg-slate-800 mx-0.5"></div>
-
-        <!-- Bilingual Language Switcher (EN Default / 中文 Optional) -->
-        <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700/90 shadow-inner" role="group" aria-label="Language Switcher">
-          <button id="btnLangEN" class="px-2.5 py-1 rounded-md text-xs font-bold bg-sky-600 text-white shadow transition">
-            EN
-          </button>
-          <button id="btnLangZH" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition">
-            中文
-          </button>
-        </div>
-      </div>
     </div>
-    <div class="border-t border-slate-800/85">
-      <nav data-labs id="labNavigation" aria-label="Interactive labs" class="max-w-[1860px] mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold">
-        <span id="navFocalMechanisms" aria-current="page" class="rounded-lg px-2.5 py-1.5 bg-cyan-950 text-cyan-200">Focal Mechanisms</span>
-        <a id="navGreenFunctions" href="./section_9_1_green_s_functions_the_moment_tensor_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-800/80 text-slate-100 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
-          Green’s Functions &amp; Moment Tensor
-        </a>
-        <a id="navSourceTheory" href="./chapter_9_source_theory_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-800/80 text-slate-100 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
-          Chapter 9 · Source Theory
-        </a>
-        <a id="navMagSaturation" href="./section_9_4_9_7_magnitude_saturation_source_spectra_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-800/80 text-slate-100 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
-          Magnitude Saturation &amp; Source Spectra
-        </a>
-        <a id="navFiniteFault" href="./finite_fault_inversion_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-800/80 text-slate-100 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
-          Finite-Fault Inversion
-        </a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="flex-1 max-w-[1860px] w-full mx-auto px-3 sm:px-5 py-3 space-y-3">
 
     <!-- ===================================================================== -->
     <!-- CONTROL & MULTI-FORMAT PARSER BAR                                     -->
     <!-- ===================================================================== -->
-    <section class="obs-card rounded-2xl p-3.5 space-y-3">
+    <section class="obs-card fm-controls space-y-3">
       <!-- Top Row: Multi-Format Seismological Query Input + Live Telemetry -->
-      <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div class="flex flex-col gap-3 pb-3 border-b border-slate-200">
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 flex-1">
           <div class="flex items-center gap-1.5 shrink-0">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-            <span id="uiQueryLabel" class="text-xs font-bold text-slate-200 uppercase tracking-wider">Mechanism Query:</span>
+            <span id="uiQueryLabel" class="font-bold text-slate-900">Mechanism Query:</span>
           </div>
 
-          <div class="grid grid-cols-2 sm:flex items-center gap-1.5 flex-1 max-w-2xl">
+          <div class="grid grid-cols-2 sm:flex items-center gap-1.5 flex-1">
             <input
               type="text"
               id="inputQuery"
               aria-labelledby="uiQueryLabel"
               value="135 / 60 / 40"
               placeholder="Strike/Dip/Rake, Mrr Mtt Mpp Mrt Mrp Mtp, NP1:..., or P: tr/pl T: tr/pl"
-              class="col-span-2 min-w-0 w-full bg-slate-950/95 text-xs text-slate-100 font-mono px-3 py-1.5 rounded-xl border border-slate-700/90 focus:border-cyan-400 outline-none shadow-inner"
+              class="col-span-2 min-w-0 w-full bg-white text-slate-900 font-mono px-3 py-1.5 rounded-lg border border-slate-300 focus:border-blue-500 outline-none"
             />
-            <button id="btnParseQuery" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-md shadow-sky-500/20 transition whitespace-nowrap">
+            <button id="btnParseQuery" class="whitespace-nowrap">
               Parse &amp; Plot
             </button>
-            <button id="btnSwapNodal" class="px-2.5 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/35 text-xs font-semibold transition whitespace-nowrap">
+            <button id="btnSwapNodal" class="whitespace-nowrap">
               ⇄ Swap NP1 / NP2
             </button>
           </div>
         </div>
 
         <!-- Live Computed Focal Mechanism Summary Pill Strip -->
-        <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-          <span id="badgeRegime" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 font-sans font-bold">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <span id="badgeRegime" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-sans font-bold">
             Oblique-Slip
           </span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-900/95 border border-slate-800 text-emerald-400">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-emerald-700">
             NP1: <strong id="readNP1">135° / 60° / 40°</strong>
           </span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-900/95 border border-slate-800 text-purple-300">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-purple-700">
             NP2: <strong id="readNP2">22° / 56° / 143°</strong>
           </span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-900/95 border border-slate-800 text-rose-400">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-rose-700">
             P: <strong id="readP">258° / 2°</strong>
           </span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-900/95 border border-slate-800 text-cyan-400">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-cyan-700">
             T: <strong id="readT">350° / 48°</strong>
           </span>
         </div>
       </div>
 
       <!-- Sample Format Chips & Parser Feedback -->
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span id="uiFormatsLabel" class="text-slate-400 font-medium">Supported formats (click to test):</span>
-          <button data-sample="210 / 32 / 90" class="sample-chip px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 font-mono border border-slate-700/70 transition">
+          <span id="uiFormatsLabel" class="text-slate-700 font-medium">Supported formats (click to test):</span>
+          <button data-sample="210 / 32 / 90" class="sample-chip font-mono">
             210 / 32 / 90
           </button>
-          <button data-sample="Strike=135 Dip=60 Rake=40" class="sample-chip px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 font-mono border border-slate-700/70 transition">
+          <button data-sample="Strike=135 Dip=60 Rake=40" class="sample-chip font-mono">
             Strike=135 Dip=60 Rake=40
           </button>
-          <button data-sample="NP1: strike=180, dip=55, rake=-90" class="sample-chip px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 font-mono border border-slate-700/70 transition">
+          <button data-sample="NP1: strike=180, dip=55, rake=-90" class="sample-chip font-mono">
             NP1: strike=180, dip=55, rake=-90
           </button>
-          <button data-sample="1.52, -0.85, -0.67, 0.42, -0.31, 0.25" class="sample-chip px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-sky-300 font-mono border border-sky-500/30 transition">
+          <button data-sample="1.52, -0.85, -0.67, 0.42, -0.31, 0.25" class="sample-chip font-mono">
             GCMT Tensor (Mrr..Mtp)
           </button>
-          <button data-sample="P: 135/05, T: 225/05" class="sample-chip px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-rose-300 font-mono border border-rose-500/30 transition">
+          <button data-sample="P: 135/05, T: 225/05" class="sample-chip font-mono">
             P: 135/05, T: 225/05
           </button>
         </div>
-        <div id="parseStatus" class="font-mono text-[11px] text-emerald-400">
+        <div id="parseStatus" class="font-mono text-xs text-emerald-700">
           ✓ Format: Strike / Dip / Rake
         </div>
       </div>
 
       <!-- Fine-Tuning Sliders Row -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-1">
+      <div class="fm-sliders grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
         <!-- Strike -->
-        <div class="bg-slate-950/70 px-3 py-2 rounded-xl border border-slate-800/80">
+        <div class="bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
           <div class="flex justify-between text-xs mb-1">
-            <span id="lblSliderStrike" class="font-semibold text-slate-300">Strike (φ)</span>
-            <span id="valStrike" class="font-mono font-bold text-emerald-400">135°</span>
+            <span id="lblSliderStrike" class="font-semibold text-slate-800">Strike (φ)</span>
+            <span id="valStrike" class="font-mono font-bold text-blue-700">135°</span>
           </div>
-          <input type="range" id="sliderStrike" min="0" max="360" step="1" value="135" class="emerald-slider w-full">
+          <input type="range" id="sliderStrike" aria-labelledby="lblSliderStrike" min="0" max="360" step="1" value="135" class="emerald-slider w-full">
         </div>
 
         <!-- Dip -->
-        <div class="bg-slate-950/70 px-3 py-2 rounded-xl border border-slate-800/80">
+        <div class="bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
           <div class="flex justify-between text-xs mb-1">
-            <span id="lblSliderDip" class="font-semibold text-slate-300">Dip (δ)</span>
-            <span id="valDip" class="font-mono font-bold text-emerald-400">60°</span>
+            <span id="lblSliderDip" class="font-semibold text-slate-800">Dip (δ)</span>
+            <span id="valDip" class="font-mono font-bold text-blue-700">60°</span>
           </div>
-          <input type="range" id="sliderDip" min="0" max="90" step="1" value="60" class="emerald-slider w-full">
+          <input type="range" id="sliderDip" aria-labelledby="lblSliderDip" min="0" max="90" step="1" value="60" class="emerald-slider w-full">
         </div>
 
         <!-- Rake -->
-        <div class="bg-slate-950/70 px-3 py-2 rounded-xl border border-slate-800/80">
+        <div class="bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
           <div class="flex justify-between text-xs mb-1">
-            <span id="lblSliderRake" class="font-semibold text-slate-300">Rake (λ)</span>
-            <span id="valRake" class="font-mono font-bold text-sky-400">40°</span>
+            <span id="lblSliderRake" class="font-semibold text-slate-800">Rake (λ)</span>
+            <span id="valRake" class="font-mono font-bold text-blue-700">40°</span>
           </div>
-          <input type="range" id="sliderRake" min="-180" max="180" step="1" value="40" class="w-full">
+          <input type="range" id="sliderRake" aria-labelledby="lblSliderRake" min="-180" max="180" step="1" value="40" class="w-full">
         </div>
 
         <!-- Section A-A' Azimuth -->
-        <div class="bg-amber-950/20 px-3 py-2 rounded-xl border border-amber-500/25">
-          <div class="flex justify-between items-center text-xs mb-1">
-            <span id="lblSliderProfile" class="font-semibold text-amber-200">Section A–A' Azimuth</span>
+        <div class="bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+          <div class="fm-align flex justify-between items-center text-xs mb-1">
+            <span id="lblSliderProfile" class="font-semibold text-slate-800">Section A–A' Azimuth</span>
             <div class="flex items-center gap-1.5">
-              <button id="btnAlignParallel" class="px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/30 text-[10px] font-bold text-amber-200 border border-amber-500/30 transition">
+              <button id="btnAlignParallel" class="transition-colors">
                 ∥ Strike
               </button>
-              <button id="btnAlignPerp" class="px-1.5 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 text-[10px] font-bold text-amber-300 border border-amber-500/45 transition">
+              <button id="btnAlignPerp" class="transition-colors">
                 ⊥ Strike
               </button>
-              <span id="valProfileAz" class="font-mono font-bold text-amber-400">45°</span>
+              <span id="valProfileAz" class="font-mono font-bold text-blue-700">45°</span>
             </div>
           </div>
-          <input type="range" id="sliderProfileAz" min="0" max="360" step="1" value="45" class="amber-slider w-full">
+          <input type="range" id="sliderProfileAz" aria-labelledby="lblSliderProfile" min="0" max="360" step="1" value="45" class="amber-slider w-full">
         </div>
 
         <!-- Stress Magnitude -->
-        <div class="bg-rose-950/20 px-3 py-2 rounded-xl border border-rose-500/25">
+        <div class="bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
           <div class="flex justify-between text-xs mb-1">
-            <span id="lblSliderStress" class="font-semibold text-rose-200">Stress Magnitude</span>
-            <span id="valStress" class="font-mono font-bold text-rose-400">1.20×</span>
+            <span id="lblSliderStress" class="font-semibold text-slate-800">Stress Magnitude</span>
+            <span id="valStress" class="font-mono font-bold text-blue-700">1.20×</span>
           </div>
-          <input type="range" id="sliderStress" min="0.5" max="2.0" step="0.05" value="1.20" class="rose-slider w-full">
+          <input type="range" id="sliderStress" aria-labelledby="lblSliderStress" min="0.5" max="2.0" step="0.05" value="1.20" class="rose-slider w-full">
         </div>
       </div>
     </section>
@@ -324,59 +318,59 @@
     <!-- ===================================================================== -->
     <!-- MAIN STAGE: 1-ROW × 3-COLUMN COMPARATIVE VIEWPORTS                    -->
     <!-- ===================================================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 items-stretch">
+    <section class="fm-views grid grid-cols-1 lg:grid-cols-3 gap-3.5 items-stretch">
 
       <!-- =================================================================== -->
       <!-- COLUMN 01: 3D Fault Kinematics & Nodal Planes                       -->
       <!-- =================================================================== -->
-      <div class="obs-card rounded-2xl overflow-hidden flex flex-col">
-        <div class="px-3.5 py-2.5 border-b border-slate-800/90 bg-slate-900/75 flex items-center justify-between gap-2">
+      <div class="obs-card overflow-hidden flex flex-col">
+        <div class="fm-view-head">
           <div>
-            <h2 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-              <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold font-mono">01</span>
+            <h2 class="font-bold flex items-center gap-2">
+              <span class="font-mono">01</span>
               <span id="col1Title">3D Fault Kinematics &amp; Nodal Planes</span>
             </h2>
-            <p id="col1Sub" class="text-[10px] text-slate-400 mt-0.5">Full focal sphere · Hanging-wall sawtooth slip-and-reset · NP1 &amp; NP2</p>
+            <p id="col1Sub" class="text-[10px] text-slate-700 mt-0.5">Full focal sphere · Hanging-wall sawtooth slip-and-reset · NP1 &amp; NP2</p>
           </div>
           <div class="flex items-center gap-1.5 text-[10px]">
-            <label class="inline-flex items-center gap-1 cursor-pointer bg-slate-800/90 px-2 py-1 rounded-md border border-slate-700/80">
-              <input type="checkbox" id="chkSlipMotion" checked class="rounded text-amber-500 bg-slate-900 border-slate-600">
-              <span id="lblSlipReset" class="text-amber-200 font-medium">Slip → Reset</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="chkSlipMotion" checked class="rounded">
+              <span id="lblSlipReset" class="text-amber-800 font-medium">Slip → Reset</span>
             </label>
           </div>
         </div>
 
-        <div id="col1Container" class="relative w-full h-[460px] xl:h-[520px]">
-          <div class="absolute top-2.5 left-2.5 pointer-events-none bg-slate-950/85 backdrop-blur-md border border-slate-800/90 rounded-xl p-2 text-[10px] space-y-1">
+        <div id="col1Container" class="fm-scene relative w-full h-[460px] xl:h-[520px]">
+          <div class="absolute top-2.5 left-2.5 pointer-events-none fm-legend space-y-1">
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/80 inline-block border border-emerald-300"></span>
-              <span id="legFaultPlane" class="text-slate-200">Fault Plane (NP1)</span>
+              <span id="legFaultPlane" class="text-slate-700">Fault Plane (NP1)</span>
             </div>
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-sm bg-purple-500/60 inline-block border border-purple-300"></span>
-              <span id="legAuxPlane" class="text-slate-300">Auxiliary Plane (NP2)</span>
+              <span id="legAuxPlane" class="text-slate-700">Auxiliary Plane (NP2)</span>
             </div>
             <div class="flex items-center gap-1.5">
               <span class="w-3 h-0.5 bg-amber-400 inline-block"></span>
-              <span id="legSlipVec" class="text-amber-300">Slip Vector (Rake λ)</span>
+              <span id="legSlipVec" class="text-amber-800">Slip Vector (Rake λ)</span>
             </div>
             <div class="flex items-center gap-1.5">
               <span class="w-3 h-0.5 bg-rose-500 inline-block"></span>
-              <span id="legPAxis" class="text-rose-300">P-Axis (Inward)</span>
+              <span id="legPAxis" class="text-rose-700">P-Axis (Inward)</span>
               <span class="text-slate-600">|</span>
               <span class="w-3 h-0.5 bg-cyan-400 inline-block"></span>
-              <span id="legTAxis" class="text-cyan-300">T-Axis (Outward)</span>
+              <span id="legTAxis" class="text-cyan-700">T-Axis (Outward)</span>
             </div>
-            <div class="flex items-center gap-1.5 pt-0.5 border-t border-slate-800/80">
+            <div class="flex items-center gap-1.5 pt-0.5 border-t border-slate-200">
               <span class="w-2.5 h-2.5 rounded-full border border-sky-400 inline-block"></span>
-              <span id="legBlueRing" class="text-sky-300">Map Cut (z=0)</span>
+              <span id="legBlueRing" class="text-sky-700">Map Cut (z=0)</span>
               <span class="text-slate-600">|</span>
               <span class="w-2.5 h-2.5 rounded-full border border-amber-400 inline-block"></span>
-              <span id="legYellowRing" class="text-amber-300">Section Cut (A–A')</span>
+              <span id="legYellowRing" class="text-amber-800">Section Cut (A–A')</span>
             </div>
           </div>
 
-          <button id="btnCam1Reset" class="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-[10px] text-slate-300 border border-slate-700/80 transition">
+          <button id="btnCam1Reset" class="absolute bottom-2.5 right-2.5">
             Reset Cam 1
           </button>
         </div>
@@ -385,46 +379,46 @@
       <!-- =================================================================== -->
       <!-- COLUMN 02: Map View: Lower-Hemisphere Cutaway                       -->
       <!-- =================================================================== -->
-      <div class="obs-card rounded-2xl overflow-hidden flex flex-col border-cyan-500/25">
-        <div class="px-3.5 py-2.5 border-b border-slate-800/90 bg-gradient-to-r from-slate-900/85 via-[#0e7490]/25 to-slate-900/85 flex items-center justify-between gap-2">
+      <div class="obs-card overflow-hidden flex flex-col">
+        <div class="fm-view-head">
           <div>
-            <h2 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-              <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px] font-extrabold font-mono">02</span>
+            <h2 class="font-bold flex items-center gap-2">
+              <span class="font-mono">02</span>
               <span id="col2Title">Map View: Lower-Hemisphere Cutaway</span>
             </h2>
-            <p id="col2Sub" class="text-[10px] text-slate-400 mt-0.5">Upper hemisphere (z &gt; 0) removed · Projects onto horizontal N/E/S/W beachball disc</p>
+            <p id="col2Sub" class="text-[10px] text-slate-700 mt-0.5">Upper hemisphere (z &gt; 0) removed · Projects onto horizontal N/E/S/W beachball disc</p>
           </div>
           <div class="flex items-center gap-1 text-[10px]">
-            <button id="btn2Oblique" class="px-2 py-1 rounded-md bg-cyan-950/90 hover:bg-cyan-900 text-cyan-200 border border-cyan-600/50 transition">
+            <button id="btn2Oblique" class="transition-colors">
               3D Oblique
             </button>
-            <button id="btn2Top" class="px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            <button id="btn2Top" class="transition-colors">
               Map Top
             </button>
           </div>
         </div>
 
-        <div id="col2Container" class="relative w-full h-[460px] xl:h-[520px]">
-          <div class="absolute top-2.5 left-2.5 pointer-events-none bg-slate-950/85 backdrop-blur-md border border-slate-800/90 rounded-xl p-2 text-[10px] space-y-1">
-            <div id="legLowerTitle" class="font-bold text-cyan-300">Lower Hemisphere (z ≤ 0)</div>
+        <div id="col2Container" class="fm-scene relative w-full h-[460px] xl:h-[520px]">
+          <div class="absolute top-2.5 left-2.5 pointer-events-none fm-legend space-y-1">
+            <div id="legLowerTitle" class="font-bold text-cyan-700">Lower Hemisphere (z ≤ 0)</div>
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-sm bg-[#06b6d4] inline-block border border-cyan-200"></span>
-              <span id="legComp" class="text-slate-200">Compressional (P-wave +)</span>
+              <span id="legComp" class="text-slate-700">Compressional (P-wave +)</span>
             </div>
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-sm bg-[#f8fafc] inline-block border border-slate-400"></span>
-              <span id="legDilat" class="text-slate-200">Dilatational (P-wave -)</span>
+              <span id="legDilat" class="text-slate-700">Dilatational (P-wave -)</span>
             </div>
           </div>
 
           <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 text-[10px]">
-            <label class="inline-flex items-center gap-1 cursor-pointer bg-slate-950/85 px-2 py-1 rounded-md border border-slate-800">
-              <input type="checkbox" id="chk2Field" checked class="rounded text-rose-500 bg-slate-900 border-slate-600">
-              <span id="lbl2Vec" class="text-slate-300">Surface Vectors</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="chk2Field" checked class="rounded">
+              <span id="lbl2Vec" class="text-slate-700">Surface Vectors</span>
             </label>
-            <label class="inline-flex items-center gap-1 cursor-pointer bg-slate-950/85 px-2 py-1 rounded-md border border-slate-800">
-              <input type="checkbox" id="chk2Rays" checked class="rounded text-purple-500 bg-slate-900 border-slate-600">
-              <span id="lbl2Rays" class="text-slate-300">Rays</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="chk2Rays" checked class="rounded">
+              <span id="lbl2Rays" class="text-slate-700">Rays</span>
             </label>
           </div>
         </div>
@@ -433,42 +427,42 @@
       <!-- =================================================================== -->
       <!-- COLUMN 03: Cross-Section View: Back-Hemisphere Cutaway              -->
       <!-- =================================================================== -->
-      <div class="obs-card rounded-2xl overflow-hidden flex flex-col border-amber-500/25">
-        <div class="px-3.5 py-2.5 border-b border-slate-800/90 bg-gradient-to-r from-slate-900/85 via-amber-950/25 to-slate-900/85 flex items-center justify-between gap-2">
+      <div class="obs-card overflow-hidden flex flex-col">
+        <div class="fm-view-head">
           <div>
-            <h2 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-              <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-extrabold font-mono">03</span>
+            <h2 class="font-bold flex items-center gap-2">
+              <span class="font-mono">03</span>
               <span id="col3Title">Cross-Section View: Back-Hemisphere Cutaway</span>
             </h2>
-            <p id="col3Sub" class="text-[10px] text-slate-400 mt-0.5">
-              Cut along vertical plane <span id="lblSecAz" class="text-amber-300 font-semibold">A–A' (45°)</span> · GMT <code class="text-amber-200">pscoupe</code> screen
+            <p id="col3Sub" class="text-[10px] text-slate-700 mt-0.5">
+              Cut along vertical plane <span id="lblSecAz" class="text-amber-800 font-semibold">A–A' (45°)</span> · GMT <code class="text-amber-800">pscoupe</code> screen
             </p>
           </div>
           <div class="flex items-center gap-1 text-[10px]">
-            <button id="btn3Oblique" class="px-2 py-1 rounded-md bg-amber-950/90 hover:bg-amber-900 text-amber-200 border border-amber-600/50 transition">
+            <button id="btn3Oblique" class="transition-colors">
               3D Oblique
             </button>
-            <button id="btn3Front" class="px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            <button id="btn3Front" class="transition-colors">
               Section Front
             </button>
           </div>
         </div>
 
-        <div id="col3Container" class="relative w-full h-[460px] xl:h-[520px]">
-          <div class="absolute top-2.5 left-2.5 pointer-events-none bg-slate-950/85 backdrop-blur-md border border-slate-800/90 rounded-xl p-2 text-[10px] space-y-1">
-            <div id="legBackTitle" class="font-bold text-amber-300">Back Hemisphere (Behind A–A')</div>
-            <div id="legBackAxes" class="text-slate-300">Horizontal: <span class="text-amber-200 font-semibold">A → A'</span> · Vertical: <span class="text-sky-200 font-semibold">Depth ↓</span></div>
-            <div id="legBackNote" class="text-slate-400">Section Front shows the equal-area projection</div>
+        <div id="col3Container" class="fm-scene relative w-full h-[460px] xl:h-[520px]">
+          <div class="absolute top-2.5 left-2.5 pointer-events-none fm-legend space-y-1">
+            <div id="legBackTitle" class="font-bold text-amber-800">Back Hemisphere (Behind A–A')</div>
+            <div id="legBackAxes" class="text-slate-700">Horizontal: <span class="text-amber-800 font-semibold">A → A'</span> · Vertical: <span class="text-sky-700 font-semibold">Depth ↓</span></div>
+            <div id="legBackNote" class="text-slate-700">Section Front shows the equal-area projection</div>
           </div>
 
           <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 text-[10px]">
-            <label class="inline-flex items-center gap-1 cursor-pointer bg-slate-950/85 px-2 py-1 rounded-md border border-slate-800">
-              <input type="checkbox" id="chk3Field" checked class="rounded text-rose-500 bg-slate-900 border-slate-600">
-              <span id="lbl3Vec" class="text-slate-300">Surface Vectors</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="chk3Field" checked class="rounded">
+              <span id="lbl3Vec" class="text-slate-700">Surface Vectors</span>
             </label>
-            <label class="inline-flex items-center gap-1 cursor-pointer bg-slate-950/85 px-2 py-1 rounded-md border border-slate-800">
-              <input type="checkbox" id="chk3Rays" checked class="rounded text-purple-500 bg-slate-900 border-slate-600">
-              <span id="lbl3Rays" class="text-slate-300">Rays</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="chk3Rays" checked class="rounded">
+              <span id="lbl3Rays" class="text-slate-700">Rays</span>
             </label>
           </div>
         </div>
@@ -493,7 +487,7 @@
         navMagSaturation: 'Magnitude Saturation & Source Spectra',
         navFiniteFault: 'Finite-Fault Inversion',
         uiBadgeTheory: 'Aki & Richards (1980) · GMT pscoupe',
-        uiSubtitle: 'Synchronized 3-Column Observatory: 3D Fault Kinematics · Lower-Hemisphere Map Cutaway · Back-Hemisphere Section Cutaway',
+        uiSubtitle: 'Choose a mechanism and compare its 3D geometry, map and cross section. Swap NP1 and NP2 and check which features stay fixed.',
         uiRegimesLabel: 'Regimes:',
         btnPresetSS: 'Strike-Slip',
         btnPresetNorm: 'Normal Fault',
@@ -573,7 +567,7 @@
         navMagSaturation: '震级饱和与震源谱',
         navFiniteFault: '有限断层反演',
         uiBadgeTheory: 'Aki & Richards (1980) 震源理论 · GMT pscoupe 剖面规范',
-        uiSubtitle: '三列同步观测台：三维断层运动学 · 下半球地图平面切割投影 · 后半球深度剖面切割投影',
+        uiSubtitle: '选择一个震源机制，对照断层的三维运动、下半球投影和垂直剖面。切换共轭节面，观察哪些特征保持不变。',
         uiRegimesLabel: '典型机制：',
         btnPresetSS: '走滑断层',
         btnPresetNorm: '正断层',
@@ -600,8 +594,8 @@
         legFaultPlane: '主断层面 (NP1)',
         legAuxPlane: '共轭辅助节面 (NP2)',
         legSlipVec: '滑动矢量 (滑动角 λ)',
-        legPAxis: 'P 轴 (主压应力向内)',
-        legTAxis: 'T 轴 (主张应力向外)',
+        legPAxis: 'P 轴（向内）',
+        legTAxis: 'T 轴（向外）',
         legBlueRing: '水平切割圈 (地图投影)',
         legYellowRing: "竖直切割圈 (A–A' 剖面)",
         btnCam1Reset: '重置视角 1',
@@ -620,7 +614,7 @@
         btn3Oblique: '三维斜视',
         btn3Front: '剖面正视',
         legBackTitle: "后半球碗壳 (位于 A–A' 剖面后方)",
-        legBackAxes: "水平轴: A → A' · 垂直轴: 深度 Depth ↓",
+        legBackAxes: "水平 A → A' · 深度向下 ↓",
         legBackNote: '切换至剖面正视图查看等面积投影',
         regimes: {
           low_thrust: '低角度逆冲断层',
@@ -640,8 +634,8 @@
         statusError: '⚠ 无法确定震源机制。请检查输入格式、倾角（0–90°）或矩张量及主轴是否能确定唯一一对节面。',
         statusParsed: (fmt, s, d, r) => `✓ 成功解析 [${fmt}] → ${s}° / ${d}° / ${r}°`,
         statusPreset: (lbl) => `✓ 已加载典型机制预设 (${lbl})`,
-        secSurface: '地表 Surface',
-        secDepth: '深度 Depth ↓'
+        secSurface: '地表',
+        secDepth: '深度 ↓'
       }
     };
 
@@ -1005,7 +999,7 @@
       ctx.fillStyle = colorStr;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.strokeStyle = '#020617';
+      ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 5;
       ctx.strokeText(text, 140, 32);
       ctx.fillText(text, 140, 32);
@@ -1220,10 +1214,10 @@
       ctx.textBaseline = 'middle';
 
       if (mode === 'map') {
-        ctx.fillStyle = '#f1f5f9';
+        ctx.fillStyle = '#1e293b';
         ctx.fillText('N', cx, cy - R - 42);
         ctx.fillText('S', cx, cy + R + 42);
-        ctx.fillStyle = '#94a3b8';
+        ctx.fillStyle = '#334155';
         ctx.fillText('W', cx - R - 40, cy);
         ctx.fillText('E', cx + R + 40, cy);
 
@@ -1238,17 +1232,17 @@
         ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = '#fcd34d';
+        ctx.fillStyle = '#92400e';
         ctx.font = 'bold 26px Inter, sans-serif';
         const axisRadius = R + (Math.abs(Math.sin(2 * secRad)) < 0.18 ? 77 : 42);
         ctx.fillText('A', cx - Math.cos(secRad) * axisRadius, cy - Math.sin(secRad) * axisRadius);
         ctx.fillText("A'", cx + Math.cos(secRad) * axisRadius, cy + Math.sin(secRad) * axisRadius);
       } else {
         const dict = I18N[lang] || I18N.en;
-        ctx.fillStyle = '#e2e8f0';
+        ctx.fillStyle = '#334155';
         ctx.fillText(dict.secSurface, cx, cy - R - 40);
         ctx.fillText(dict.secDepth, cx, cy + R + 40);
-        ctx.fillStyle = '#fcd34d';
+        ctx.fillStyle = '#92400e';
         ctx.fillText('A', cx - R - 38, cy);
         ctx.fillText("A'", cx + R + 38, cy);
       }
@@ -1283,16 +1277,9 @@
       oblique:     { strike: 135, dip: 60, rake: 40,  profileAz: 45,  stressMag: 1.20, label: '135 / 60 / 40' }
     };
 
-    const PRESET_BTN_BASE_CLASS = 'preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition';
-    const PRESET_BTN_ACTIVE_CLASS = 'preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/60 shadow-sm shadow-amber-500/10 transition';
-
     function updatePresetButtonHighlights() {
       document.querySelectorAll('.preset-btn').forEach(btn => {
-        if (btn.dataset.preset === state.activePresetKey) {
-          btn.className = PRESET_BTN_ACTIVE_CLASS;
-        } else {
-          btn.className = PRESET_BTN_BASE_CLASS;
-        }
+        btn.setAttribute('aria-pressed', String(btn.dataset.preset === state.activePresetKey));
       });
     }
 
@@ -1310,7 +1297,7 @@
     // =========================================================================
     const col1Container = document.getElementById('col1Container');
     const scene1 = new THREE.Scene();
-    scene1.background = new THREE.Color(0x060913);
+    scene1.background = new THREE.Color(0xf8fafc);
 
     const camera1 = new THREE.PerspectiveCamera(40, col1Container.clientWidth / col1Container.clientHeight, 0.1, 100);
     const DEFAULT_CAM1 = new THREE.Vector3(4.9, 2.9, 5.3);
@@ -1330,17 +1317,17 @@
     dirLight1.position.set(5, 8, 6);
     scene1.add(dirLight1);
 
-    const grid1 = new THREE.GridHelper(6.6, 14, 0x1e293b, 0x0f172a);
+    const grid1 = new THREE.GridHelper(6.6, 14, 0xcbd5e1, 0xe2e8f0);
     grid1.position.y = -2.05;
     scene1.add(grid1);
 
-    const lblN1 = makeSpriteLabel('N', '#cbd5e1', 0.34);
+    const lblN1 = makeSpriteLabel('N', '#334155', 0.40);
     lblN1.position.set(0, -1.95, -3.15);
-    const lblS1 = makeSpriteLabel('S', '#64748b', 0.30);
+    const lblS1 = makeSpriteLabel('S', '#334155', 0.40);
     lblS1.position.set(0, -1.95, 3.15);
-    const lblE1 = makeSpriteLabel('E', '#94a3b8', 0.32);
+    const lblE1 = makeSpriteLabel('E', '#334155', 0.40);
     lblE1.position.set(3.15, -1.95, 0);
-    const lblW1 = makeSpriteLabel('W', '#64748b', 0.30);
+    const lblW1 = makeSpriteLabel('W', '#334155', 0.40);
     lblW1.position.set(-3.15, -1.95, 0);
     scene1.add(lblN1, lblS1, lblE1, lblW1);
 
@@ -1350,7 +1337,7 @@
 
     const sphereCage1 = new THREE.Mesh(
       new THREE.SphereGeometry(R1, 28, 18),
-      new THREE.MeshBasicMaterial({ color: 0x334155, wireframe: true, transparent: true, opacity: 0.14 })
+      new THREE.MeshBasicMaterial({ color: 0x64748b, wireframe: true, transparent: true, opacity: 0.09 })
     );
     faultGroup1.add(sphereCage1);
 
@@ -1371,9 +1358,9 @@
     );
     secBar1.rotation.z = Math.PI / 2;
     secBar1.position.y = -2.02;
-    const lblA1 = makeSpriteLabel('A', '#fcd34d', 0.34);
+    const lblA1 = makeSpriteLabel('A', '#92400e', 0.34);
     lblA1.position.set(-2.25, -1.85, 0);
-    const lblApr1 = makeSpriteLabel("A'", '#fcd34d', 0.34);
+    const lblApr1 = makeSpriteLabel("A'", '#92400e', 0.34);
     lblApr1.position.set(2.25, -1.85, 0);
     secPlaneGroup1.add(secRing1, secBar1, lblA1, lblApr1);
     faultGroup1.add(eqRing1, secPlaneGroup1);
@@ -1439,7 +1426,7 @@
     // =========================================================================
     function createCutawayStage(containerEl, mode) {
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x060913);
+      scene.background = new THREE.Color(0xf8fafc);
 
       const camera = new THREE.PerspectiveCamera(40, containerEl.clientWidth / containerEl.clientHeight, 0.1, 100);
       const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -1459,7 +1446,7 @@
       const R = 1.62;
       const PROJ_OFFSET = 2.40;
 
-      const grid = new THREE.GridHelper(6.4, 14, 0x1e293b, 0x0f172a);
+      const grid = new THREE.GridHelper(6.4, 14, 0xcbd5e1, 0xe2e8f0);
       grid.position.y = -2.45;
       scene.add(grid);
 
@@ -1518,8 +1505,8 @@
 
       const mainPArrow = makeMainBowlArrow(0xf43f5e, true);
       const mainTArrow = makeMainBowlArrow(0x38bdf8, false);
-      const pLabel = makeSpriteLabel('P', '#fda4af', 0.34);
-      const tLabel = makeSpriteLabel('T', '#7dd3fc', 0.34);
+      const pLabel = makeSpriteLabel('P', '#be123c', 0.34);
+      const tLabel = makeSpriteLabel('T', '#0369a1', 0.34);
       rootGroup.add(mainPArrow, mainTArrow, pLabel, tLabel);
 
       const fieldGroup = new THREE.Group();
@@ -1577,14 +1564,14 @@
         new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide })
       );
       pDotMesh.add(new THREE.Mesh(new THREE.RingGeometry(0.055, 0.072, 32), new THREE.MeshBasicMaterial({ color: 0x060913, side: THREE.DoubleSide })));
-      const pDiscLbl = makeSpriteLabel('P', '#ffffff', 0.40);
+      const pDiscLbl = makeSpriteLabel('P', '#0f172a', 0.40);
 
       const tDotMesh = new THREE.Mesh(
         new THREE.CircleGeometry(0.055, 32),
         new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
       );
       tDotMesh.add(new THREE.Mesh(new THREE.RingGeometry(0.055, 0.072, 32), new THREE.MeshBasicMaterial({ color: 0x060913, side: THREE.DoubleSide })));
-      const tDiscLbl = makeSpriteLabel('T', '#ffffff', 0.40);
+      const tDiscLbl = makeSpriteLabel('T', '#0f172a', 0.40);
 
       projGroup.add(pDotMesh, pDiscLbl, tDotMesh, tDiscLbl);
       // In a face-on view the opaque bowl would hide the projected beachball.
@@ -1643,8 +1630,9 @@
             camera.position.copy(i3).multiplyScalar(PROJ_OFFSET - 7.25);
             controls.target.y = camera.position.y = 0.30;
           } else {
-            camera.position.copy(i3).multiplyScalar(-4.5).addScaledVector(r3, -2.5).add(new THREE.Vector3(0, 2.1, 0));
+            camera.position.copy(i3).multiplyScalar(-4.5).addScaledVector(r3, -2.5).add(new THREE.Vector3(0, 2.30, 0));
             controls.target.copy(i3).multiplyScalar(0.9);
+            controls.target.y = 0.20;
           }
         }
         controls.update();
@@ -1870,13 +1858,6 @@
       const btnZH = document.getElementById('btnLangZH');
       btnEN.setAttribute('aria-pressed', String(lang === 'en'));
       btnZH.setAttribute('aria-pressed', String(lang === 'zh'));
-      if (lang === 'en') {
-        btnEN.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-sky-600 text-white shadow transition';
-        btnZH.className = 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
-      } else {
-        btnZH.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-sky-600 text-white shadow transition';
-        btnEN.className = 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
-      }
 
       document.getElementById('uiTitle').textContent = d.uiTitle;
       document.getElementById('labNavigation').setAttribute('aria-label', d.labNavigation);
@@ -1932,7 +1913,7 @@
       document.getElementById('lbl2Rays').textContent = d.lblRays;
 
       document.getElementById('col3Title').textContent = d.col3Title;
-      document.getElementById('col3Sub').innerHTML = `${d.col3SubPrefix} <span id="lblSecAz" class="text-amber-300 font-semibold">A–A' (${Math.round(state.profileAz)}°)</span> ${d.col3SubSuffix}`;
+      document.getElementById('col3Sub').innerHTML = `${d.col3SubPrefix} <span id="lblSecAz" class="text-amber-800 font-semibold">A–A' (${Math.round(state.profileAz)}°)</span> ${d.col3SubSuffix}`;
       document.getElementById('btn3Oblique').textContent = d.btn3Oblique;
       document.getElementById('btn3Front').textContent = d.btn3Front;
       document.getElementById('legBackTitle').textContent = d.legBackTitle;
@@ -1951,20 +1932,20 @@
       if (state.lastStatusType === 'parsed') {
         const [fmtKey, s, dip, r] = state.lastStatusArgs;
         statusEl.textContent = d.statusParsed(d.formats[fmtKey], formatAngle(s).replace('°', ''), formatAngle(dip).replace('°', ''), formatAngle(r).replace('°', ''));
-        statusEl.className = 'font-mono text-[11px] text-emerald-400';
+        statusEl.className = 'font-mono text-xs text-emerald-700';
       } else if (state.lastStatusType === 'preset') {
         statusEl.textContent = d.statusPreset(state.lastStatusArgs[0]);
-        statusEl.className = 'font-mono text-[11px] text-emerald-400';
+        statusEl.className = 'font-mono text-xs text-emerald-700';
       } else if (state.lastStatusType === 'swapped') {
         const [np1Str, np2Str] = state.lastStatusArgs;
         statusEl.textContent = d.statusSwapped(np1Str, np2Str);
-        statusEl.className = 'font-mono text-[11px] text-purple-300';
+        statusEl.className = 'font-mono text-xs text-purple-700';
       } else if (state.lastStatusType === 'error') {
         statusEl.textContent = d.statusError;
-        statusEl.className = 'font-mono text-[11px] text-rose-400';
+        statusEl.className = 'font-mono text-xs text-rose-700';
       } else {
         statusEl.textContent = d.statusDefault;
-        statusEl.className = 'font-mono text-[11px] text-emerald-400';
+        statusEl.className = 'font-mono text-xs text-emerald-700';
       }
     }
 
@@ -2221,7 +2202,8 @@
       views.forEach(({ el, cam, ren }) => {
         if (!el.clientWidth || !el.clientHeight) return;
         cam.aspect = el.clientWidth / el.clientHeight;
-        cam.zoom = Math.min(1, cam.aspect / 0.8);
+        // Keep the oblique hemisphere and direction markers inside narrow cards.
+        cam.zoom = Math.min(1, cam.aspect / (cam === camera1 ? 0.89 : 0.96));
         cam.updateProjectionMatrix();
         ren.setSize(el.clientWidth, el.clientHeight);
       });

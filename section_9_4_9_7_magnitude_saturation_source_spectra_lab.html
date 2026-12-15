@@ -130,99 +130,38 @@
     canvas {
       display: block;
     }
-    /* Keep the lab switcher usable on small screens and at large zoom. */
-    [data-labs] { gap: 8px; }
-    [data-labs] > * { display: flex; align-items: center; justify-content: center; min-height: 32px; text-align: center; line-height: 1.35; border-radius: 8px; }
-    @media (max-width: 1023px), (max-height: 650px) {
-      header.sticky { position: static; }
-    }
-    @media (max-width: 680px) {
-      nav[data-labs] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
-      nav[data-labs] > * { padding: 6px 5px; min-height: 35px; text-wrap: balance; }
-      nav[data-labs] > :last-child { grid-column: 1 / -1; }
-    }
-    header [aria-pressed=true][id^=btn-lang-] { color: #fff; background: #0f172a; }
-    header [id^=btn-lang-] { padding: 5px 10px; font-weight: 600; border-radius: 7px; }
     #canvas-magnitude { touch-action: pan-y; }
-
-    #section-navigation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
-    #section-navigation button { justify-content: center; text-align: left; line-height: 1.35; white-space: normal; text-wrap: balance; }
-    #section-navigation button > span:first-child { flex-shrink: 0; }
-    .tab-short { display: none; }
-    @media (max-width: 1023px) {
-      .tab-long { display: none; }
-      .tab-short { display: inline; }
-      #section-navigation button { min-height: 36px; font-size: 12px; padding: 5px 3px; gap: 5px; }
-    }
-    @media (max-width: 680px) {
-      #section-navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding-block: 5px; }
-      #section-navigation button { justify-content: flex-start; border-radius: 7px; }
-      #section-navigation button > span:first-child { width: 17px; height: 17px; font-size: 11px; }
-    }
-    @media (max-width: 365px) {
-      #section-navigation button { font-size: 11px; gap: 3px; }
-    }
   </style>
+  <link rel="stylesheet" href="./labs.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Top Academic Header -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div class="flex items-start sm:items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-mono-code text-sm font-semibold shrink-0 shadow-sm">
-          9.7
+  <header class="lab-header">
+    <div class="lab-top">
+      <div class="lab-heading">
+        <div class="lab-meta">
+          <span class="lab-tag" data-zh="震源物理 · 震源谱" data-en="Source physics · Source spectra">Source physics · Source spectra</span>
+          <span class="lab-chip">Shearer (2nd ed.) · § 9.4.2 · 9.5.1 · 9.7</span>
         </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md" data-en="Shearer (2nd Ed.) · Sections 9.4.2, 9.5.1 &amp; 9.7" data-zh="Shearer (第2版) · 第 9.4.2、9.5.1 与 9.7 节">Shearer (2nd Ed.) · Sections 9.4.2, 9.5.1 &amp; 9.7</span>
-            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight" data-en="Magnitude Saturation &amp; Source Spectra Lab" data-zh="震级饱和与震源谱对比实验室">Magnitude Saturation &amp; Source Spectra Lab</h1>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5" data-en="Connecting rupture duration, corner frequency f_c ∝ M₀^(-1/3), and finite-band magnitude saturation (m_b &amp; M_S vs. M_W)" data-zh="打通破裂持续时间、拐角频率 f_c ∝ M₀^(-1/3) 与窄频带震级饱和 (m_b、M_S 与 M_W 对比)">Connecting rupture duration, corner frequency f_c ∝ M₀^(-1/3), and finite-band magnitude saturation (m_b &amp; M_S vs. M_W)</p>
-        </div>
+        <h1 data-zh="震级饱和与震源谱实验室" data-en="Magnitude Saturation &amp; Source Spectra Lab">Magnitude Saturation &amp; Source Spectra Lab</h1>
       </div>
-
-      <!-- Right Controls: Core Equation Pill + Language Toggle + Study Notes -->
-      <div class="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
-        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
-          <span class="math-var font-semibold text-indigo-700">M<sub>W</sub></span>
-          <span class="math-serif">= ⅔(log₁₀<span class="math-var">M</span>₀ − 9.1)</span>
-          <span class="text-slate-300">|</span>
-          <span class="math-var font-semibold text-blue-700">A(f)</span>
-          <span class="math-serif">= Ω₀ / [1 + (<span class="math-var">f</span>/<span class="math-var">f<sub>c</sub></span>)²]</span>
+      <div class="lab-actions">
+        <div class="lab-equation">M<sub>W</sub> = ⅔ (log₁₀ M<sub>0</sub> − 9.1)</div>
+        <div class="lab-lang" role="group" aria-label="中文 / English">
+          <button type="button" id="btn-lang-zh" onclick="setLanguage('zh')" data-lang="zh" aria-pressed="false">中文</button>
+          <button type="button" id="btn-lang-en" onclick="setLanguage('en')" data-lang="en" aria-pressed="true">English</button>
         </div>
-
-        <!-- Language Switcher -->
-        <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5" role="group" aria-label="Language switcher">
-          <button id="btn-lang-en" type="button" onclick="setLanguage('en')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition">
-            English
-          </button>
-          <button id="btn-lang-zh" type="button" onclick="setLanguage('zh')" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">
-            中文
-          </button>
-        </div>
-
-        <!-- Study Notes Toggle -->
-        <button id="btn-pedagogy" type="button" onclick="togglePedagogyPanel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm transition">
-          <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-          <span data-en="Study Notes" data-zh="学习笔记">Study Notes</span>
-        </button>
       </div>
     </div>
-
-    <!-- Cross-Lab Navigation -->
-    <nav data-labs id="lab-navigation" aria-label="Interactive labs" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
-      <a href="./index.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Focal Mechanisms" data-zh="三维震源机制">Focal Mechanisms</a>
-      <a href="./section_9_1_green_s_functions_the_moment_tensor_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Green’s Functions &amp; Moment Tensor" data-zh="格林函数与地震矩张量">Green’s Functions &amp; Moment Tensor</a>
-      <a href="./chapter_9_source_theory_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Chapter 9 · Source Theory" data-zh="第 9 章 · 震源理论">Chapter 9 · Source Theory</a>
-      <span aria-current="page" class="rounded-lg px-2.5 py-1.5 bg-blue-100 text-blue-800" data-en="Magnitude Saturation &amp; Source Spectra" data-zh="震级饱和与震源谱">Magnitude Saturation &amp; Source Spectra</span>
-      <a href="./finite_fault_inversion_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Finite-Fault Inversion" data-zh="有限断层反演">Finite-Fault Inversion</a>
+    <nav data-labs id="lab-navigation" aria-label="Interactive labs">
+      <a href="./index.html" data-en="Focal Mechanisms" data-zh="三维震源机制">Focal Mechanisms</a>
+      <a href="./section_9_1_green_s_functions_the_moment_tensor_interactive_lab.html" data-en="Green’s Functions &amp; Moment Tensor" data-zh="格林函数与地震矩张量">Green’s Functions &amp; Moment Tensor</a>
+      <a href="./chapter_9_source_theory_interactive_lab.html" data-en="Chapter 9 · Source Theory" data-zh="第 9 章 · 震源理论">Chapter 9 · Source Theory</a>
+      <span aria-current="page" data-en="Magnitude Saturation &amp; Source Spectra" data-zh="震级饱和与震源谱">Magnitude Saturation &amp; Source Spectra</span>
+      <a href="./finite_fault_inversion_lab.html" data-en="Finite-Fault Inversion" data-zh="有限断层反演">Finite-Fault Inversion</a>
     </nav>
-
-    <!-- Section Navigation Bar -->
-    <nav id="section-navigation" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 pt-1 flex items-center gap-2 overflow-x-auto border-t border-slate-100" aria-label="Module Navigation">
+    <nav id="section-navigation" style="--lab-count: 3; --lab-small: 3" aria-label="Module Navigation">
       <button type="button" onclick="switchTab(0)" id="tab-btn-0" class="tab-btn active shrink-0 px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center text-[11px] font-mono-code">1</span>
         <span class="tab-long" data-en="Dual-Plot Saturation Lab (Spectrum &amp; M Curves)" data-zh="双图联动实验室（震源谱与震级对比）">Dual-Plot Saturation Lab (Spectrum &amp; M Curves)</span>
@@ -242,7 +181,31 @@
   </header>
 
   <!-- Collapsible Study Notes Drawer -->
-  <div id="pedagogy-panel" class="hidden bg-blue-50/70 border-b border-blue-200">
+
+
+  <!-- Main Workspace -->
+  <main class="lab-main flex-1 space-y-4">
+    <div class="lab-lead flex flex-wrap justify-between items-center gap-3">
+      <div data-topic="0">
+        <h2 data-zh="为什么大地震的短周期震级会饱和？" data-en="Why do short-period magnitudes saturate for large earthquakes?">Why do short-period magnitudes saturate for large earthquakes?</h2>
+        <p data-zh="向右拖动矩震级滑块，观察拐角频率怎样越过 1 Hz 和 0.05 Hz 两条测量线。对照两幅图，看哪种震级先停止明显增长。" data-en="Increase moment magnitude and follow the corner frequency past 1 Hz and 0.05 Hz. Compare the two plots to see which magnitude levels off first.">Increase moment magnitude and follow the corner frequency past 1 Hz and 0.05 Hz. Compare the two plots to see which magnitude levels off first.</p>
+      </div>
+      <div data-topic="1" hidden>
+        <h2 data-zh="地震变大时，脉冲和频谱如何变化？" data-en="How do pulse duration and spectrum scale with earthquake size?">How do pulse duration and spectrum scale with earthquake size?</h2>
+        <p data-zh="调节尺度因子 b，对比两条脉冲的宽度和面积，再看频谱的拐角向哪边移动。" data-en="Change the scale factor b. Compare the widths and areas of both pulses, then check the shift in corner frequency.">Change the scale factor b. Compare the widths and areas of both pulses, then check the shift in corner frequency.</p>
+      </div>
+      <div data-topic="2" hidden>
+        <h2 data-zh="哪些地震的矩震级和面波震级相差最大？" data-en="Which earthquakes show the greatest gap between the two magnitudes?">Which earthquakes show the greatest gap between the two magnitudes?</h2>
+        <p data-zh="对照表中的矩震级和面波震级。选择一行，在双图中查看该矩震级对应的模型预测。" data-en="Compare the moment and surface-wave magnitudes in the table. Select an event to load its moment magnitude in the two plots.">Compare the moment and surface-wave magnitudes in the table. Select an event to load its moment magnitude in the two plots.</p>
+      </div>
+      <button id="btn-pedagogy" type="button" onclick="togglePedagogyPanel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm transition">
+          <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span data-en="Study Notes" data-zh="学习笔记">Study Notes</span>
+        </button>
+    </div>
+    <div id="pedagogy-panel" class="hidden bg-blue-50/70 border rounded-2xl border-blue-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
       <div class="bg-white rounded-lg p-3.5 border border-blue-100 shadow-sm">
         <h3 class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
@@ -267,9 +230,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
     <!-- ==================== TAB 0: DUAL-PLOT SATURATION LAB ==================== -->
     <section id="tab-0" class="space-y-5">
@@ -1849,6 +1809,7 @@
     function switchTab(idx) {
       if (idx !== 0) stopSweep();
       state.activeTab = idx;
+      document.querySelectorAll('[data-topic]').forEach(lead => { lead.hidden = +lead.dataset.topic !== idx; });
       for (let i = 0; i < 3; i++) {
         const panel = document.getElementById(`tab-${i}`);
         const btn = document.getElementById(`tab-btn-${i}`);
@@ -1893,13 +1854,7 @@
       const zhBtn = document.getElementById('btn-lang-zh');
       enBtn.setAttribute('aria-pressed', String(lang === 'en'));
       zhBtn.setAttribute('aria-pressed', String(lang === 'zh'));
-      if (lang === 'en') {
-        enBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition';
-        zhBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
-      } else {
-        zhBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition';
-        enBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
-      }
+
 
       document.querySelectorAll('[data-en][data-zh]').forEach(el => {
         el.innerHTML = lang === 'zh' ? el.getAttribute('data-zh') : el.getAttribute('data-en');

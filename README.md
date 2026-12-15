@@ -64,7 +64,7 @@ Choose **English** or **中文** in the header. Links to the other labs keep you
 
 ## Run locally
 
-Open the corresponding HTML file directly in a modern browser. The finite-fault lab runs offline from the single file `finite_fault_inversion_lab.html`. The other labs load fonts and libraries from CDNs. The focal-mechanism lab (`index.html`) uses WebGL for its 3D views.
+Open the corresponding HTML file directly in a modern browser. The finite-fault lab runs offline from the single file `finite_fault_inversion_lab.html`. For the other four labs, keep [labs.css](labs.css) in the same folder as the HTML files. Their fonts and libraries load from CDNs. The focal-mechanism lab (`index.html`) uses WebGL for its 3D views.
 
 GitHub Pages publishes these files from the root of the `main` branch.
 

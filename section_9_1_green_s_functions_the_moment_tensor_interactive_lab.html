@@ -98,103 +98,37 @@
       animation: sliderFlash 1.2s ease-out;
       border-radius: 0.5rem;
     }
-    /* Keep the lab switcher usable on small screens and at large zoom. */
-    [data-labs] { gap: 8px; }
-    [data-labs] > * { display: flex; align-items: center; justify-content: center; min-height: 32px; text-align: center; line-height: 1.35; border-radius: 8px; }
-    @media (max-width: 1023px), (max-height: 650px) {
-      header.sticky { position: static; }
-    }
-    @media (max-width: 680px) {
-      nav[data-labs] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
-      nav[data-labs] > * { padding: 6px 5px; min-height: 35px; text-wrap: balance; }
-      nav[data-labs] > :last-child { grid-column: 1 / -1; }
-    }
-    header [aria-pressed=true][id^=btn-lang-] { color: #fff; background: #0f172a; }
-    header [id^=btn-lang-] { padding: 5px 10px; font-weight: 600; border-radius: 7px; }
-
-    #section-navigation { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
-    #section-navigation button { justify-content: center; text-align: left; line-height: 1.35; white-space: normal; text-wrap: balance; }
-    #section-navigation button > span:first-child { flex-shrink: 0; }
-    .tab-short { display: none; }
-    @media (max-width: 1023px) {
-      .tab-long { display: none; }
-      .tab-short { display: inline; }
-      #section-navigation button { min-height: 36px; font-size: 12px; padding: 5px 3px; gap: 5px; }
-    }
-    @media (max-width: 680px) {
-      #section-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding-block: 5px; }
-      #section-navigation button { justify-content: flex-start; border-radius: 7px; }
-      #section-navigation button > span:first-child { width: 17px; height: 17px; font-size: 11px; }
-    }
-    @media (max-width: 365px) {
-      #section-navigation button { font-size: 11px; gap: 3px; }
-    }
   </style>
+  <link rel="stylesheet" href="./labs.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
 
   <!-- ==================== Top Academic Header & Language Switcher ==================== -->
-  <header class="bg-white/95 border-b border-slate-200 sticky top-0 z-40 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div>
-        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-          <span class="px-2.5 py-0.5 rounded-full bg-slate-900 text-white tracking-wide">
-            Peter M. Shearer · Introduction to Seismology (2nd Ed.)
-          </span>
-          <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200" data-en="Section 9.1 · Visual Seismology Lab" data-zh="第 9.1 节 · 互动教学图解实验室">
-            Section 9.1 · Visual Seismology Lab
-          </span>
+  <header class="lab-header">
+    <div class="lab-top">
+      <div class="lab-heading">
+        <div class="lab-meta">
+          <span class="lab-tag" data-zh="震源物理 · 格林函数" data-en="Source physics · Green’s functions">Source physics · Green’s functions</span>
+          <span class="lab-chip">Shearer (2nd ed.) · § 9.1</span>
         </div>
-        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 tracking-tight" data-en="Green's Functions &amp; The Moment Tensor" data-zh="格林函数与地震矩张量 (Green's Functions &amp; The Moment Tensor)">
-          Green's Functions &amp; The Moment Tensor
-        </h1>
+        <h1 data-zh="格林函数与地震矩张量实验室" data-en="Green’s Functions &amp; Moment Tensor Lab">Green’s Functions &amp; Moment Tensor Lab</h1>
       </div>
-
-      <!-- Right: Representation Theorem Formula + English / 中文 Switcher -->
-      <div class="flex flex-wrap items-center gap-3">
-        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-1.5 flex items-center gap-3">
-          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider hidden sm:inline" data-en="Representation Theorem" data-zh="点源表示定理">
-            Representation Theorem
-          </span>
-          <div class="text-sm sm:text-base text-slate-900 math-serif flex items-center gap-1">
-            <span><span class="math-var">u</span><sub><span class="math-var">i</span></sub>(<span class="math-vec">x</span>, <span class="math-var">t</span>)</span>
-            <span>=</span>
-            <span class="inline-flex flex-col items-center text-[10px] leading-none mx-0.5">
-              <span>3</span>
-              <span class="text-sm leading-none font-bold text-slate-800">∑</span>
-              <span><span class="math-var">j,k</span>=1</span>
-            </span>
-            <span class="text-red-600 font-bold"><span class="math-var">M</span><sub><span class="math-var">jk</span></sub>(<span class="math-var">t</span>)</span>
-            <span>*</span>
-            <span class="inline-flex flex-col items-center leading-tight text-blue-700 font-semibold">
-              <span class="border-b border-blue-400 px-1 text-xs">∂<span class="math-var">G</span><sub><span class="math-var">ij</span></sub>(<span class="math-vec">x</span>, <span class="math-var">t</span>; <span class="math-vec">ξ</span>)</span>
-              <span class="text-xs">∂<span class="math-var">ξ</span><sub><span class="math-var">k</span></sub></span>
-            </span>
-          </div>
-        </div>
-
-        <!-- Clean Two-State Language Switcher: English (Default) | 中文 -->
-        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 shadow-inner" role="group" aria-label="Language Switcher" id="lang-switcher-group">
-          <button type="button" data-lang="en" id="btn-lang-en" aria-pressed="true" class="lang-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition cursor-pointer">
-            English
-          </button>
-          <button type="button" data-lang="zh" id="btn-lang-zh" aria-pressed="false" class="lang-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-            中文
-          </button>
+      <div class="lab-actions">
+        <div class="lab-equation">u<sub>i</sub> = ∑<sub>j,k</sub> M<sub>jk</sub> ∗ ∂G<sub>ij</sub> / ∂ξ<sub>k</sub></div>
+        <div class="lab-lang" role="group" aria-label="中文 / English">
+          <button type="button" id="btn-lang-zh" data-lang="zh" aria-pressed="false">中文</button>
+          <button type="button" id="btn-lang-en" data-lang="en" aria-pressed="true">English</button>
         </div>
       </div>
     </div>
-
-    <nav data-labs id="lab-navigation" aria-label="Interactive labs" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
-      <a href="./index.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Focal Mechanisms" data-zh="三维震源机制">Focal Mechanisms</a>
-      <span aria-current="page" class="rounded-lg px-2.5 py-1.5 bg-blue-100 text-blue-800" data-en="Green’s Functions &amp; Moment Tensor" data-zh="格林函数与地震矩张量">Green’s Functions &amp; Moment Tensor</span>
-      <a href="./chapter_9_source_theory_interactive_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Chapter 9 · Source Theory" data-zh="第 9 章 · 震源理论">Chapter 9 · Source Theory</a>
-      <a href="./section_9_4_9_7_magnitude_saturation_source_spectra_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Magnitude Saturation &amp; Source Spectra" data-zh="震级饱和与震源谱">Magnitude Saturation &amp; Source Spectra</a>
-      <a href="./finite_fault_inversion_lab.html" class="rounded-lg px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" data-en="Finite-Fault Inversion" data-zh="有限断层反演">Finite-Fault Inversion</a>
+    <nav data-labs id="lab-navigation" aria-label="Interactive labs">
+      <a href="./index.html" data-en="Focal Mechanisms" data-zh="三维震源机制">Focal Mechanisms</a>
+      <span aria-current="page" data-en="Green’s Functions &amp; Moment Tensor" data-zh="格林函数与地震矩张量">Green’s Functions &amp; Moment Tensor</span>
+      <a href="./chapter_9_source_theory_interactive_lab.html" data-en="Chapter 9 · Source Theory" data-zh="第 9 章 · 震源理论">Chapter 9 · Source Theory</a>
+      <a href="./section_9_4_9_7_magnitude_saturation_source_spectra_lab.html" data-en="Magnitude Saturation &amp; Source Spectra" data-zh="震级饱和与震源谱">Magnitude Saturation &amp; Source Spectra</a>
+      <a href="./finite_fault_inversion_lab.html" data-en="Finite-Fault Inversion" data-zh="有限断层反演">Finite-Fault Inversion</a>
     </nav>
-
-    <!-- 4-Module Navigation Tabs -->
-    <nav id="section-navigation" aria-label="Lab sections" class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 overflow-x-auto pt-2 border-t border-slate-100">
+    <nav id="section-navigation" aria-label="Lab sections" style="--lab-count: 4; --lab-small: 2">
       <button type="button" onclick="switchTab('tab-intuition')" id="btn-tab-intuition"
         class="tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-blue-600 text-blue-700 bg-blue-50/70 transition whitespace-nowrap flex items-center gap-2">
         <span class="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center text-xs font-mono">0</span>
@@ -223,25 +157,23 @@
   </header>
 
   <!-- ==================== Main Workspace ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+  <main class="lab-main flex-1 space-y-4">
 
     <!-- ========================================================================= -->
     <!-- MODULE 0: Physical Intuition, 4 Illustrated Diagrams & Convolution Lab    -->
     <!-- ========================================================================= -->
-    <section id="tab-intuition" class="tab-panel space-y-6">
+    <section id="tab-intuition" class="tab-panel space-y-4">
 
       <!-- Top Intro Banner -->
-      <div class="card-academic rounded-2xl p-5 bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white border-none">
+      <div class="lab-lead">
         <div class="max-w-4xl space-y-2">
-          <div class="text-xs font-bold uppercase tracking-widest text-sky-300" data-en="CONCEPTUAL FOUNDATION · VISUAL INTUITION" data-zh="核心概念破冰 · 物理直觉与图解">
-            CONCEPTUAL FOUNDATION · VISUAL INTUITION
+          <div class="lab-kicker" data-en="Impulse response" data-zh="从一个脉冲看波的传播">
+            Impulse response
           </div>
           <h2 class="text-xl sm:text-2xl font-extrabold" data-en="Why Do Seismologists Need Green's Functions &amp; Moment Tensors?" data-zh="为什么地震学家需要“格林函数”与“地震矩张量”？">
             Why Do Seismologists Need Green's Functions &amp; Moment Tensors?
           </h2>
-          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed" data-en="A seismogram uᵢ(x, t) couples two distinct physics: (1) how the fault ruptures (source Mⱼₖ), and (2) how seismic waves propagate, refract, and reflect through Earth's structure (path impulse response Gᵢⱼ). Green's functions decouple path effects from source physics!" data-zh="一条地震波记录 uᵢ(x, t) 混杂了两个物理过程：(1) 断层是怎么破裂的（震源特征 Mⱼₖ）；(2) 地震波在地球内部是如何传播、折射与反射的（介质路径响应 Gᵢⱼ）。格林函数正是将“地球路径效应”与“震源机制”解耦的数学钥匙！">
-            A seismogram uᵢ(x, t) couples two distinct physics: (1) how the fault ruptures (source Mⱼₖ), and (2) how seismic waves propagate, refract, and reflect through Earth's structure (path impulse response Gᵢⱼ). Green's functions decouple path effects from source physics!
-          </p>
+          <p data-zh="同一台站的记录同时受到断层滑动和波传播的影响。先对震源施加一个单位脉冲，观察台站响应，再用矩张量描述不同方向的震源作用。" data-en="A seismogram reflects both fault motion and wave propagation. Start with the response to a unit impulse, then use a moment tensor to combine forces in different directions.">A seismogram reflects both fault motion and wave propagation. Start with the response to a unit impulse, then use a moment tensor to combine forces in different directions.</p>
         </div>
       </div>
 
@@ -1189,13 +1121,7 @@
       ['en', 'zh'].forEach(l => {
         const btn = document.getElementById('btn-lang-' + l);
         if (!btn) return;
-        if (l === lang) {
-          btn.className = 'lang-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition cursor-pointer';
-          btn.setAttribute('aria-pressed', 'true');
-        } else {
-          btn.className = 'lang-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-          btn.setAttribute('aria-pressed', 'false');
-        }
+        btn.setAttribute('aria-pressed', String(l === state.lang));
       });
 
       document.querySelectorAll('[data-en][data-zh]').forEach(el => {

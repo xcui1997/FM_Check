@@ -1,0 +1,157 @@
+/* Shared shell. The finite-fault lab also carries its own offline styles. */
+:root {
+  --lab-ink: #0f172a;
+  --lab-text: #475569;
+  --lab-blue: #2563eb;
+  --lab-page: #f8fafc;
+  --lab-border: #e2e8f0;
+  --lab-gutter: 24px;
+  --lab-max: 1280px;
+  --lab-shadow: 0 1px 3px #0f172a08, 0 1px 2px #0f172a03;
+}
+html body {
+  margin: 0;
+  background: var(--lab-page);
+  color: var(--lab-ink);
+  font: 14px/1.65 Inter, "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+html:lang(zh) .lab-meta [lang=en], html:lang(en) .lab-meta [lang=zh],
+html:lang(zh) .lab-lead [lang=en], html:lang(en) .lab-lead [lang=zh] { display: none; }
+.lab-header { background: #fff; border-bottom: 1px solid var(--lab-border); }
+.lab-top, .lab-header nav, main.lab-main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--lab-max);
+  padding-inline: var(--lab-gutter);
+  margin-inline: auto;
+}
+.lab-top, .lab-meta, .lab-actions, .lab-lang, .lab-header [data-labs] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+.lab-top { padding-block: 15px 11px; gap: 14px; justify-content: space-between; }
+.lab-tag, .lab-chip {
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.65;
+  letter-spacing: .01em;
+  padding: 2px 10px;
+  color: #fff;
+  background: var(--lab-ink);
+  border-radius: 20px;
+}
+.lab-chip { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
+.lab-heading h1, .lab-lead h2 { font-size: 21px; line-height: 1.42; font-weight: 720; letter-spacing: -.016em; color: var(--lab-ink); }
+.lab-heading h1 { margin-top: 5px; }
+.lab-actions { flex-wrap: nowrap; }
+.lab-equation {
+  background: var(--lab-page);
+  border: 1px solid var(--lab-border);
+  border-radius: 10px;
+  padding: 5px 14px;
+  font: 17px/1.55 Georgia, "Times New Roman", "Songti SC", serif;
+  letter-spacing: .01em;
+}
+.lab-equation sub, .lab-equation sup { font-size: .72em; }
+.lab-lang { flex-wrap: nowrap; padding: 3px; border-radius: 10px; gap: 1px; background: #f1f5f9; border: 1px solid var(--lab-border); }
+.lab-lang button {
+  border: 0; border-radius: 7px; white-space: nowrap; padding: 5px 10px;
+  font-family: inherit; font-size: 12px; line-height: 1.45;
+  font-weight: 600; color: #334155; background: transparent; box-shadow: none;
+}
+.lab-lang button[aria-pressed=true] { color: white; background: var(--lab-ink); }
+.lab-lang button[aria-pressed=false]:hover { background: var(--lab-border); color: var(--lab-ink); }
+.lab-header [data-labs] { gap: 8px; padding-bottom: 10px; }
+.lab-header [data-labs] > * {
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; min-height: 32px; padding: 5px 10px; border-radius: 8px;
+  background: #f1f5f9; color: #334155; font: inherit; font-size: 12px; font-weight: 600;
+  line-height: 1.35; text-decoration: none;
+}
+.lab-header [data-labs] [aria-current] { color: #1e40af; background: #dbeafe; }
+.lab-header [data-labs] a:hover { background: var(--lab-border); }
+.lab-header #section-navigation {
+  display: grid;
+  grid-template-columns: repeat(var(--lab-count), minmax(0,1fr));
+  gap: 6px; align-items: stretch; padding-block: 8px 0; border-top: 1px solid #f1f5f9;
+}
+#section-navigation button {
+  display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 10px;
+  border: 0; border-bottom: 2px solid transparent; border-radius: 10px 10px 0 0;
+  font-size: 14px; font-weight: 600; color: var(--lab-text); background: white;
+  text-align: left; line-height: 1.45; white-space: normal; text-wrap: balance;
+}
+#section-navigation button:hover { background: #f8faff; }
+#section-navigation button:is(.active, .border-blue-600) {
+  background: #eff6ff; border-bottom-color: var(--lab-blue); color: #1d4ed8;
+}
+#section-navigation button > span:first-child {
+  flex-shrink: 0; text-align: center; width: 21px; height: 21px; border-radius: 6px;
+  font: 600 12px/21px "JetBrains Mono", Consolas, monospace; background: var(--lab-border); color: var(--lab-text);
+}
+#section-navigation button:is(.active, .border-blue-600) > span:first-child { background: var(--lab-blue); color: white; }
+.tab-short { display: none; }
+main.lab-main { padding-block: 21px 32px; }
+main.lab-main .card-academic, main.lab-main .obs-card {
+  background-color: #fff; border: 1px solid var(--lab-border);
+  border-radius: 15px; box-shadow: var(--lab-shadow); min-width: 0;
+}
+.lab-lead h2 { font-size: 22px; }
+.lab-lead p { font-size: 14px; line-height: 1.65; color: var(--lab-text); max-width: 960px; margin-top: 5px; }
+.lab-lead .lab-kicker { color: #1d4ed8; font-weight: 650; font-size: 12px; letter-spacing: .02em; }
+.lab-lead button, main .card-academic button { border-radius: 8px; }
+.lab-lead button:not(#btn-dir-pause), .lab-main button.bg-slate-900, .lab-main .preset-chip.active {
+  color: #fff; background: var(--lab-blue); border-color: var(--lab-blue); box-shadow: none;
+}
+.lab-lead button:hover:not(#btn-dir-pause), .lab-main button.bg-slate-900:hover { background: #1d4ed8; }
+.lab-lead #btn-dir-pause { background: white; color: #334155; border: 1px solid #cbd5e1; }
+html body input[type=range] {
+  appearance: none; height: 6px; border-radius: 999px;
+  background: var(--lab-border); cursor: pointer; accent-color: var(--lab-blue);
+}
+html body input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 16px; height: 16px;
+  background: var(--lab-blue); border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 1px 4px #0f172a33;
+}
+html body input[type=range]::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; background: var(--lab-blue);
+}
+body :is(a,button,input,select):focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
+@media (max-width: 1100px) {
+  .lab-top .lab-equation { display: none; }
+  .tab-long { display: none; }
+  .tab-short { display: inline; }
+  #section-navigation button { min-height: 36px; font-size: 12px; padding: 5px 3px; gap: 5px; }
+}
+@media (max-width: 680px) {
+  :root { --lab-gutter: 12px; }
+  .lab-top { gap: 6px; align-items: flex-start; flex-wrap: nowrap; }
+  .lab-chip { display: none; }
+  .lab-heading h1 { font-size: 17px; }
+  .lab-tag { font-size: 11px; }
+  .lab-lang button { padding: 5px 7px; }
+  .lab-lead h2 { font-size: 19px; }
+  .lab-lead p { font-size: 13px; }
+  .lab-header [data-labs] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+  .lab-header [data-labs] > * { padding: 6px 5px; min-height: 35px; text-wrap: balance; }
+  .lab-header [data-labs] > :last-child { grid-column: 1 / -1; }
+  .lab-header #section-navigation { grid-template-columns: repeat(var(--lab-small), minmax(0, 1fr)); gap: 4px; padding-block: 5px; }
+  #section-navigation button { justify-content: flex-start; border-radius: 7px; }
+  #section-navigation button > span:first-child { width: 17px; height: 17px; font-size: 11px; }
+  main.lab-main { padding-block: 16px 24px; }
+  main.lab-main .card-academic, main.lab-main .obs-card { padding: 14px 12px; }
+}
+@media (max-width: 365px) {
+  #section-navigation button { font-size: 11px; gap: 3px; }
+}
+/* Maintain a common blue control color without overriding plot legends. */
+main.lab-main input[type=range][class]::-webkit-slider-thumb { background-color: var(--lab-blue); }
+main.lab-main input[type=range][class]::-moz-range-thumb { background-color: var(--lab-blue); }
+.lab-main > .tab-panel > .grid { gap: 17px; }
+@media (max-width: 680px) {
+  .lab-main > .tab-panel > .grid { gap: 12px; }
+}
