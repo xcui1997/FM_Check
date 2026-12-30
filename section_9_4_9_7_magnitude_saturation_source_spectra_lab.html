@@ -5,10 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Magnitude Saturation &amp; Source Spectra Lab | Shearer Sections 9.4.2, 9.5.1 &amp; 9.7</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e40af'/%3E%3Cpath d='M3 17h6l3-9 5 17 4-13 2 5h6' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/labs-utilities.css">
   <style>
     :root {
       --bg-page: #F8FAFC;
@@ -43,7 +40,6 @@
       font-style: italic;
     }
 
-    /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -59,7 +55,6 @@
       background: #94A3B8;
     }
 
-    /* Clean academic range slider */
     input[type="range"].sci-slider {
       -webkit-appearance: none;
       appearance: none;
@@ -129,14 +124,14 @@
 
     canvas {
       display: block;
+      touch-action: pan-y;
     }
-    #canvas-magnitude { touch-action: pan-y; }
   </style>
   <link rel="stylesheet" href="./labs.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Academic Header -->
+  <!-- Compact Academic Header (non-sticky so full viewport remains free for Dual Plots & Slider) -->
   <header class="lab-header">
     <div class="lab-top">
       <div class="lab-heading">
@@ -148,36 +143,37 @@
       </div>
       <div class="lab-actions">
         <div class="lab-equation">M<sub>W</sub> = ⅔ (log₁₀ M<sub>0</sub> − 9.1)</div>
-        <div class="lab-lang" role="group" aria-label="中文 / English">
-          <button type="button" id="btn-lang-zh" onclick="setLanguage('zh')" data-lang="zh" aria-pressed="false">中文</button>
-          <button type="button" id="btn-lang-en" onclick="setLanguage('en')" data-lang="en" aria-pressed="true">English</button>
+        <div class="lab-lang" role="group" aria-label="English / 中文">
+          <button lang="en" type="button" id="btn-lang-en" onclick="setLanguage('en')" data-lang="en" aria-pressed="true">English</button>
+          <button lang="zh-CN" type="button" id="btn-lang-zh" onclick="setLanguage('zh')" data-lang="zh" aria-pressed="false">中文</button>
         </div>
       </div>
     </div>
     <nav data-labs id="lab-navigation" aria-label="Interactive labs">
+      <a href="./course.html?lang=en" data-en="← All chapters" data-zh="← 全书目录" style="grid-column:1/-1;background:#1d4ed8;color:white">← All chapters</a>
       <a href="./index.html" data-en="Focal Mechanisms" data-zh="三维震源机制">Focal Mechanisms</a>
       <a href="./section_9_1_green_s_functions_the_moment_tensor_interactive_lab.html" data-en="Green’s Functions &amp; Moment Tensor" data-zh="格林函数与地震矩张量">Green’s Functions &amp; Moment Tensor</a>
       <a href="./chapter_9_source_theory_interactive_lab.html" data-en="Chapter 9 · Source Theory" data-zh="第 9 章 · 震源理论">Chapter 9 · Source Theory</a>
       <span aria-current="page" data-en="Magnitude Saturation &amp; Source Spectra" data-zh="震级饱和与震源谱">Magnitude Saturation &amp; Source Spectra</span>
       <a href="./finite_fault_inversion_lab.html" data-en="Finite-Fault Inversion" data-zh="有限断层反演">Finite-Fault Inversion</a>
-    </nav>
+      </nav>
     <nav id="section-navigation" style="--lab-count: 3; --lab-small: 3" aria-label="Module Navigation">
-      <button type="button" onclick="switchTab(0)" id="tab-btn-0" class="tab-btn active shrink-0 px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold flex items-center gap-2">
-        <span class="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center text-[11px] font-mono-code">1</span>
-        <span class="tab-long" data-en="Dual-Plot Saturation Lab (Spectrum &amp; M Curves)" data-zh="双图联动实验室（震源谱与震级对比）">Dual-Plot Saturation Lab (Spectrum &amp; M Curves)</span>
+        <button type="button" onclick="switchTab(0)" id="tab-btn-0" class="tab-btn active shrink-0 px-2.5 py-1 rounded-lg border border-transparent text-xs font-semibold flex items-center gap-1.5">
+          <span class="w-4 h-4 rounded bg-blue-600 text-white flex items-center justify-center text-[10px] font-mono-code">1</span>
+          <span class="tab-long" data-en="Dual-Plot Saturation Lab" data-zh="双图联动实验室">Dual-Plot Saturation Lab</span>
         <span class="tab-short" data-en="Saturation" data-zh="震级饱和">Saturation</span>
-      </button>
-      <button type="button" onclick="switchTab(1)" id="tab-btn-1" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-slate-600 hover:bg-slate-100 flex items-center gap-2">
-        <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-[11px] font-mono-code">2</span>
-        <span class="tab-long" data-en="Self-Similarity &amp; Time-Domain Scaling (9.4.2 &amp; 9.5)" data-zh="自相似律与时域脉冲标度（9.4.2 &amp; 9.5 节）">Self-Similarity &amp; Time-Domain Scaling (9.4.2 &amp; 9.5)</span>
+        </button>
+        <button type="button" onclick="switchTab(1)" id="tab-btn-1" class="tab-btn shrink-0 px-2.5 py-1 rounded-lg border border-transparent text-xs font-semibold text-slate-600 hover:bg-slate-100 flex items-center gap-1.5">
+          <span class="w-4 h-4 rounded bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-mono-code">2</span>
+          <span class="tab-long" data-en="Self-Similarity (9.4.2 &amp; 9.5)" data-zh="自相似律与脉冲标度">Self-Similarity (9.4.2 &amp; 9.5)</span>
         <span class="tab-short" data-en="Scaling" data-zh="标度律">Scaling</span>
-      </button>
-      <button type="button" onclick="switchTab(2)" id="tab-btn-2" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-slate-600 hover:bg-slate-100 flex items-center gap-2">
-        <span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-[11px] font-mono-code">3</span>
-        <span class="tab-long" data-en="Classic Earthquakes &amp; Physical Derivation (Table 9.1)" data-zh="经典大震案例与公式推导（表 9.1）">Classic Earthquakes &amp; Physical Derivation (Table 9.1)</span>
+        </button>
+        <button type="button" onclick="switchTab(2)" id="tab-btn-2" class="tab-btn shrink-0 px-2.5 py-1 rounded-lg border border-transparent text-xs font-semibold text-slate-600 hover:bg-slate-100 flex items-center gap-1.5">
+          <span class="w-4 h-4 rounded bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-mono-code">3</span>
+          <span class="tab-long" data-en="Table 9.1 &amp; Formulas" data-zh="表 9.1 经典震例与公式">Table 9.1 &amp; Formulas</span>
         <span class="tab-short" data-en="Examples" data-zh="地震案例">Examples</span>
-      </button>
-    </nav>
+        </button>
+      </nav>
   </header>
 
   <!-- Collapsible Study Notes Drawer -->
@@ -198,7 +194,7 @@
         <h2 data-zh="哪些地震的矩震级和面波震级相差最大？" data-en="Which earthquakes show the greatest gap between the two magnitudes?">Which earthquakes show the greatest gap between the two magnitudes?</h2>
         <p data-zh="对照表中的矩震级和面波震级。选择一行，在双图中查看该矩震级对应的模型预测。" data-en="Compare the moment and surface-wave magnitudes in the table. Select an event to load its moment magnitude in the two plots.">Compare the moment and surface-wave magnitudes in the table. Select an event to load its moment magnitude in the two plots.</p>
       </div>
-      <button id="btn-pedagogy" type="button" onclick="togglePedagogyPanel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm transition">
+      <button id="btn-pedagogy" type="button" onclick="togglePedagogyPanel()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm transition whitespace-nowrap">
           <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
           </svg>
@@ -212,14 +208,14 @@
           <span class="w-2 h-2 rounded-full bg-red-600"></span>
           <span data-en="Why Does m_b Saturate Near 6.5?" data-zh="为什么 m_b 在 6.5 级左右饱和？">Why Does m_b Saturate Near 6.5?</span>
         </h3>
-        <p class="leading-relaxed" data-en="m_b samples vertical P waves around T = 1 s (f = 1 Hz) in the first few wave cycles. Once M_W exceeds ~4.5–5.5, corner frequency f_c drops below 1 Hz, placing 1 Hz on the ω⁻² rolloff where A(1 Hz) ∝ M₀^(1/3) instead of M₀¹. Furthermore, great earthquakes rupture for tens to hundreds of seconds, so a few-second window misses most of the seismic moment." data-zh="体波震级 m_b 测量 P 波前几个周期、周期约 1 s (f = 1 Hz) 的振幅。当 M_W > 4.5–5.5 后，拐角频率 f_c 降到 1 Hz 左侧，1 Hz 处落入 ω⁻² 衰减段，振幅仅按 M₀^(1/3) 增长；同时特大地震破裂长达数十至数百秒，前数秒窗口无法记录全部矩释放，导致 m_b 难以超过 6.5–7.0。">m_b samples vertical P waves around T = 1 s (f = 1 Hz) in the first few wave cycles. Once M_W exceeds ~4.5–5.5, corner frequency f_c drops below 1 Hz, placing 1 Hz on the ω⁻² rolloff where A(1 Hz) ∝ M₀^(1/3) instead of M₀¹. Furthermore, great earthquakes rupture for tens to hundreds of seconds, so a few-second window misses most of the seismic moment.</p>
+        <p class="leading-relaxed" data-en="m_b samples vertical P waves around T = 1 s (f = 1 Hz) in the first few wave cycles. Once M_W exceeds ~4.5–5.5, corner frequency f_c drops below 1 Hz, placing 1 Hz on the ω⁻² rolloff where A(1 Hz) ∝ M₀^(1/3) instead of M₀¹. Furthermore, great earthquakes rupture for tens to hundreds of seconds, so a few-second window misses most of the seismic moment." data-zh="体波震级 m_b 测量 P 波前几个周期、周期约 1 s (f = 1 Hz) 的振幅。当 M_W &gt; 4.5–5.5 后，拐角频率 f_c 降到 1 Hz 左侧，1 Hz 处落入 ω⁻² 衰减段，振幅仅按 M₀^(1/3) 增长；同时特大地震破裂长达数十至数百秒，前数秒窗口无法记录全部矩释放，导致 m_b 难以超过 6.5–7.0。">m_b samples vertical P waves around T = 1 s (f = 1 Hz) in the first few wave cycles. Once M_W exceeds ~4.5–5.5, corner frequency f_c drops below 1 Hz, placing 1 Hz on the ω⁻² rolloff where A(1 Hz) ∝ M₀^(1/3) instead of M₀¹. Furthermore, great earthquakes rupture for tens to hundreds of seconds, so a few-second window misses most of the seismic moment.</p>
       </div>
       <div class="bg-white rounded-lg p-3.5 border border-blue-100 shadow-sm">
         <h3 class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
           <span data-en="Why Does M_S Saturate Near 8.0?" data-zh="为什么 M_S 在 8.0 级左右饱和？">Why Does M_S Saturate Near 8.0?</span>
         </h3>
-        <p class="leading-relaxed" data-en="M_S measures 20 s Rayleigh waves (f = 0.05 Hz). Because 0.05 Hz is 20× lower than 1 Hz, M_S remains accurate longer—matching M_W closely between M 6.5 and 7.8. However, for M_W ≥ 8.0, rupture duration exceeds 20 s (f_c < 0.05 Hz), and 20 s wavelengths (~70 km) interfere destructively across 200–1300 km fault ruptures, capping M_S around 8.3–8.5." data-zh="面波震级 M_S 测量周期 20 s (f = 0.05 Hz) 的瑞利波。由于测量频率比 m_b 低 20 倍，M_S 在 6.5–7.8 级间与 M_W 吻合较好。但当 M_W ≥ 8.0 时，拐角频率 f_c 移至 0.05 Hz 左侧（破裂时长超过 20 s），且约 70 km 波长的面波在数百公里断层上相消干涉，使 M_S 饱和在 8.3–8.5 左右。">M_S measures 20 s Rayleigh waves (f = 0.05 Hz). Because 0.05 Hz is 20× lower than 1 Hz, M_S remains accurate longer—matching M_W closely between M 6.5 and 7.8. However, for M_W ≥ 8.0, rupture duration exceeds 20 s (f_c &lt; 0.05 Hz), and 20 s wavelengths (~70 km) interfere destructively across 200–1300 km fault ruptures, capping M_S around 8.3–8.5.</p>
+        <p class="leading-relaxed" data-en="M_S samples 20 s Rayleigh waves. At Δσ = 3 MPa the model reaches f_c = 0.05 Hz near M_W 7.2 and τ_d = 20 s near M_W 7.5. These crossings shift with stress drop. Pronounced saturation around M_W 8 is an empirical trend." data-zh="M_S 采用周期约 20 s 的瑞利波。Δσ = 3 MPa 时，本模型在 M_W 约 7.2 处达到 f_c = 0.05 Hz，约 7.5 处达到 τ_d = 20 s。两处阈值随应力降变化。M_W 约 8 级时出现明显饱和是经验趋势。">M_S samples 20 s Rayleigh waves. At Δσ = 3 MPa the model reaches f_c = 0.05 Hz near M_W 7.2 and τ_d = 20 s near M_W 7.5. These crossings shift with stress drop. Pronounced saturation around M_W 8 is an empirical trend.</p>
       </div>
       <div class="bg-white rounded-lg p-3.5 border border-blue-100 shadow-sm">
         <h3 class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
@@ -232,10 +228,10 @@
   </div>
 
     <!-- ==================== TAB 0: DUAL-PLOT SATURATION LAB ==================== -->
-    <section id="tab-0" class="space-y-5">
+    <section id="tab-0" class="space-y-4">
 
       <!-- Control Deck & Telemetry -->
-      <div class="card-academic p-4 sm:p-5 space-y-4">
+      <div class="card-academic p-4 space-y-3.5">
         <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <!-- Left: Primary Mw / M0 Slider -->
           <div class="flex-1 space-y-2">
@@ -255,12 +251,11 @@
             </div>
 
             <div class="flex items-center gap-3">
-              <span class="font-mono-code text-xs font-semibold text-slate-500 w-8">4.0</span>
+              <span class="font-mono-code text-xs font-semibold text-slate-500 w-7">4.0</span>
               <input id="slider-mw" type="range" min="4.0" max="9.5" step="0.01" value="7.0" class="sci-slider w-full" />
-              <span class="font-mono-code text-xs font-semibold text-slate-500 w-8 text-right">9.5</span>
+              <span class="font-mono-code text-xs font-semibold text-slate-500 w-7 text-right">9.5</span>
             </div>
 
-            <!-- Landmark Tick Hints under Slider -->
             <div class="flex justify-between text-[11px] text-slate-500 px-1 font-mono-code">
               <span>M4.0 (10¹⁵·¹)</span>
               <span class="text-red-600 font-semibold" data-en="m_b bends (~5.5–6.5)" data-zh="m_b 拐弯 (~5.5–6.5)">m_b bends (~5.5–6.5)</span>
@@ -270,7 +265,7 @@
           </div>
 
           <!-- Right: Stress Drop & Model Options -->
-          <div class="xl:w-[440px] shrink-0 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 xl:pt-0 xl:border-l xl:border-slate-200 xl:pl-4">
+          <div class="xl:w-[430px] shrink-0 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 xl:pt-0 xl:border-l xl:border-slate-200 xl:pl-4">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between text-xs">
                 <span class="font-semibold text-slate-700" data-en="Stress Drop Δσ" data-zh="应力降 Δσ">Stress Drop Δσ</span>
@@ -316,62 +311,57 @@
           <button type="button" onclick="applyPresetMw(9.5, 'chile')" id="preset-chile" class="preset-chip px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100" data-en="1960 Chile (M_W 9.5)" data-zh="1960 智利 (M_W 9.5)">1960 Chile (M_W 9.5)</button>
         </div>
 
-        <!-- 5-Card Telemetry Strip -->
+        <!-- 5-Card Telemetry Strip (consistent single-line headers) -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 pt-1">
-          <!-- Card 1: Moment & Scale -->
-          <div class="rounded-lg border border-indigo-200 bg-indigo-50/50 p-2.5">
-            <div class="text-[11px] font-semibold text-indigo-800 flex items-center justify-between">
-              <span data-en="Moment M₀ / M_W" data-zh="地震矩 M₀ 与 M_W">Moment M₀ / M_W</span>
-              <span class="font-mono-code text-[10px] bg-indigo-100 px-1.5 rounded">Eq. 9.73</span>
+          <div class="rounded-lg border border-indigo-200 bg-indigo-50/50 p-2.5 min-w-0">
+            <div class="text-[11px] font-semibold text-indigo-800 flex items-center justify-between flex-wrap gap-1">
+              <span data-en="Moment M₀ / M_W" data-zh="地震矩 M₀ / M_W">Moment M₀ / M_W</span>
+              <span class="font-mono-code text-[10px] bg-indigo-100 px-1.5 rounded shrink-0 whitespace-nowrap">Eq. 9.73</span>
             </div>
             <div id="kpi-m0" class="font-mono-code text-sm font-bold text-slate-900 mt-1">3.98 × 10¹⁹ N·m</div>
             <div id="kpi-m0-rel" class="text-[11px] text-indigo-700 mt-0.5">1,000× vs M_W 5.0</div>
           </div>
 
-          <!-- Card 2: Source Dimensions -->
-          <div class="rounded-lg border border-slate-200 bg-slate-50/80 p-2.5">
-            <div class="text-[11px] font-semibold text-slate-700 flex items-center justify-between">
-              <span data-en="Fault Radius &amp; Slip" data-zh="圆形断层尺度与位错">Fault Radius &amp; Slip</span>
-              <span class="font-mono-code text-[10px] bg-slate-200 px-1.5 rounded">Eq. 9.40</span>
+          <div class="rounded-lg border border-slate-200 bg-slate-50/80 p-2.5 min-w-0">
+            <div class="text-[11px] font-semibold text-slate-700 flex items-center justify-between flex-wrap gap-1">
+              <span data-en="Fault Radius &amp; Slip" data-zh="断层尺度与位错">Fault Radius &amp; Slip</span>
+              <span class="font-mono-code text-[10px] bg-slate-200 px-1.5 rounded shrink-0 whitespace-nowrap">Eq. 9.40</span>
             </div>
             <div id="kpi-radius" class="font-mono-code text-sm font-bold text-slate-900 mt-1">r = 18.0 km</div>
-            <div id="kpi-slip-dur" class="text-[11px] text-slate-600 mt-0.5">D̄ = 1.31 m · τ_d ≈ 11.4 s</div>
+            <div id="kpi-slip-dur" class="text-[11px] text-slate-600 mt-0.5">D̄ = 1.31 m · τ_d ≈ 11 s</div>
           </div>
 
-          <!-- Card 3: Corner Frequency -->
-          <div class="rounded-lg border border-blue-200 bg-blue-50/50 p-2.5">
-            <div class="text-[11px] font-semibold text-blue-800 flex items-center justify-between">
+          <div class="rounded-lg border border-blue-200 bg-blue-50/50 p-2.5 min-w-0">
+            <div class="text-[11px] font-semibold text-blue-800 flex items-center justify-between flex-wrap gap-1">
               <span data-en="Corner Frequency f_c" data-zh="拐角频率 f_c">Corner Frequency f_c</span>
-              <span class="font-mono-code text-[10px] bg-blue-100 px-1.5 rounded">Eq. 9.43</span>
+              <span class="font-mono-code text-[10px] bg-blue-100 px-1.5 rounded shrink-0 whitespace-nowrap">Eq. 9.43</span>
             </div>
-            <div id="kpi-fc" class="font-mono-code text-sm font-bold text-blue-900 mt-1">0.062 Hz</div>
-            <div id="kpi-tc" class="text-[11px] text-blue-700 mt-0.5">T_c = 1/f_c = 16.1 s</div>
+            <div id="kpi-fc" class="font-mono-code text-sm font-bold text-blue-900 mt-1">0.0623 Hz</div>
+            <div id="kpi-tc" class="text-[11px] text-blue-700 mt-0.5">T_c = 1/f_c = 16 s</div>
           </div>
 
-          <!-- Card 4: m_b Readout -->
-          <div class="rounded-lg border border-red-200 bg-red-50/50 p-2.5">
-            <div class="text-[11px] font-semibold text-red-800 flex items-center justify-between">
-              <span data-en="Body-Wave m_b (1 Hz)" data-zh="体波震级 m_b (1 Hz)">Body-Wave m_b (1 Hz)</span>
-              <span id="kpi-mb-regime" class="font-mono-code text-[10px] bg-red-100 text-red-800 px-1.5 rounded">M₀^0.34</span>
+          <div class="rounded-lg border border-red-200 bg-red-50/50 p-2.5 min-w-0">
+            <div class="text-[11px] font-semibold text-red-800 flex items-center justify-between flex-wrap gap-1">
+              <span data-en="m_b (1 s · 1 Hz)" data-zh="体波震级 m_b (1 s)">m_b (1 s · 1 Hz)</span>
+              <span id="kpi-mb-regime" class="font-mono-code text-[10px] bg-red-100 text-red-800 px-1.5 rounded shrink-0 whitespace-nowrap">∝ M₀^0.34</span>
             </div>
-            <div id="kpi-mb-val" class="font-mono-code text-sm font-bold text-red-900 mt-1">m_b ≈ 6.14 (emp 6.1)</div>
-            <div id="kpi-mb-diff" class="text-[11px] text-red-700 mt-0.5">Underestimates M_W by −0.86</div>
+            <div id="kpi-mb-val" class="font-mono-code text-sm font-bold text-red-900 mt-1">m_b ≈ 6.09</div>
+            <div id="kpi-mb-diff" class="text-[11px] text-red-700 mt-0.5">Offset vs M_W: −0.91</div>
           </div>
 
-          <!-- Card 5: M_S Readout -->
-          <div class="rounded-lg border border-emerald-200 bg-emerald-50/50 p-2.5">
-            <div class="text-[11px] font-semibold text-emerald-800 flex items-center justify-between">
-              <span data-en="Surface-Wave M_S (0.05 Hz)" data-zh="面波震级 M_S (0.05 Hz)">Surface-Wave M_S (0.05 Hz)</span>
-              <span id="kpi-ms-regime" class="font-mono-code text-[10px] bg-emerald-100 text-emerald-800 px-1.5 rounded">M₀^0.74</span>
+          <div class="rounded-lg border border-emerald-200 bg-emerald-50/50 p-2.5 min-w-0">
+            <div class="text-[11px] font-semibold text-emerald-800 flex items-center justify-between flex-wrap gap-1">
+              <span data-en="M_S (20 s · 0.05 Hz)" data-zh="面波震级 M_S (20 s)">M_S (20 s · 0.05 Hz)</span>
+              <span id="kpi-ms-regime" class="font-mono-code text-[10px] bg-emerald-100 text-emerald-800 px-1.5 rounded shrink-0 whitespace-nowrap">∝ M₀^0.74</span>
             </div>
-            <div id="kpi-ms-val" class="font-mono-code text-sm font-bold text-emerald-900 mt-1">M_S ≈ 7.00 (emp 7.0)</div>
-            <div id="kpi-ms-diff" class="text-[11px] text-emerald-700 mt-0.5">Matches M_W (0.00)</div>
+            <div id="kpi-ms-val" class="font-mono-code text-sm font-bold text-emerald-900 mt-1">M_S ≈ 7.00</div>
+            <div id="kpi-ms-diff" class="text-[11px] text-emerald-700 mt-0.5">Matches M_W closely</div>
           </div>
         </div>
       </div>
 
       <!-- Synchronized Dual Plots Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
         <!-- PLOT 1: Source Displacement Amplitude Spectrum (Log-Log) -->
         <div class="card-academic p-4 flex flex-col">
@@ -381,9 +371,9 @@
                 <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-mono-code text-xs">Plot 1</span>
                 <span data-en="Far-Field Displacement Amplitude Spectrum" data-zh="远场震源位移振幅谱（双对数坐标）">Far-Field Displacement Amplitude Spectrum</span>
               </h2>
-              <p class="text-xs text-slate-500 mt-0.5" data-en="As M₀ grows, plateau Ω₀ rises while f_c moves left along M₀ ∝ f_c⁻³ (Shearer Figs. 9.19 &amp; 9.24)" data-zh="随 M₀ 增大，低频平台 Ω₀ 抬升且拐角频率 f_c 沿 M₀ ∝ f_c⁻³ 向低频左移（对应教材图 9.19 &amp; 9.24）">As M₀ grows, plateau Ω₀ rises while f_c moves left along M₀ ∝ f_c⁻³ (Shearer Figs. 9.19 &amp; 9.24)</p>
+              <p class="text-xs text-slate-500 mt-0.5" data-en="Hover to inspect (f, T, Ω); drag horizontally on plot to shift f_c &amp; M_W" data-zh="悬停可查看任意频率 (f, T, Ω)；在图上水平拖动可直接移动 f_c 与 M_W">Hover to inspect (f, T, Ω); drag horizontally on plot to shift f_c &amp; M_W</p>
             </div>
-            <div class="flex items-center gap-2 text-[11px]">
+            <div class="flex items-center gap-2.5 text-[11px]">
               <label class="inline-flex items-center gap-1 text-slate-600 cursor-pointer">
                 <input id="chk-ghosts" type="checkbox" checked onchange="renderAll()" class="rounded border-slate-300 text-blue-600" />
                 <span data-en="M4–9 grid" data-zh="M4–9 参考谱">M4–9 grid</span>
@@ -395,14 +385,11 @@
             </div>
           </div>
 
-          <div class="relative w-full h-[370px] sm:h-[400px] bg-slate-50/50 rounded-lg border border-slate-200 overflow-hidden">
+          <div id="wrap-spectrum" class="relative w-full h-[370px] sm:h-[395px] bg-slate-50/50 rounded-lg border border-slate-200 overflow-hidden cursor-crosshair">
             <canvas id="canvas-spectrum" class="w-full h-full"></canvas>
           </div>
 
-          <!-- Dynamic Physical Explanation Callout -->
-          <div id="callout-spectrum" class="mt-3 rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed">
-            <!-- Dynamically updated by JS -->
-          </div>
+          <div id="callout-spectrum" class="mt-3 rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed"></div>
         </div>
 
         <!-- PLOT 2: Magnitude Comparison Curve (mb, Ms vs Mw) -->
@@ -413,37 +400,34 @@
                 <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono-code text-xs">Plot 2</span>
                 <span data-en="Magnitude Comparison &amp; Saturation Curves" data-zh="震级对比与饱和拐点曲线（m_b、M_S 与 M_W）">Magnitude Comparison &amp; Saturation Curves</span>
               </h2>
-              <p class="text-xs text-slate-500 mt-0.5" data-en="Drag or click horizontally on the plot to scrub M_W; compare ω⁻² spectral slope vs. empirical saturation (Fig. 9.25)" data-zh="可在图上水平拖动或点击以连续调节 M_W；对比 ω⁻² 理论频谱曲线与实际观测饱和拐点（教材图 9.25）">Drag or click horizontally on the plot to scrub M_W; compare ω⁻² spectral slope vs. empirical saturation (Fig. 9.25)</p>
+              <p class="text-xs text-slate-500 mt-0.5" data-en="Hover for values &amp; Table 9.1 events; click/drag horizontally to scrub M_W" data-zh="悬停可查看震级与表 9.1 地震；点击或水平拖动可连续调节 M_W">Hover for values &amp; Table 9.1 events; click/drag horizontally to scrub M_W</p>
             </div>
-            <div class="text-[11px] font-mono-code text-slate-500 bg-slate-100 px-2 py-0.5 rounded" data-en="Interactive scrub" data-zh="支持点击/拖拽调节">Interactive scrub</div>
+            <div class="text-[11px] font-mono-code text-slate-500 bg-slate-100 px-2 py-0.5 rounded" data-en="Hover &amp; drag" data-zh="悬停预览 / 拖动调节">Hover &amp; drag</div>
           </div>
 
-          <div class="relative w-full h-[370px] sm:h-[400px] bg-slate-50/50 rounded-lg border border-slate-200 overflow-hidden cursor-ew-resize">
+          <div id="wrap-magnitude" class="relative w-full h-[370px] sm:h-[395px] bg-slate-50/50 rounded-lg border border-slate-200 overflow-hidden cursor-ew-resize">
             <canvas id="canvas-magnitude" class="w-full h-full"></canvas>
           </div>
 
-          <!-- Dynamic Saturation Diagnosis Callout -->
-          <div id="callout-magnitude" class="mt-3 rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed">
-            <!-- Dynamically updated by JS -->
-          </div>
+          <div id="callout-magnitude" class="mt-3 rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed"></div>
         </div>
       </div>
 
       <!-- Synchronized Time-Domain Rupture Intuition Bar -->
       <div class="card-academic p-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-2.5">
           <div>
             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              <span data-en="Time-Domain Connection: Why Finite Measurement Windows Clip Large Earthquakes" data-zh="时域物理直观：为什么固定周期/有限时间窗会“漏掉”大震能量？">Time-Domain Connection: Why Finite Measurement Windows Clip Large Earthquakes</span>
+              <span data-en="Brune pulse and the 1 s and 20 s reference periods" data-zh="Brune 脉冲与 1 秒、20 秒参考周期">Brune pulse and the 1 s and 20 s reference periods</span>
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5" data-en="Far-field displacement pulse duration τ_d ∝ r ∝ M₀^(1/3) grows from &lt;1 s to &gt;200 s. Compare the earthquake pulse width against the 1 s (m_b) and 20 s (M_S) sampling windows." data-zh="远场位移脉冲宽度 τ_d ∝ r ∝ M₀^(1/3) 从不到 1 s 增长到 200 s 以上。下方对比当前地震破裂脉冲与 1 s (m_b)、20 s (M_S) 测量窗口的时间尺度。">Far-field displacement pulse duration τ_d ∝ r ∝ M₀^(1/3) grows from &lt;1 s to &gt;200 s. Compare the earthquake pulse width against the 1 s (m_b) and 20 s (M_S) sampling windows.</p>
+            <p class="text-xs text-slate-500 mt-0.5" data-en="The Brune pulse peaks at tₚ = 1/(2πf_c). The rupture time τ_d = 2r/v_r is a separate scale. Shading compares periods, not recording windows. With Boatwright selected, the pulse is a Brune reference at the same f_c." data-zh="Brune 脉冲在 tₚ = 1/(2πf_c) 达峰。破裂时长 τ_d = 2r/v_r 单独计算。底色仅比较两个参考周期，不代表实际记录窗。选择 Boatwright 时，仍以相同 f_c 的 Brune 脉冲作对照。">The Brune pulse peaks at tₚ = 1/(2πf_c). The rupture time τ_d = 2r/v_r is a separate scale. Shading compares periods, not recording windows. With Boatwright selected, the pulse is a Brune reference at the same f_c.</p>
           </div>
           <div id="time-domain-badge" class="font-mono-code text-xs px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
-            τ_d ≈ 11.4 s (vs. 1 s m_b, 20 s M_S)
+            τ_d ≈ 11 s (vs. 1 s m_b, 20 s M_S)
           </div>
         </div>
-        <div class="w-full h-[145px] bg-slate-50/70 rounded-lg border border-slate-200 overflow-hidden">
+        <div id="wrap-timedomain" class="w-full h-[150px] bg-slate-50/70 rounded-lg border border-slate-200 overflow-hidden">
           <canvas id="canvas-timedomain" class="w-full h-full"></canvas>
         </div>
       </div>
@@ -460,43 +444,37 @@
           <div class="w-full md:w-72 space-y-1">
             <div class="flex justify-between text-xs font-semibold">
               <span class="text-slate-700" data-en="Linear Scale Factor b" data-zh="线性尺度因子 b">Linear Scale Factor b</span>
-              <span id="val-scale-b" class="font-mono-code text-blue-700">b = 3.16× (ΔM_W = +1.0)</span>
+              <span id="val-scale-b" class="font-mono-code text-blue-700">b = 3.16× (ΔM_W = +1.00)</span>
             </div>
             <input id="slider-scale-b" type="range" min="1.0" max="10.0" step="0.01" value="3.16" class="sci-slider w-full" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <!-- Left Canvas: Time-Domain Pulse Scaling (Fig. 9.20) -->
           <div class="space-y-2">
             <h3 class="text-sm font-bold text-slate-800" data-en="Time Domain: Pulse Amplitude ∝ b² &amp; Width ∝ b (Area ∝ b³)" data-zh="时间域：脉冲幅值 ∝ b²、宽度 ∝ b（总面积 Ω₀ ∝ b³）">Time Domain: Pulse Amplitude ∝ b² &amp; Width ∝ b (Area ∝ b³)</h3>
-            <div class="h-[300px] bg-slate-50/60 rounded-lg border border-slate-200 overflow-hidden">
+            <div id="wrap-selfsim-time" class="h-[300px] bg-slate-50/60 rounded-lg border border-slate-200 overflow-hidden">
               <canvas id="canvas-selfsim-time" class="w-full h-full"></canvas>
             </div>
           </div>
 
-          <!-- Right Canvas: Frequency Domain Scaling (Fig. 9.20) -->
           <div class="space-y-2">
             <h3 class="text-sm font-bold text-slate-800" data-en="Frequency Domain: u*(ω) = b³ u(bω) → Corner Shifts Left by 1/b" data-zh="频率域：u*(ω) = b³ u(bω) → 平台抬升 b³ 且拐角左移 1/b">Frequency Domain: u*(ω) = b³ u(bω) → Corner Shifts Left by 1/b</h3>
-            <div class="h-[300px] bg-slate-50/60 rounded-lg border border-slate-200 overflow-hidden">
+            <div id="wrap-selfsim-freq" class="h-[300px] bg-slate-50/60 rounded-lg border border-slate-200 overflow-hidden">
               <canvas id="canvas-selfsim-freq" class="w-full h-full"></canvas>
             </div>
           </div>
         </div>
 
-        <!-- Step-by-step Scaling Summary Cards -->
-        <div id="selfsim-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-          <!-- Populated by JS -->
-        </div>
+        <div id="selfsim-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
       </div>
 
-      <!-- Haskell vs Brune Spectrum Explanation Card -->
       <div class="card-academic p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="space-y-2">
           <h3 class="text-sm font-bold text-slate-900" data-en="Why the High-Frequency Slope Is ω⁻² (Eqs. 9.33 &amp; 9.36)" data-zh="为什么高频位移谱按 ω⁻² 衰减？（公式 9.33 &amp; 9.36）">Why the High-Frequency Slope Is ω⁻² (Eqs. 9.33 &amp; 9.36)</h3>
           <p class="text-xs text-slate-600 leading-relaxed" data-en="In the Haskell (1964) rectangular fault model, the far-field displacement pulse is a trapezoid produced by convolving two boxcars: rise time τ_r and rupture duration τ_d. Each boxcar contributes a sinc(ωτ/2) factor whose envelope decays as ω⁻¹ above its corner frequency. Convolving both yields ω⁰ (f &lt; f_c1), ω⁻¹ (f_c1 &lt; f &lt; f_c2), and ω⁻² at high frequencies. Brune (1970) smoothed this into the canonical single-corner ω⁻² spectrum:" data-zh="在 Haskell (1964) 矩形断层模型中，远场位移脉冲是上升时间 τ_r 与破裂持续时间 τ_d 两个方波脉冲卷积而成的梯形波。每个方波对应一个 sinc(ωτ/2) 频谱包络，高频段各自以 ω⁻¹ 衰减。二者相乘即在高频段呈现 ω⁻² 衰减。Brune (1970) 将其简化为经典的单拐角 ω⁻² 震源谱模型：">In the Haskell (1964) rectangular fault model, the far-field displacement pulse is a trapezoid produced by convolving two boxcars: rise time τ_r and rupture duration τ_d. Each boxcar contributes a sinc(ωτ/2) factor whose envelope decays as ω⁻¹ above its corner frequency. Convolving both yields ω⁰ (f &lt; f_c1), ω⁻¹ (f_c1 &lt; f &lt; f_c2), and ω⁻² at high frequencies. Brune (1970) smoothed this into the canonical single-corner ω⁻² spectrum:</p>
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 font-serif text-sm text-slate-900 text-center">
-            <i>A</i>(<i>f</i>) = Ω₀ / [1 + (<i>f</i> / <i>f<sub>c</sub></i>)<sup>2</sup>] &nbsp;&nbsp;(Brune, Eq. 9.36)
+            <i>A</i>(<i>f</i>) = Ω<sub>0</sub> / [1 + (<i>f</i> / <i>f<sub>c</sub></i>)<sup>2</sup>] &nbsp;&nbsp;(Brune, Eq. 9.36)
           </div>
         </div>
 
@@ -504,7 +482,7 @@
           <h3 class="text-sm font-bold text-slate-900" data-en="Algebraic Proof of Spectral Saturation Exponent 1/3" data-zh="数学证明：为何越过 f_c 后振幅仅随 M₀^(1/3) 增长？">Algebraic Proof of Spectral Saturation Exponent 1/3</h3>
           <p class="text-xs text-slate-600 leading-relaxed" data-en="Take a fixed measurement frequency f₀ (1 Hz for m_b or 0.05 Hz for M_S). When an earthquake becomes huge so that f_c ≪ f₀, the denominator is dominated by (f₀/f_c)². Substituting Ω₀ ∝ M₀ and self-similar f_c ∝ M₀^(-1/3):" data-zh="固定观测频率 f₀（m_b 取 1 Hz，M_S 取 0.05 Hz）。当大地震使 f_c ≪ f₀ 时，分母由 (f₀/f_c)² 主导。代入低频平台 Ω₀ ∝ M₀ 与自相似律 f_c ∝ M₀^(-1/3)：">Take a fixed measurement frequency f₀ (1 Hz for m_b or 0.05 Hz for M_S). When an earthquake becomes huge so that f_c ≪ f₀, the denominator is dominated by (f₀/f_c)². Substituting Ω₀ ∝ M₀ and self-similar f_c ∝ M₀^(-1/3):</p>
           <div class="bg-blue-50/70 border border-blue-200 rounded-lg p-3 font-serif text-xs sm:text-sm text-slate-900 space-y-1 text-center">
-            <div><i>A</i>(<i>f</i>₀) ≈ Ω₀ · (<i>f<sub>c</sub></i> / <i>f</i>₀)² ∝ <i>M</i>₀ · (<i>M</i>₀<sup>−1/3</sup>)² = <b><i>M</i>₀<sup>1/3</sup></b></div>
+            <div><i>A</i>(<i>f</i><sub>0</sub>) ≈ Ω<sub>0</sub> · (<i>f<sub>c</sub></i> / <i>f</i><sub>0</sub>)<sup>2</sup> ∝ <i>M</i><sub>0</sub> · (<i>M</i><sub>0</sub><sup>−1/3</sup>)<sup>2</sup> = <b><i>M</i><sub>0</sub><sup>1/3</sup></b></div>
             <div class="text-xs text-blue-800 font-sans pt-1" data-en="Therefore log₁₀ A(f₀) grows at only 0.33 log₁₀ M₀ = 0.5 M_W — half the rate of M_W, causing severe underestimation!" data-zh="因此 log₁₀ A(f₀) 仅以 0.33 log₁₀ M₀ = 0.5 M_W 的斜率增长（仅为 M_W 增速的一半），造成震级严重低估！">Therefore log₁₀ A(f₀) grows at only 0.33 log₁₀ M₀ = 0.5 M_W — half the rate of M_W, causing severe underestimation!</div>
           </div>
         </div>
@@ -519,7 +497,7 @@
             <h2 class="text-base sm:text-lg font-bold text-slate-900" data-en="Classic Earthquakes from Shearer Table 9.1" data-zh="Shearer 教材表 9.1：经典地震的震级对比">Classic Earthquakes from Shearer Table 9.1</h2>
             <p class="text-xs text-slate-600 mt-0.5" data-en="Click any row to load its seismic moment M_W into the Dual-Plot Saturation Lab (Tab 1) and inspect its spectrum." data-zh="点击任意一行即可将对应地震的 M_W 与 M₀ 载入双图实验室，直观查看其拐角频率与震级饱和程度。">Click any row to load its seismic moment M_W into the Dual-Plot Saturation Lab (Tab 1) and inspect its spectrum.</p>
           </div>
-          <span class="text-xs font-mono-code bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200" data-en="Source: Shearer (2019), Table 9.1, p. 287" data-zh="数据来源：Shearer (2019) 表 9.1，第 287 页">Source: Shearer (2019), Table 9.1, p. 287</span>
+          <span class="text-xs font-mono-code bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200" data-en="Shearer (2nd ed.), Table 9.1, p. 287" data-zh="Shearer 第 2 版，表 9.1，第 287 页">Shearer (2nd ed.), Table 9.1, p. 287</span>
         </div>
 
         <div class="overflow-x-auto rounded-lg border border-slate-200">
@@ -535,35 +513,32 @@
                 <th class="px-4 py-2.5 text-right" data-en="Action" data-zh="操作">Action</th>
               </tr>
             </thead>
-            <tbody id="table-events-body" class="divide-y divide-slate-100 bg-white">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="table-events-body" class="divide-y divide-slate-100 bg-white"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Complete Formula Reference Grid -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="card-academic p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-red-700" data-en="Body-Wave Magnitude (Eq. 9.70)" data-zh="体波震级（公式 9.70）">Body-Wave Magnitude (Eq. 9.70)</div>
           <div class="font-serif text-base text-slate-900 bg-red-50/60 border border-red-100 rounded-lg p-2.5 text-center">
-            <i>m<sub>b</sub></i> = log₁₀(<i>A</i> / <i>T</i>) + <i>Q</i>(<i>h</i>, Δ)
+            <i>m<sub>b</sub></i> = log<sub>10</sub>(<i>A</i> / <i>T</i>) + <i>Q</i>(<i>h</i>, Δ)
           </div>
-          <p class="text-xs text-slate-600 leading-relaxed" data-en="Measured on short-period (~1 s) vertical P waves during the first few cycles. Empirically saturates around m_b ≈ 6.5 and rarely exceeds 7.0." data-zh="取短周期（约 1 s）垂直向 P 波前几个周期的最大振幅。实际观测在 6.5 级左右强烈饱和，极少超过 7.0。">Measured on short-period (~1 s) vertical P waves during the first few cycles. Empirically saturates around m_b ≈ 6.5 and rarely exceeds 7.0.</p>
+          <p class="text-xs text-slate-600 leading-relaxed" data-en="Use vertical P displacement A in µm and dominant period T in seconds. Use epicentral distance Δ in degrees and depth h in the units of the Q table. The empirical correction Q must match the phase and units." data-zh="取垂直分量 P 波位移 A（μm）、主周期 T（s）、震中距 Δ（度）。深度 h 的单位按 Q 表选取。经验校正 Q 应匹配相应震相和单位。">Use vertical P displacement A in µm and dominant period T in seconds. Use epicentral distance Δ in degrees and depth h in the units of the Q table. The empirical correction Q must match the phase and units.</p>
         </div>
 
         <div class="card-academic p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-emerald-700" data-en="Surface-Wave Magnitude (Eq. 9.72)" data-zh="面波震级（公式 9.72）">Surface-Wave Magnitude (Eq. 9.72)</div>
           <div class="font-serif text-base text-slate-900 bg-emerald-50/60 border border-emerald-100 rounded-lg p-2.5 text-center">
-            <i>M<sub>S</sub></i> = log₁₀ <i>A</i>₂₀ + 1.66 log₁₀ Δ + 2.0
+            <i>M<sub>S</sub></i> = log<sub>10</sub> <i>A</i><sub>20</sub> + 1.66 log<sub>10</sub> Δ + 2.0
           </div>
-          <p class="text-xs text-slate-600 leading-relaxed" data-en="Measured on 20 s Rayleigh waves at teleseismic distances. Tracks M_W well near M 6.5–7.8, then saturates near M_S ≈ 8.0–8.5 (e.g., 1960 Chile M_S 8.3 vs M_W 9.5)." data-zh="取远震 20 s 周期瑞利面波振幅。在 6.5–7.8 级间与 M_W 吻合很好，8.0 级以上饱和在 8.3–8.5 附近（如 1960 智利大地震 M_S 8.3 而 M_W 9.5）。">Measured on 20 s Rayleigh waves at teleseismic distances. Tracks M_W well near M 6.5–7.8, then saturates near M_S ≈ 8.0–8.5 (e.g., 1960 Chile M_S 8.3 vs M_W 9.5).</p>
+          <p class="text-xs text-slate-600 leading-relaxed" data-en="For shallow teleseismic events, A₂₀ is the Rayleigh-wave displacement in µm near 20 s. Use epicentral distance Δ in degrees. Surface waves weaken for deep events." data-zh="适用于远震中的浅源地震。A₂₀ 是周期约 20 s 的瑞利波位移振幅（μm），Δ 为震中距（度）。深源地震的面波通常较弱。">For shallow teleseismic events, A₂₀ is the Rayleigh-wave displacement in µm near 20 s. Use epicentral distance Δ in degrees. Surface waves weaken for deep events.</p>
         </div>
 
         <div class="card-academic p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-indigo-700" data-en="Moment Magnitude (Eq. 9.73)" data-zh="矩震级（公式 9.73）">Moment Magnitude (Eq. 9.73)</div>
           <div class="font-serif text-base text-slate-900 bg-indigo-50/60 border border-indigo-100 rounded-lg p-2.5 text-center">
-            <i>M<sub>W</sub></i> = ⅔ (log₁₀ <i>M</i>₀ − 9.1) &nbsp;[N·m]
+            <i>M<sub>W</sub></i> = ⅔ (log<sub>10</sub> <i>M</i><sub>0</sub> − 9.1) &nbsp;[N·m]
           </div>
           <p class="text-xs text-slate-600 leading-relaxed" data-en="Calibrated by Kanamori (1977) and Hanks &amp; Kanamori (1979) to match M_S in the mid-range without ever saturating. 1 unit in M_W = 10^1.5 ≈ 31.6× in M₀." data-zh="由 Kanamori (1977) 与 Hanks &amp; Kanamori (1979) 标定，在中等大震范围与 M_S 衔接且永不饱和。M_W 每增 1 级对应地震矩增加 31.6 倍。">Calibrated by Kanamori (1977) and Hanks &amp; Kanamori (1979) to match M_S in the mid-range without ever saturating. 1 unit in M_W = 10^1.5 ≈ 31.6× in M₀.</p>
         </div>
@@ -585,15 +560,14 @@
       fMs: 0.05         // Surface-wave magnitude center frequency (0.05 Hz, T = 20 s)
     };
 
-    // Classic Earthquakes from Shearer (2019), Table 9.1, p. 287
     const TABLE_9_1_EVENTS = [
-      { id: 'landers',  nameEn: '1992 Landers, CA',        nameZh: '1992 美国兰德斯',   mb: 6.2,  ms: 7.6, mw: 7.5, m0_1e20: 2 },
-      { id: 'wenchuan', nameEn: '2008 E. Sichuan (Wenchuan)', nameZh: '2008 四川汶川',   mb: 6.9,  ms: 8.0, mw: 7.9, m0_1e20: 9 },
-      { id: 'michoacan',nameEn: '1985 Michoacan, Mexico',  nameZh: '1985 墨西哥米却肯', mb: 6.5,  ms: 8.3, mw: 8.0, m0_1e20: 14 },
-      { id: 'sumatra05',nameEn: '2005 N. Sumatra',         nameZh: '2005 北苏门答腊',   mb: 7.2,  ms: 8.4, mw: 8.6, m0_1e20: 105 },
-      { id: 'sumatra',  nameEn: '2004 Sumatra–Andaman',    nameZh: '2004 印度洋苏门答腊',mb: 6.2, ms: 8.5, mw: 9.1, m0_1e20: 680 },
-      { id: 'alaska',   nameEn: '1964 Alaska',             nameZh: '1964 美国阿拉斯加', mb: null, ms: 8.4, mw: 9.2, m0_1e20: 820 },
-      { id: 'chile',    nameEn: '1960 Chile',              nameZh: '1960 智利大地震',   mb: null, ms: 8.3, mw: 9.5, m0_1e20: 2000 }
+      { id: 'landers',  nameEn: '1992 Landers, CA',           nameZh: '1992 美国兰德斯',     mb: 6.2,  ms: 7.6, mw: 7.5, m0_1e20: 2 },
+      { id: 'wenchuan', nameEn: '2008 E. Sichuan (Wenchuan)', nameZh: '2008 四川汶川',       mb: 6.9,  ms: 8.0, mw: 7.9, m0_1e20: 9 },
+      { id: 'michoacan',nameEn: '1985 Michoacan, Mexico',     nameZh: '1985 墨西哥米却肯',   mb: 6.5,  ms: 8.3, mw: 8.0, m0_1e20: 14 },
+      { id: 'sumatra05',nameEn: '2005 N. Sumatra',            nameZh: '2005 北苏门答腊',     mb: 7.2,  ms: 8.4, mw: 8.6, m0_1e20: 105 },
+      { id: 'sumatra',  nameEn: '2004 Sumatra–Andaman',       nameZh: '2004 印度洋苏门答腊', mb: 6.2,  ms: 8.5, mw: 9.1, m0_1e20: 680 },
+      { id: 'alaska',   nameEn: '1964 Alaska',                nameZh: '1964 美国阿拉斯加',   mb: null, ms: 8.4, mw: 9.2, m0_1e20: 820 },
+      { id: 'chile',    nameEn: '1960 Chile',                 nameZh: '1960 智利大地震',     mb: null, ms: 8.3, mw: 9.5, m0_1e20: 2000 }
     ];
 
     const state = {
@@ -601,61 +575,54 @@
       activeTab: 0,
       mw: 7.0,
       stressDropMPa: 3.0,
-      spectralModel: 'brune', // 'brune' (gamma=1) or 'boatwright' (gamma=2)
+      spectralModel: 'brune',
       scaleB: 3.16,
       sweeping: false,
       sweepDir: 1,
       lastSweepTs: 0,
-      hoverSpec: null,  // { f, amp }
-      hoverEvent: null  // event object on Plot 2
+      hoverSpec: null,      // { logF, f, amp, x, y }
+      hoverMag: null        // { mw, x, y, event }
     };
 
-    // Calibration constants anchored at reference stress drop = 3.0 MPa (Shearer Fig. 9.25)
-    // so that m_b_spec(Mw=5.0) = 5.0 and M_S_spec(Mw=7.0) = 7.0 for Brune model
     function mwToM0(mw) {
       return Math.pow(10, 1.5 * mw + 9.1);
     }
 
-    function m0ToMw(m0) {
-      return (2 / 3) * (Math.log10(m0) - 9.1);
-    }
-
     function computeSourceParams(mw, stressDropMPa) {
       const m0 = mwToM0(mw);
-      const dsigma = stressDropMPa * 1e6; // Pa
-      // Eshelby circular crack Eq. (9.40): r = (7 M0 / (16 Δσ))^(1/3)
+      const dsigma = stressDropMPa * 1e6;
       const r = Math.cbrt((7 * m0) / (16 * dsigma));
       const area = Math.PI * r * r;
       const slip = m0 / (PHYS.mu * area);
-      // Corner frequency Eq. (9.43): fc = k * beta / r
       const fc = (PHYS.k * PHYS.beta) / r;
       const tc = 1 / fc;
-      // Approximate bilateral/circular rupture duration ~ 2r / v_r
       const vr = PHYS.vrRatio * PHYS.beta;
       const ruptureDur = (2 * r) / vr;
       return { mw, m0, dsigma, r, area, slip, fc, tc, ruptureDur };
     }
 
-    // Far-field displacement amplitude spectrum A(f) normalized so plateau Omega_0 = M0 (Eq. 9.36 & 9.37)
+    // Invert fc -> Mw at given stress drop (for Plot 1 horizontal drag)
+    function fcToMw(fc, stressDropMPa) {
+      const dsigma = stressDropMPa * 1e6;
+      const r = (PHYS.k * PHYS.beta) / fc;
+      const m0 = (16 * dsigma * Math.pow(r, 3)) / 7;
+      return (2 / 3) * (Math.log10(m0) - 9.1);
+    }
+
     function spectralAmp(f, m0, fc, model = state.spectralModel) {
       const ratio = f / fc;
       if (model === 'boatwright') {
-        // Boatwright (1980): gamma = 2, n = 2 -> [1 + (f/fc)^4]^(-1/2)
         return m0 / Math.sqrt(1 + Math.pow(ratio, 4));
       }
-      // Brune (1970): gamma = 1, n = 2 -> [1 + (f/fc)^2]^(-1)
       return m0 / (1 + ratio * ratio);
     }
 
-    // Local scaling exponent d(log10 A(f0)) / d(log10 M0)
-    // For Brune/Boatwright: 1 - (2/3) * u / (1 + u), where u = (f0/fc)^(2*gamma)
     function localM0Exponent(f0, fc, model = state.spectralModel) {
       const gamma = model === 'boatwright' ? 2 : 1;
       const u = Math.pow(f0 / fc, 2 * gamma);
       return 1 - (2 / 3) * (u / (1 + u));
     }
 
-    // Calibration offsets computed once per spectralModel at ref Δσ = 3 MPa
     function getCalOffsets(model) {
       const ref5 = computeSourceParams(5.0, 3.0);
       const ref7 = computeSourceParams(7.0, 3.0);
@@ -664,7 +631,6 @@
       return { cb, cs };
     }
 
-    // Compute theoretical spectral magnitude & empirical finite-window magnitude
     function computeMagnitudes(mw, stressDropMPa = state.stressDropMPa, model = state.spectralModel) {
       const p = computeSourceParams(mw, stressDropMPa);
       const { cb, cs } = getCalOffsets(model);
@@ -672,24 +638,14 @@
       const mbSpec = cb + Math.log10(spectralAmp(PHYS.fMb, p.m0, p.fc, model));
       const msSpec = cs + Math.log10(spectralAmp(PHYS.fMs, p.m0, p.fc, model));
 
-      // Empirical / finite-rupture-window saturation (Houston & Kanamori 1986; Shearer Fig. 9.25):
-      // m_b samples only the first few seconds of P waves -> clips smoothly toward ~6.68 above Mw ~6
-      // M_S loses coherence across fault lengths >> 20 s wavelength -> clips smoothly toward ~8.42 above Mw ~8
       const mbCap = 6.68;
       const mbObs = mbCap - (1 / 1.4) * Math.log10(Math.pow(10, 1.4 * (mbCap - mbSpec)) + 1);
       const msCap = 8.42;
       const msObs = msCap - (1 / 1.6) * Math.log10(Math.pow(10, 1.6 * (msCap - msSpec)) + 1);
 
-      return {
-        ...p,
-        mbSpec,
-        msSpec,
-        mbEmp: mbObs,
-        msEmp: msObs
-      };
+      return { ...p, mbSpec, msSpec, mbEmp: mbObs, msEmp: msObs };
     }
 
-    // Format helpers
     function formatSci(val, decimals = 2) {
       if (val === 0) return '0';
       const exp = Math.floor(Math.log10(Math.abs(val)));
@@ -712,7 +668,7 @@
     }
 
     // =========================================================================
-    // 2. CANVAS HIDPI HELPER
+    // 2. CANVAS HIDPI HELPER (Deterministic setTransform - NEVER stacks scale!)
     // =========================================================================
     function prepCanvas(id) {
       const canvas = document.getElementById(id);
@@ -731,9 +687,22 @@
       return { canvas, ctx, w: rect.width, h: rect.height };
     }
 
+    function drawPill(ctx, x, y, w, h, fill, stroke, radius = 4) {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, radius);
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
     // =========================================================================
     // 3. PLOT 1: LOG-LOG SOURCE DISPLACEMENT SPECTRUM
     // =========================================================================
+    const SPEC_PAD = { left: 58, right: 20, top: 34, bottom: 42 };
     const SPEC_BOUNDS = {
       logFMin: Math.log10(0.0018),
       logFMax: Math.log10(18),
@@ -747,25 +716,23 @@
       const { ctx, w, h } = prep;
       const isZh = state.lang === 'zh';
 
-      const pad = { left: 58, right: 20, top: 26, bottom: 44 };
+      const pad = SPEC_PAD;
       const pw = w - pad.left - pad.right;
       const ph = h - pad.top - pad.bottom;
 
       const xOfLogF = (lf) => pad.left + ((lf - SPEC_BOUNDS.logFMin) / (SPEC_BOUNDS.logFMax - SPEC_BOUNDS.logFMin)) * pw;
       const yOfLogA = (la) => pad.top + ph - ((la - SPEC_BOUNDS.logAMin) / (SPEC_BOUNDS.logAMax - SPEC_BOUNDS.logAMin)) * ph;
 
-      // Background
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle shaded region to the LEFT of Ms (0.05 Hz) & RIGHT of mb (1 Hz)
       const xMs = xOfLogF(Math.log10(PHYS.fMs));
       const xMb = xOfLogF(Math.log10(PHYS.fMb));
 
       ctx.fillStyle = 'rgba(241, 245, 249, 0.55)';
       ctx.fillRect(pad.left, pad.top, xMs - pad.left, ph);
 
-      // Grid lines (Frequency decades)
+      // Grid lines
       const freqTicks = [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10];
       const majorFreqs = [0.01, 0.1, 1, 10];
       ctx.lineWidth = 1;
@@ -779,7 +746,6 @@
         ctx.stroke();
       });
 
-      // Grid lines (Log10 A)
       for (let la = 13; la <= 23; la += 2) {
         const y = yOfLogA(la);
         ctx.strokeStyle = '#E2E8F0';
@@ -795,10 +761,10 @@
         ctx.fillText(`10^${la}`, pad.left - 7, y);
       }
 
-      // Self-similar locus line: M0 ∝ fc^(-3) at current stress drop
+      // Self-similar locus line: M0 ∝ fc^(-3)
       ctx.save();
       ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = 'rgba(217, 119, 6, 0.65)';
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.72)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       let startedLocus = false;
@@ -812,16 +778,20 @@
       ctx.stroke();
       ctx.restore();
 
-      // Label the M0 ∝ fc^(-3) locus
-      const locusRef = computeSourceParams(8.6, state.stressDropMPa);
-      const locusX = Math.max(pad.left + 50, xOfLogF(Math.log10(locusRef.fc)));
-      const locusY = Math.max(pad.top + 16, yOfLogA(Math.log10(locusRef.m0)) - 10);
-      ctx.fillStyle = '#B45309';
+      // Locus label placed cleanly near M8.7 away from top badges
+      const locusRef = computeSourceParams(8.7, state.stressDropMPa);
+      const locusX = Math.max(pad.left + 32, Math.min(xMs - 140, xOfLogF(Math.log10(locusRef.fc)) + 6));
+      const locusY = Math.max(pad.top + 8, yOfLogA(Math.log10(locusRef.m0)) - 22);
+      const locusTxt = isZh ? '自相似 M₀ ∝ f_c⁻³' : 'Locus M₀ ∝ f_c⁻³';
       ctx.font = '600 10px "Inter", "Noto Sans SC", sans-serif';
+      const lw = ctx.measureText(locusTxt).width + 8;
+      drawPill(ctx, locusX, locusY, lw, 16, 'rgba(255,255,255,0.9)', 'rgba(217,119,6,0.35)', 4);
+      ctx.fillStyle = '#B45309';
       ctx.textAlign = 'left';
-      ctx.fillText(isZh ? '自相似轨迹 M₀ ∝ f_c⁻³' : 'Self-similar locus M₀ ∝ f_c⁻³', locusX + 6, locusY);
+      ctx.textBaseline = 'middle';
+      ctx.fillText(locusTxt, locusX + 4, locusY + 8);
 
-      // Ghost spectra for Mw = 4, 5, 6, 7, 8, 9
+      // Ghost spectra M4..M9
       const showGhosts = document.getElementById('chk-ghosts').checked;
       const samplesN = 180;
       if (showGhosts) {
@@ -841,9 +811,8 @@
           }
           ctx.stroke();
 
-          // Label M4..M9 at left edge
           const labelY = yOfLogA(Math.log10(gp.m0));
-          if (labelY >= pad.top + 8 && labelY <= pad.top + ph - 8) {
+          if (labelY >= pad.top + 10 && labelY <= pad.top + ph - 8) {
             ctx.fillStyle = '#94A3B8';
             ctx.font = '600 10px "JetBrains Mono", monospace';
             ctx.textAlign = 'left';
@@ -856,7 +825,6 @@
       // Active Spectrum Curve
       const cur = computeSourceParams(state.mw, state.stressDropMPa);
 
-      // Fill under active curve
       ctx.save();
       ctx.beginPath();
       for (let i = 0; i <= samplesN; i++) {
@@ -878,7 +846,6 @@
       ctx.fill();
       ctx.restore();
 
-      // Stroke active curve
       ctx.save();
       ctx.beginPath();
       ctx.rect(pad.left, pad.top, pw, ph);
@@ -897,7 +864,6 @@
       }
       ctx.stroke();
 
-      // Optional Velocity Spectrum f * A(f) normalized to match at fc
       if (document.getElementById('chk-velocity-peak').checked) {
         ctx.setLineDash([4, 3]);
         ctx.strokeStyle = '#D97706';
@@ -919,7 +885,7 @@
       ctx.restore();
 
       // Vertical Measurement Lines: Ms (0.05 Hz) & mb (1.0 Hz)
-      function drawBandLine(f0, xPos, color, bgFill, labelTop, labelSub) {
+      function drawBandLine(f0, xPos, color, bgFill, topText) {
         ctx.save();
         ctx.fillStyle = bgFill;
         ctx.fillRect(xPos - 4, pad.top, 8, ph);
@@ -933,16 +899,20 @@
         ctx.stroke();
         ctx.restore();
 
-        // Top badge
+        // Single clean header pill ABOVE the plot box (zero overlap with curve/axis)
+        ctx.font = '700 10.5px "Inter", "Noto Sans SC", sans-serif';
+        if (pw < 355) topText = f0 === PHYS.fMs ? 'M_S · 0.05 Hz' : 'm_b · 1 Hz';
+        const tw = ctx.measureText(topText).width + 12;
+        const bx = pw < 355
+          ? (f0 === PHYS.fMs ? pad.left : pad.left + pw - tw)
+          : Math.max(pad.left, Math.min(pad.left + pw - tw, xPos - tw / 2));
+        drawPill(ctx, bx, 6, tw, 20, '#FFFFFF', color, 5);
         ctx.fillStyle = color;
-        ctx.font = '700 11px "Inter", "Noto Sans SC", sans-serif';
         ctx.textAlign = 'center';
-        ctx.textBaseline = "middle";
-        ctx.fillText(labelTop, xPos, pad.top + 11);
-        ctx.font = '500 9.5px "JetBrains Mono", monospace';
-        ctx.fillText(labelSub, xPos, pad.top + 23);
+        ctx.textBaseline = 'middle';
+        ctx.fillText(topText, bx + tw / 2, 16);
 
-        // Intersection point with active spectrum
+        // Intersection point & local exponent badge
         const ampAtF0 = spectralAmp(f0, cur.m0, cur.fc);
         const yInt = yOfLogA(Math.log10(ampAtF0));
         if (yInt >= pad.top && yInt <= pad.top + ph) {
@@ -955,20 +925,13 @@
           ctx.arc(xPos, yInt, 4.2, 0, Math.PI * 2);
           ctx.fill();
 
-          // Local exponent pill near dot
           const exp = localM0Exponent(f0, cur.fc);
           const pillText = `∝ M₀^${exp.toFixed(2)}`;
           ctx.font = '700 10px "JetBrains Mono", monospace';
-          const tw = ctx.measureText(pillText).width + 10;
-          const px = xPos + 8 + tw > pad.left + pw ? xPos - tw - 8 : xPos + 8;
-          const py = Math.min(pad.top + ph - 22, Math.max(pad.top + 28, yInt - 10));
-          ctx.fillStyle = 'rgba(255,255,255,0.92)';
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.roundRect(px, py, tw, 17, 4);
-          ctx.fill();
-          ctx.stroke();
+          const ptw = ctx.measureText(pillText).width + 10;
+          const px = xPos + 8 + ptw > pad.left + pw ? xPos - ptw - 8 : xPos + 8;
+          const py = Math.min(pad.top + ph - 22, Math.max(pad.top + 8, yInt - 18));
+          drawPill(ctx, px, py, ptw, 17, 'rgba(255,255,255,0.94)', color, 4);
           ctx.fillStyle = color;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
@@ -976,8 +939,8 @@
         }
       }
 
-      drawBandLine(PHYS.fMs, xMs, '#059669', 'rgba(5, 150, 105, 0.08)', 'M_S (20 s)', '0.05 Hz');
-      drawBandLine(PHYS.fMb, xMb, '#DC2626', 'rgba(220, 38, 38, 0.08)', 'm_b (1 s)', '1.0 Hz');
+      drawBandLine(PHYS.fMs, xMs, '#059669', 'rgba(5, 150, 105, 0.08)', 'M_S · 20 s (0.05 Hz)');
+      drawBandLine(PHYS.fMb, xMb, '#DC2626', 'rgba(220, 38, 38, 0.08)', 'm_b · 1 s (1.0 Hz)');
 
       // Active Corner Frequency Marker fc
       const xFc = xOfLogF(Math.log10(cur.fc));
@@ -985,7 +948,6 @@
       const yPlateau = yOfLogA(Math.log10(cur.m0));
 
       if (xFc >= pad.left && xFc <= pad.left + pw) {
-        // Vertical drop line to x-axis
         ctx.save();
         ctx.strokeStyle = '#2563EB';
         ctx.lineWidth = 1.4;
@@ -996,13 +958,11 @@
         ctx.stroke();
         ctx.restore();
 
-        // Intersection of asymptotes marker (fc, Omega0)
         ctx.fillStyle = 'rgba(37, 99, 235, 0.25)';
         ctx.beginPath();
         ctx.arc(xFc, yPlateau, 4, 0, Math.PI * 2);
         ctx.fill();
 
-        // Corner dot on curve
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
         ctx.arc(xFc, yFc, 6.5, 0, Math.PI * 2);
@@ -1012,61 +972,101 @@
         ctx.arc(xFc, yFc, 4.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // fc pill label
         const fcTxt = `f_c = ${formatFreq(cur.fc)}`;
         ctx.font = '700 10.5px "JetBrains Mono", monospace';
         const fcW = ctx.measureText(fcTxt).width + 10;
         const fxBox = Math.min(pad.left + pw - fcW - 4, Math.max(pad.left + 4, xFc - fcW / 2));
         const fyBox = pad.top + ph - 22;
-        ctx.fillStyle = '#1D4ED8';
-        ctx.beginPath();
-        ctx.roundRect(fxBox, fyBox, fcW, 18, 4);
-        ctx.fill();
+        drawPill(ctx, fxBox, fyBox, fcW, 18, '#1D4ED8', null, 4);
         ctx.fillStyle = '#FFFFFF';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(fcTxt, fxBox + fcW / 2, fyBox + 9);
       }
 
-      // Slope hints on active curve (ω^0 & ω^-2)
-      ctx.fillStyle = '#1E40AF';
+      // Slope labels positioned far from band badges (clean collision-free placement)
       ctx.font = '600 10px "Inter", "Noto Sans SC", sans-serif';
       ctx.textAlign = 'left';
-      if (xFc - pad.left > 125) {
-        ctx.fillText(isZh ? '低频平台 Ω₀ ∝ M₀' : 'Plateau Ω₀ ∝ M₀ (ω⁰)', pad.left + 10, Math.max(pad.top + 36, yPlateau - 10));
+      ctx.textBaseline = 'middle';
+      if (xFc - pad.left > 65) {
+        const platY = Math.max(pad.top + 14, yPlateau - 12);
+        ctx.fillStyle = '#1E40AF';
+        ctx.fillText(isZh ? '低频平台 Ω₀ ∝ M₀' : 'Plateau Ω₀ ∝ M₀ (ω⁰)', pad.left + 12, platY);
       }
-      if (pw >= 355 && pad.left + pw - xFc > 60) {
-        const rx = Math.min(pad.left + pw - 56, xFc + 22);
-        const ry = yOfLogA(Math.log10(spectralAmp(Math.min(10, cur.fc * 2.5), cur.m0, cur.fc))) - 10;
-        if (ry > pad.top + 30 && ry < pad.top + ph - 28) {
-          ctx.fillText('∝ ω⁻²', rx, ry);
+      // Place ω⁻² hint at f = 3.5 Hz (right of mb 1 Hz line) if curve is visible there
+      const slopeF = Math.min(6.0, Math.max(2.6, cur.fc * 6));
+      const slopeX = xOfLogF(Math.log10(slopeF));
+      const slopeY = yOfLogA(Math.log10(spectralAmp(slopeF, cur.m0, cur.fc)));
+      if (slopeX < pad.left + pw - 42 && slopeY > pad.top + 16 && slopeY < pad.top + ph - 32) {
+        const stxt = '∝ ω⁻²';
+        const stw = ctx.measureText(stxt).width + 8;
+        drawPill(ctx, slopeX + 4, slopeY - 18, stw, 15, 'rgba(255,255,255,0.88)', 'rgba(37,99,235,0.25)', 3);
+        ctx.fillStyle = '#1E40AF';
+        ctx.fillText(stxt, slopeX + 8, slopeY - 10.5);
+      }
+
+      // Hover Crosshair & Live Readout Tooltip on Plot 1
+      if (state.hoverSpec) {
+        const hs = state.hoverSpec;
+        if (hs.x >= pad.left && hs.x <= pad.left + pw && hs.y >= pad.top && hs.y <= pad.top + ph) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hs.x, pad.top);
+          ctx.lineTo(hs.x, pad.top + ph);
+          ctx.stroke();
+          ctx.restore();
+
+          const hAmp = spectralAmp(hs.f, cur.m0, cur.fc);
+          const hyCurve = yOfLogA(Math.log10(hAmp));
+          if (hyCurve >= pad.top && hyCurve <= pad.top + ph) {
+            ctx.fillStyle = '#0F172A';
+            ctx.beginPath();
+            ctx.arc(hs.x, hyCurve, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const tPeriod = 1 / hs.f;
+          const line1 = `f = ${hs.f >= 1 ? hs.f.toFixed(2) : hs.f.toFixed(3)} Hz · T = ${formatDuration(tPeriod)}`;
+          const line2 = `Ω(f) = ${formatSci(hAmp, 2)} N·m`;
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          const boxW = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width) + 14;
+          const boxX = hs.x + 12 + boxW > pad.left + pw ? hs.x - boxW - 10 : hs.x + 12;
+          const boxY = Math.max(pad.top + 6, Math.min(pad.top + ph - 44, hs.y - 20));
+          drawPill(ctx, boxX, boxY, boxW, 34, 'rgba(15, 23, 42, 0.90)', null, 5);
+          ctx.fillStyle = '#F8FAFC';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(line1, boxX + 7, boxY + 5);
+          ctx.fillStyle = '#93C5FD';
+          ctx.fillText(line2, boxX + 7, boxY + 18);
         }
       }
 
-      // Axes frame & ticks
+      // Frame & Ticks
       ctx.strokeStyle = '#94A3B8';
       ctx.lineWidth = 1.2;
       ctx.strokeRect(pad.left, pad.top, pw, ph);
 
-      // X-axis frequency tick labels
       const labeledFreqs = pw < 355 ? [0.002, 0.01, 0.05, 1, 10] : [0.002, 0.01, 0.05, 0.1, 1, 10];
       ctx.fillStyle = '#475569';
       ctx.font = '10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       labeledFreqs.forEach(ft => {
-        const x = xOfLogF(Math.log10(ft));
-        ctx.fillText(ft < 0.1 ? ft.toString() : String(ft), x, pad.top + ph + 6);
+        ctx.fillText(ft < 0.1 ? ft.toString() : String(ft), xOfLogF(Math.log10(ft)), pad.top + ph + 6);
       });
 
-      // Axis titles
       ctx.fillStyle = '#334155';
       ctx.font = '600 11px "Inter", "Noto Sans SC", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(isZh ? '频率 f (Hz) — 对数坐标' : 'Frequency f (Hz) — Log Scale', pad.left + pw / 2, h - 14);
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(isZh ? '频率 f (Hz) — 对数坐标' : 'Frequency f (Hz) — Log Scale', pad.left + pw / 2, h - 9);
 
       ctx.save();
-      ctx.translate(15, pad.top + ph / 2);
+      ctx.translate(14, pad.top + ph / 2);
       ctx.rotate(-Math.PI / 2);
       ctx.textAlign = 'center';
       ctx.fillText(isZh ? '归一化位移谱振幅 Ω(f) [N·m]' : 'Scaled Displacement Spectrum Ω(f) [N·m]', 0, 0);
@@ -1076,10 +1076,11 @@
     // =========================================================================
     // 4. PLOT 2: MAGNITUDE COMPARISON & SATURATION CURVES
     // =========================================================================
+    const MAG_PAD = { left: 48, right: 20, top: 36, bottom: 42 };
     const MAG_BOUNDS = {
       mwMin: 4.0,
       mwMax: 9.5,
-      magMin: 3.4,
+      magMin: 2.3,
       magMax: 9.8
     };
 
@@ -1089,24 +1090,22 @@
       const { ctx, w, h } = prep;
       const isZh = state.lang === 'zh';
 
-      const pad = { left: 48, right: 20, top: 34, bottom: 44 };
+      const pad = MAG_PAD;
       const pw = w - pad.left - pad.right;
       const ph = h - pad.top - pad.bottom;
 
       const xOfMw = (mw) => pad.left + ((mw - MAG_BOUNDS.mwMin) / (MAG_BOUNDS.mwMax - MAG_BOUNDS.mwMin)) * pw;
       const yOfMag = (m) => pad.top + ph - ((m - MAG_BOUNDS.magMin) / (MAG_BOUNDS.magMax - MAG_BOUNDS.magMin)) * ph;
 
-      // Background
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, w, h);
 
-      // Highlight subtle saturation zones (~6.5 mb, ~8.0 Ms)
+      // Subtle saturation zones
       ctx.fillStyle = 'rgba(220, 38, 38, 0.05)';
       ctx.fillRect(xOfMw(5.8), pad.top, xOfMw(7.0) - xOfMw(5.8), ph);
       ctx.fillStyle = 'rgba(5, 150, 105, 0.05)';
       ctx.fillRect(xOfMw(7.6), pad.top, xOfMw(8.5) - xOfMw(7.6), ph);
 
-      // Grid lines
       ctx.lineWidth = 1;
       for (let mwT = 4; mwT <= 9.5; mwT += 0.5) {
         const x = xOfMw(mwT);
@@ -1117,14 +1116,12 @@
         ctx.stroke();
 
         if (Number.isInteger(mwT)) {
-          // Bottom Mw ticks
           ctx.fillStyle = '#475569';
           ctx.font = '10px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
           ctx.fillText(mwT.toFixed(0), x, pad.top + ph + 5);
 
-          // Top log10(M0) ticks
           if (pw < 270 && mwT % 2) continue;
           const lm0 = 1.5 * mwT + 9.1;
           ctx.fillStyle = '#64748B';
@@ -1133,7 +1130,7 @@
         }
       }
 
-      for (let mT = 4; mT <= 9; mT += 1) {
+      for (let mT = 3; mT <= 9; mT += 1) {
         const y = yOfMag(mT);
         ctx.strokeStyle = '#E2E8F0';
         ctx.beginPath();
@@ -1148,20 +1145,18 @@
         ctx.fillText(mT.toFixed(0), pad.left - 7, y);
       }
 
-      // Top axis label for M0
       ctx.fillStyle = '#475569';
       ctx.font = '600 10px "Inter", "Noto Sans SC", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
       ctx.fillText(isZh ? '地震矩 M₀ (N·m):' : 'Moment M₀ (N·m):', pad.left, pad.top - 18);
 
-      // Clip plotting region
       ctx.save();
       ctx.beginPath();
       ctx.rect(pad.left, pad.top, pw, ph);
       ctx.clip();
 
-      // 1) Ideal M_W 1:1 line (never saturates)
+      // 1) Ideal Mw line
       ctx.strokeStyle = '#312E81';
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -1172,7 +1167,6 @@
       const showEmp = document.getElementById('chk-empirical').checked;
       const steps = 110;
 
-      // 2) Theoretical ω⁻² spectral curves (dashed when empirical is also on, solid otherwise)
       function plotMagCurve(extractor, color, width, dashed) {
         ctx.save();
         if (dashed) ctx.setLineDash([5, 4]);
@@ -1191,52 +1185,62 @@
         ctx.restore();
       }
 
-      // Spectral curves
       plotMagCurve(v => v.msSpec, 'rgba(5, 150, 105, 0.72)', showEmp ? 1.8 : 2.6, showEmp);
       plotMagCurve(v => v.mbSpec, 'rgba(220, 38, 38, 0.72)', showEmp ? 1.8 : 2.6, showEmp);
 
-      // Empirical saturation curves
       if (showEmp) {
         plotMagCurve(v => v.msEmp, '#059669', 2.8, false);
         plotMagCurve(v => v.mbEmp, '#DC2626', 2.8, false);
       }
 
       if (showEmp && pw >= 420) {
-        // Saturation asymptote annotations
+        // Collision-free Plateau annotations placed neatly in clear open space
         ctx.font = '600 10px "Inter", "Noto Sans SC", sans-serif';
+        ctx.textBaseline = 'middle';
+
+        const mbPlatTxt = isZh ? 'm_b 示意渐近值 (6.68)' : 'm_b asymptote (6.68)';
+        const mbPlatW = ctx.measureText(mbPlatTxt).width + 10;
+        const mbPlatX = xOfMw(9.4) - mbPlatW;
+        const mbPlatY = yOfMag(5.75);
+        drawPill(ctx, mbPlatX, mbPlatY - 8, mbPlatW, 16, 'rgba(255,255,255,0.9)', 'rgba(220,38,38,0.28)', 4);
         ctx.fillStyle = '#B91C1C';
         ctx.textAlign = 'left';
-        ctx.fillText(isZh ? 'm_b 饱和 (6.68)' : 'm_b plateau (6.68)', xOfMw(7.45), yOfMag(6.68) - 8);
+        ctx.fillText(mbPlatTxt, mbPlatX + 5, mbPlatY);
 
+        const msPlatTxt = isZh ? 'M_S 示意渐近值 (8.42)' : 'M_S asymptote (8.42)';
+        const msPlatW = ctx.measureText(msPlatTxt).width + 10;
+        const msPlatX = xOfMw(9.4) - msPlatW;
+        const msPlatY = yOfMag(7.68);
+        drawPill(ctx, msPlatX, msPlatY - 8, msPlatW, 16, 'rgba(255,255,255,0.9)', 'rgba(5,150,105,0.28)', 4);
         ctx.fillStyle = '#047857';
-        ctx.fillText(isZh ? 'M_S 饱和 (8.42)' : 'M_S plateau (8.42)', xOfMw(8.15), yOfMag(8.42) - 8);
+        ctx.fillText(msPlatTxt, msPlatX + 5, msPlatY);
       }
 
       // 3) Table 9.1 Real Earthquake Scatter Points
       if (document.getElementById('chk-table91').checked) {
         TABLE_9_1_EVENTS.forEach(ev => {
           const ex = xOfMw(ev.mw);
-          // Ms circle (emerald)
+          const isHoveredEv = state.hoverMag && state.hoverMag.event && state.hoverMag.event.id === ev.id;
           if (ev.ms != null) {
             const ey = yOfMag(ev.ms);
-            ctx.fillStyle = '#FFFFFF';
+            ctx.fillStyle = isHoveredEv ? '#059669' : '#FFFFFF';
             ctx.beginPath();
-            ctx.arc(ex, ey, 4.5, 0, Math.PI * 2);
+            ctx.arc(ex, ey, isHoveredEv ? 5.6 : 4.3, 0, Math.PI * 2);
             ctx.fill();
             ctx.strokeStyle = '#059669';
             ctx.lineWidth = 1.8;
             ctx.stroke();
           }
-          // mb triangle (red)
           if (ev.mb != null) {
             const ey = yOfMag(ev.mb);
-            ctx.fillStyle = '#FFFFFF';
+            ctx.fillStyle = isHoveredEv ? '#DC2626' : '#FFFFFF';
             ctx.strokeStyle = '#DC2626';
             ctx.lineWidth = 1.6;
+            const rTri = isHoveredEv ? 5.4 : 4.2;
             ctx.beginPath();
-            ctx.moveTo(ex, ey - 4.5);
-            ctx.lineTo(ex - 4.2, ey + 3.5);
-            ctx.lineTo(ex + 4.2, ey + 3.5);
+            ctx.moveTo(ex, ey - rTri);
+            ctx.lineTo(ex - rTri * 0.95, ey + rTri * 0.8);
+            ctx.lineTo(ex + rTri * 0.95, ey + rTri * 0.8);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
@@ -1244,100 +1248,132 @@
         });
       }
 
-      // 4) Synchronized Vertical Cursor at current state.mw
+      // Hover preview line (when cursor moves over Plot 2 without dragging)
+      if (state.hoverMag) {
+        const hx = state.hoverMag.x;
+        if (hx >= pad.left && hx <= pad.left + pw) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hx, pad.top);
+          ctx.lineTo(hx, pad.top + ph);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 4) Synchronized Vertical Cursor at current state.mw + non-overlapping label layout
       const cx = xOfMw(state.mw);
       const curMags = computeMagnitudes(state.mw);
-      const curMbY = yOfMag(showEmp ? curMags.mbEmp : curMags.mbSpec);
-      const curMsY = yOfMag(showEmp ? curMags.msEmp : curMags.msSpec);
+      const valMb = showEmp ? curMags.mbEmp : curMags.mbSpec;
+      const valMs = showEmp ? curMags.msEmp : curMags.msSpec;
+
       const curMwY = yOfMag(state.mw);
+      const curMsY = yOfMag(valMs);
+      const curMbY = yOfMag(valMb);
 
       ctx.strokeStyle = 'rgba(37, 99, 235, 0.55)';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(cx, pad.top);
       ctx.lineTo(cx, pad.top + ph);
       ctx.stroke();
 
-      // Connector bar showing gap between Mw and mb
       ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(cx, curMwY);
-      ctx.lineTo(cx, curMbY);
+      ctx.moveTo(cx, Math.min(curMwY, curMsY, curMbY));
+      ctx.lineTo(cx, Math.max(curMwY, curMsY, curMbY));
       ctx.stroke();
 
-      function drawCursorDot(y, color, label, labelY) {
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(cx, y, 6.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.arc(cx, y, 4.3, 0, Math.PI * 2);
-        ctx.fill();
+      // Prepare pills sorted top-to-bottom (smallest y first) and apply vertical repulsion so pills never overlap
+      const pills = [
+        { yDot: curMwY, yBox: curMwY, color: '#312E81', text: `M_W ${state.mw.toFixed(2)}` },
+        { yDot: curMsY, yBox: curMsY, color: '#059669', text: `M_S ${valMs.toFixed(2)}` },
+        { yDot: curMbY, yBox: curMbY, color: '#DC2626', text: `m_b ${valMb.toFixed(2)}` }
+      ].sort((a, b) => a.yDot - b.yDot);
 
-        // Compact floating readout
-        ctx.font = '700 10px "JetBrains Mono", monospace';
-        const tw = ctx.measureText(label).width + 8;
-        const lx = cx + 9 + tw > pad.left + pw ? cx - tw - 9 : cx + 9;
-        ctx.fillStyle = 'rgba(255,255,255,0.92)';
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(lx, labelY - 8.5, tw, 17, 4);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = color;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(label, lx + 4, labelY);
+      const minGap = 20;
+      for (let i = 1; i < pills.length; i++) {
+        if (pills[i].yBox - pills[i - 1].yBox < minGap) {
+          pills[i].yBox = pills[i - 1].yBox + minGap;
+        }
+      }
+      // Clamp within plot bounds bottom-up if pushed past bottom
+      const maxBoxY = pad.top + ph - 12;
+      if (pills[pills.length - 1].yBox > maxBoxY) {
+        pills[pills.length - 1].yBox = maxBoxY;
+        for (let i = pills.length - 2; i >= 0; i--) {
+          if (pills[i + 1].yBox - pills[i].yBox < minGap) {
+            pills[i].yBox = pills[i + 1].yBox - minGap;
+          }
+        }
       }
 
-      // Keep coincident magnitude readouts separate, even at the axis limits.
-      const labels = [
-        [curMwY, '#312E81', `M_W ${state.mw.toFixed(2)}`],
-        [curMsY, '#059669', `M_S ${(showEmp ? curMags.msEmp : curMags.msSpec).toFixed(2)}`],
-        [curMbY, '#DC2626', `m_b ${(showEmp ? curMags.mbEmp : curMags.mbSpec).toFixed(2)}`]
-      ].sort((a, b) => a[0] - b[0]);
-      let previousY = pad.top - 10;
-      labels.forEach(([y, color, label], i) => {
-        const bottom = pad.top + ph - 10 - (labels.length - 1 - i) * 20;
-        previousY = Math.min(bottom, Math.max(previousY + 20, y));
-        drawCursorDot(y, color, label, previousY);
+      pills.forEach(p => {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(cx, p.yDot, 6.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(cx, p.yDot, 4.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        const tw = ctx.measureText(p.text).width + 9;
+        const lx = cx + 10 + tw > pad.left + pw ? cx - tw - 10 : cx + 10;
+        drawPill(ctx, lx, p.yBox - 8.5, tw, 17, 'rgba(255,255,255,0.95)', p.color, 4);
+        ctx.fillStyle = p.color;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.text, lx + 4.5, p.yBox);
       });
+
+      // Hover tooltip for Table 9.1 event or cursor Mw preview
+      if (state.hoverMag && state.hoverMag.event) {
+        const ev = state.hoverMag.event;
+        const t1 = isZh ? ev.nameZh : ev.nameEn;
+        const t2 = `M_W ${ev.mw.toFixed(1)} · M_S ${ev.ms.toFixed(1)}${ev.mb !== null ? ` · m_b ${ev.mb.toFixed(1)}` : ''}`;
+        ctx.font = '600 10px "Inter", "Noto Sans SC", sans-serif';
+        const bw = Math.max(ctx.measureText(t1).width, ctx.measureText(t2).width) + 14;
+        const bx = Math.min(pad.left + pw - bw - 6, Math.max(pad.left + 6, state.hoverMag.x - bw / 2));
+        const by = pad.top + 8;
+        drawPill(ctx, bx, by, bw, 34, 'rgba(15, 23, 42, 0.92)', null, 5);
+        ctx.fillStyle = '#F8FAFC';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(t1, bx + 7, by + 5);
+        ctx.fillStyle = '#6EE7B7';
+        ctx.fillText(t2, bx + 7, by + 18);
+      }
 
       ctx.restore();
 
       // Legend box top-left inside plot
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-      ctx.strokeStyle = '#E2E8F0';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(pad.left + 8, pad.top + 8, isZh ? 148 : 158, 68, 6);
-      ctx.fill();
-      ctx.stroke();
-
+      drawPill(ctx, pad.left + 8, pad.top + 8, isZh ? 148 : 158, 66, 'rgba(255, 255, 255, 0.93)', '#E2E8F0', 6);
       const legX = pad.left + 16;
       ctx.font = '600 10px "Inter", "Noto Sans SC", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
 
       ctx.strokeStyle = '#312E81'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(legX, pad.top + 21); ctx.lineTo(legX + 18, pad.top + 21); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(legX, pad.top + 20); ctx.lineTo(legX + 18, pad.top + 20); ctx.stroke();
       ctx.fillStyle = '#1E293B';
-      ctx.fillText(isZh ? 'M_W (1:1 不饱和)' : 'M_W (non-saturating)', legX + 24, pad.top + 21);
+      ctx.fillText(isZh ? 'M_W (1:1 不饱和)' : 'M_W (non-saturating)', legX + 24, pad.top + 20);
 
       ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.moveTo(legX, pad.top + 38); ctx.lineTo(legX + 18, pad.top + 38); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(legX, pad.top + 37); ctx.lineTo(legX + 18, pad.top + 37); ctx.stroke();
       ctx.fillStyle = '#065F46';
-      ctx.fillText(isZh ? 'M_S (20 s 面波)' : 'M_S (20 s Rayleigh)', legX + 24, pad.top + 38);
+      ctx.fillText(isZh ? 'M_S (20 s 面波)' : 'M_S (20 s Rayleigh)', legX + 24, pad.top + 37);
 
       ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.moveTo(legX, pad.top + 55); ctx.lineTo(legX + 18, pad.top + 55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(legX, pad.top + 54); ctx.lineTo(legX + 18, pad.top + 54); ctx.stroke();
       ctx.fillStyle = '#991B1B';
-      ctx.fillText(isZh ? 'm_b (1 s 体波 P)' : 'm_b (1 s body P)', legX + 24, pad.top + 55);
+      ctx.fillText(isZh ? 'm_b (1 s 体波 P)' : 'm_b (1 s body P)', legX + 24, pad.top + 54);
 
-      // Axes frame & titles
       ctx.strokeStyle = '#94A3B8';
       ctx.lineWidth = 1.2;
       ctx.strokeRect(pad.left, pad.top, pw, ph);
@@ -1357,7 +1393,7 @@
     }
 
     // =========================================================================
-    // 5. LINKED TIME-DOMAIN PULSE VS 1 s & 20 s WINDOWS
+    // 5. LINKED TIME-DOMAIN PULSE VS 1 s & 20 s WINDOWS (Collision-Free Labels)
     // =========================================================================
     function drawTimeDomainStrip() {
       const prep = prepCanvas('canvas-timedomain');
@@ -1366,10 +1402,12 @@
       const isZh = state.lang === 'zh';
 
       const cur = computeSourceParams(state.mw, state.stressDropMPa);
-      const tau = cur.ruptureDur; // Rupture duration (s)
-      const tMax = Math.max(30, tau * 1.65);
+      // The normalized causal Brune pulse (t/b)exp(1−t/b) has
+      // |U(f)|/|U(0)| = 1/(1+(2πfb)²). Rupture duration is a separate scale.
+      const tcEff = 1 / (2 * Math.PI * cur.fc);
+      const tMax = Math.max(22, 12 * tcEff);
 
-      const pad = { left: 52, right: 20, top: 20, bottom: 28 };
+      const pad = { left: 52, right: 20, top: 28, bottom: 26 };
       const pw = w - pad.left - pad.right;
       const ph = h - pad.top - pad.bottom;
 
@@ -1380,35 +1418,35 @@
 
       // 20 s Ms window shaded bar
       const x20 = Math.min(pad.left + pw, xOfT(20));
-      ctx.fillStyle = 'rgba(5, 150, 105, 0.11)';
+      ctx.fillStyle = 'rgba(5, 150, 105, 0.10)';
       ctx.fillRect(pad.left, pad.top, x20 - pad.left, ph);
       ctx.strokeStyle = '#059669';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.setLineDash([4, 3]);
       ctx.beginPath(); ctx.moveTo(x20, pad.top); ctx.lineTo(x20, pad.top + ph); ctx.stroke();
       ctx.setLineDash([]);
 
       // 1 s mb window shaded bar
       const x1 = xOfT(1);
-      ctx.fillStyle = 'rgba(220, 38, 38, 0.20)';
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
       ctx.fillRect(pad.left, pad.top, x1 - pad.left, ph);
       ctx.strokeStyle = '#DC2626';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(x1, pad.top); ctx.lineTo(x1, pad.top + ph); ctx.stroke();
 
-      // Plot normalized smooth far-field Brune/Haskell-like displacement pulse u(t) = (t/tc)*e^(1 - t/tc)
-      // peaking at t = tc_eff = tau * 0.4
-      const tcEff = Math.max(0.25, tau * 0.42);
+      // Normalized source displacement pulse
+      // Sample densely around the peak, even for subsecond sources.
+      const pulseEnd = Math.min(tMax, 24 * tcEff);
       ctx.fillStyle = 'rgba(37, 99, 235, 0.16)';
       ctx.strokeStyle = '#2563EB';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(pad.left, pad.top + ph);
-      const pts = 220;
+      const pts = 480;
       for (let i = 0; i <= pts; i++) {
-        const t = (i / pts) * tMax;
+        const t = (i / pts) * pulseEnd;
         const uNorm = (t / tcEff) * Math.exp(1 - t / tcEff);
-        const y = pad.top + ph - uNorm * (ph * 0.78);
+        const y = pad.top + ph - uNorm * (ph * 0.80);
         ctx.lineTo(xOfT(t), y);
       }
       ctx.lineTo(pad.left + pw, pad.top + ph);
@@ -1417,40 +1455,77 @@
 
       ctx.beginPath();
       for (let i = 0; i <= pts; i++) {
-        const t = (i / pts) * tMax;
+        const t = (i / pts) * pulseEnd;
         const uNorm = (t / tcEff) * Math.exp(1 - t / tcEff);
-        const y = pad.top + ph - uNorm * (ph * 0.78);
+        const y = pad.top + ph - uNorm * (ph * 0.80);
         if (i === 0) ctx.moveTo(xOfT(t), y);
         else ctx.lineTo(xOfT(t), y);
       }
       ctx.stroke();
 
-      // Window labels
+      // A subsecond pulse occupies only a few pixels on the 20 s comparison scale.
+      if (tcEff < 0.42 && pw >= 172) {
+        const zoomWidth = Math.min(215, pw * 0.47);
+        const zoomX = pad.left + pw * 0.36, zoomY = pad.top + 6;
+        const zoomHeight = ph - 12, zoomEnd = 8 * tcEff;
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.fillRect(zoomX, zoomY, zoomWidth, zoomHeight);
+        ctx.strokeStyle = '#BCD0EF';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(zoomX, zoomY, zoomWidth, zoomHeight);
+        ctx.fillStyle = '#1D4ED8';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = '600 10px "Inter", sans-serif';
+        ctx.fillText((isZh ? '放大 ' : 'Zoom ') + '0–' + zoomEnd.toFixed(2) + ' s', zoomX + zoomWidth/2, zoomY+4);
+        ctx.beginPath();
+        for (let i = 0; i <= 160; i++) {
+          const z = 8*i/160;
+          const px = zoomX + 7 + (zoomWidth-14)*i/160;
+          const py = zoomY + zoomHeight - 6 - z*Math.exp(1-z)*(zoomHeight-28);
+          if (i === 0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+        }
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#2563EB';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Top header pills ABOVE plot region (zero collision with vertical lines or pulse!)
       ctx.font = '700 10px "JetBrains Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#DC2626';
-      ctx.fillText('1 s (m_b)', pad.left + 4, pad.top + 12);
+      ctx.textBaseline = 'middle';
 
-      ctx.fillStyle = '#059669';
-      const msLblX = Math.max(pad.left + 64, Math.min(pad.left + pw - 75, x20 - 58));
-      ctx.fillText('20 s (M_S)', msLblX, pad.top + 12);
+      const mbLbl = '1 s (m_b)';
+      const mbW = ctx.measureText(mbLbl).width + 10;
+      const mbBx = pad.left;
+      drawPill(ctx, mbBx, 5, mbW, 18, '#FEF2F2', '#DC2626', 4);
+      ctx.fillStyle = '#B91C1C';
+      ctx.textAlign = 'center';
+      ctx.fillText(mbLbl, mbBx + mbW / 2, 14);
 
-      // Pulse width annotation
-      const peakX = xOfT(tcEff);
-      ctx.fillStyle = '#1D4ED8';
-      ctx.textAlign = peakX > pad.left + pw * 0.65 ? 'right' : 'left';
-      ctx.fillText(
-        isZh ? `归一化远场震源脉冲 (破裂约 ${formatDuration(tau)})` : `Source Pulse (duration ≈ ${formatDuration(tau)})`,
-        Math.min(pad.left + pw - 8, Math.max(pad.left + 8, peakX + 8)),
-        pad.top + 28, pw * 0.6
-      );
+      const msLbl = '20 s (M_S)';
+      const msW = ctx.measureText(msLbl).width + 10;
+      const msBx = Math.max(mbBx + mbW + 8, Math.min(pad.left + pw - msW, x20 - msW / 2));
+      drawPill(ctx, msBx, 5, msW, 18, '#ECFDF5', '#059669', 4);
+      ctx.fillStyle = '#047857';
+      ctx.fillText(msLbl, msBx + msW / 2, 14);
 
-      // Axes
+      const pulseLbl = `Brune · tₚ = ${tcEff.toFixed(tcEff < 1 ? 3 : 2)} s`;
+      ctx.font = '700 10px "Inter", "Noto Sans SC", sans-serif';
+      const pW = ctx.measureText(pulseLbl).width + 12;
+      const pBx = pad.left + pw - pW;
+      if (pBx >= msBx + msW + 6) {
+        drawPill(ctx, pBx, 5, pW, 18, '#EFF6FF', '#2563EB', 4);
+        ctx.fillStyle = '#1D4ED8';
+        ctx.fillText(pulseLbl, pBx + pW / 2, 14);
+      }
+
+      // Axes & Ticks
       ctx.strokeStyle = '#94A3B8';
       ctx.lineWidth = 1.1;
       ctx.strokeRect(pad.left, pad.top, pw, ph);
 
-      // Time axis ticks
       const stepT = [5, 10, 20, 40, 80, 100, 200].find(step => pw * step / tMax >= 40) || 400;
       ctx.fillStyle = '#475569';
       ctx.font = '10px "JetBrains Mono", monospace';
@@ -1477,7 +1552,6 @@
       const b = state.scaleB;
       const isZh = state.lang === 'zh';
 
-      // --- Left: Time domain u(t) vs b^2 * u(t/b) ---
       const pTime = prepCanvas('canvas-selfsim-time');
       if (pTime) {
         const { ctx, w, h } = pTime;
@@ -1488,28 +1562,30 @@
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, w, h);
 
-        // Reference triangle/Brune pulse width T0 = 1, maxAmp0 = 1; scaled pulse width = b, maxAmp = b^2
-        const tMax = 12;
-        const maxY = Math.max(12, b * b * 1.15);
+        // τ₀ = 1/(2πf_c0) makes the reference peak time unity.
+        const tMax = Math.max(12, Math.ceil(10*b/4)*4);
+        const maxY = b * b * 1.45;
         const xOf = (t) => pad.left + (t / tMax) * pw;
         const yOf = (u) => pad.top + ph - (u / maxY) * ph;
 
-        // Grid
         ctx.strokeStyle = '#F1F5F9'; ctx.lineWidth = 1;
-        for (let t = 2; t <= 10; t += 2) {
+        ctx.font = '10px "Inter", sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.textAlign = 'center';
+        for (let t = 0; t <= tMax; t += tMax/4) {
+          ctx.fillText(String(t), xOf(t), pad.top + ph + 13);
           ctx.beginPath(); ctx.moveTo(xOf(t), pad.top); ctx.lineTo(xOf(t), pad.top + ph); ctx.stroke();
         }
 
-        // Small pulse u(t)
         function plotPulse(scale, color, fill) {
           ctx.fillStyle = fill;
           ctx.strokeStyle = color;
           ctx.lineWidth = 2.3;
           ctx.beginPath();
           ctx.moveTo(xOf(0), yOf(0));
-          for (let i = 0; i <= 180; i++) {
-            const t = (i / 180) * tMax;
-            const arg = t / (0.35 * scale);
+          for (let i = 0; i <= 480; i++) {
+            const t = (i / 480) ** 2 * tMax;
+            const arg = t / scale;
             const val = scale * scale * arg * Math.exp(1 - arg);
             ctx.lineTo(xOf(t), yOf(val));
           }
@@ -1518,9 +1594,9 @@
           ctx.fill();
 
           ctx.beginPath();
-          for (let i = 0; i <= 180; i++) {
-            const t = (i / 180) * tMax;
-            const arg = t / (0.35 * scale);
+          for (let i = 0; i <= 480; i++) {
+            const t = (i / 480) ** 2 * tMax;
+            const arg = t / scale;
             const val = scale * scale * arg * Math.exp(1 - arg);
             if (i === 0) ctx.moveTo(xOf(t), yOf(val));
             else ctx.lineTo(xOf(t), yOf(val));
@@ -1544,10 +1620,9 @@
         ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.1;
         ctx.strokeRect(pad.left, pad.top, pw, ph);
         ctx.fillStyle = '#475569'; ctx.font = '600 10.5px "Inter", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(isZh ? '无量纲时间 t / τ₀' : 'Normalized Time t / τ₀', pad.left + pw / 2, h - 10);
+        ctx.fillText(isZh ? '时间 t / τ₀，τ₀ = 1/(2πf_c0)' : 'Time t / τ₀, τ₀ = 1/(2πf_c0)', pad.left + pw / 2, h - 10);
       }
 
-      // --- Right: Freq domain A(f) vs b^3 * A(b*f) ---
       const pFreq = prepCanvas('canvas-selfsim-freq');
       if (pFreq) {
         const { ctx, w, h } = pFreq;
@@ -1563,13 +1638,11 @@
         const xOf = (lf) => pad.left + ((lf - lfMin) / (lfMax - lfMin)) * pw;
         const yOf = (la) => pad.top + ph - ((la - laMin) / (laMax - laMin)) * ph;
 
-        // Grid
         ctx.strokeStyle = '#F1F5F9'; ctx.lineWidth = 1;
         for (let la = -1; la <= 3; la++) {
           ctx.beginPath(); ctx.moveTo(pad.left, yOf(la)); ctx.lineTo(pad.left + pw, yOf(la)); ctx.stroke();
         }
 
-        // Locus line M0 ∝ fc^(-3)
         ctx.save();
         ctx.setLineDash([5, 4]);
         ctx.strokeStyle = '#D97706';
@@ -1599,7 +1672,6 @@
           }
           ctx.stroke();
 
-          // Corner dot
           const xc = xOf(Math.log10(fc));
           const yc = yOf(Math.log10(om0 / 2));
           ctx.fillStyle = color;
@@ -1627,10 +1699,9 @@
         ctx.fillText(isZh ? '对数频率 log₁₀(f / f_c0)' : 'Log Frequency log₁₀(f / f_c0)', pad.left + pw / 2, h - 10);
       }
 
-      // Update summary cards
       const b2 = b * b;
       const b3 = b * b * b;
-      const dmw = (2 / 3) * Math.log10(b3); // = 2 * log10(b)
+      const dmw = (2 / 3) * Math.log10(b3);
       document.getElementById('val-scale-b').textContent = `b = ${b.toFixed(2)}× (ΔM_W = +${dmw.toFixed(2)})`;
 
       const cards = [
@@ -1656,12 +1727,10 @@
       const showEmp = document.getElementById('chk-empirical').checked;
       const m = computeMagnitudes(state.mw, state.stressDropMPa, state.spectralModel);
 
-      // Header slider badges
       document.getElementById('badge-mw-main').textContent = `M_W ${state.mw.toFixed(2)}`;
       document.getElementById('badge-m0-main').textContent = `M₀ = ${formatSci(m.m0)} N·m`;
       document.getElementById('val-stress-drop').textContent = `${state.stressDropMPa.toFixed(1)} MPa`;
 
-      // KPI 1: M0 & relative to M5
       document.getElementById('kpi-m0').textContent = `${formatSci(m.m0)} N·m`;
       const rel = m.m0 / mwToM0(5.0);
       const relStr = rel >= 1000 ? formatSci(rel, 1) : (rel >= 10 ? rel.toFixed(0) : rel.toFixed(2));
@@ -1669,15 +1738,12 @@
         ? `相当于 ${relStr} 个 M_W 5.0 地震`
         : `${relStr}× vs. M_W 5.0 event`;
 
-      // KPI 2: Fault radius, slip, duration
       document.getElementById('kpi-radius').textContent = `r = ${(m.r / 1000).toFixed(2)} km`;
       document.getElementById('kpi-slip-dur').textContent = `D̄ = ${m.slip.toFixed(2)} m · τ_d ≈ ${formatDuration(m.ruptureDur)}`;
 
-      // KPI 3: fc & Tc
       document.getElementById('kpi-fc').textContent = formatFreq(m.fc);
       document.getElementById('kpi-tc').textContent = `T_c = 1/f_c = ${formatDuration(m.tc)}`;
 
-      // KPI 4: mb
       const expMb = localM0Exponent(PHYS.fMb, m.fc);
       const mbDisp = showEmp ? m.mbEmp : m.mbSpec;
       const mbGap = mbDisp - state.mw;
@@ -1687,9 +1753,8 @@
         : `m_b ≈ ${m.mbSpec.toFixed(2)} (ω⁻²)`;
       document.getElementById('kpi-mb-diff').textContent = Math.abs(mbGap) < 0.08
         ? (isZh ? '接近 M_W' : 'Tracks M_W closely')
-        : (isZh ? `相对 M_W 偏差 ${mbGap >= 0 ? '+' : ''}${mbGap.toFixed(2)} 级` : `Offset vs M_W: ${mbGap >= 0 ? '+' : ''}${mbGap.toFixed(2)}`);
+        : (isZh ? `相对 M_W ${mbGap >= 0 ? '+' : '−'}${Math.abs(mbGap).toFixed(2)} 级` : `Offset vs M_W: ${mbGap >= 0 ? '+' : '−'}${Math.abs(mbGap).toFixed(2)}`);
 
-      // KPI 5: Ms
       const expMs = localM0Exponent(PHYS.fMs, m.fc);
       const msDisp = showEmp ? m.msEmp : m.msSpec;
       const msGap = msDisp - state.mw;
@@ -1699,44 +1764,42 @@
         : `M_S ≈ ${m.msSpec.toFixed(2)} (ω⁻²)`;
       document.getElementById('kpi-ms-diff').textContent = Math.abs(msGap) < 0.12
         ? (isZh ? '接近 M_W' : 'Matches M_W closely')
-        : (isZh ? `相对 M_W 偏差 ${msGap >= 0 ? '+' : ''}${msGap.toFixed(2)} 级` : `Offset vs M_W: ${msGap >= 0 ? '+' : ''}${msGap.toFixed(2)}`);
+        : (isZh ? `相对 M_W ${msGap >= 0 ? '+' : '−'}${Math.abs(msGap).toFixed(2)} 级` : `Offset vs M_W: ${msGap >= 0 ? '+' : '−'}${Math.abs(msGap).toFixed(2)}`);
 
-      // Time-domain badge
       document.getElementById('time-domain-badge').textContent = isZh
         ? `破裂时长 τ_d ≈ ${formatDuration(m.ruptureDur)}（对比 1 s m_b、20 s M_S）`
         : `τ_d ≈ ${formatDuration(m.ruptureDur)} (vs. 1 s m_b, 20 s M_S)`;
 
-      // Spectrum explanation callout
-      let specMsg = '';
-      if (m.fc >= PHYS.fMb) {
-        specMsg = isZh
-          ? `<b>当前状态：双低频平台区（f_c = ${formatFreq(m.fc)} ≥ 1.0 Hz）。</b>拐角频率仍在 m_b (1 Hz) 与 M_S (0.05 Hz) 右侧，两个测量频段都位于平坦的低频平台 Ω₀ ∝ M₀ 上，振幅随 M₀ 线性增长（指数 ${expMb.toFixed(2)} 和 ${expMs.toFixed(2)}）。`
-          : `<b>Regime: Both bands on flat plateau (f_c = ${formatFreq(m.fc)} ≥ 1.0 Hz).</b> The corner frequency lies to the right of both m_b (1 Hz) and M_S (0.05 Hz), so spectral amplitudes in both bands grow nearly linearly with M₀ (exponents ${expMb.toFixed(2)} and ${expMs.toFixed(2)}).`;
-      } else if (m.fc >= PHYS.fMs) {
-        specMsg = isZh
-          ? `<b>当前状态：m_b 已落入高频衰减段，M_S 仍近平台（0.05 Hz ≤ f_c = ${formatFreq(m.fc)} &lt; 1.0 Hz）。</b>拐角频率已经越过 1 Hz 竖线向左移动！1 Hz 处振幅增长率降至 M₀^${expMb.toFixed(2)}，导致 m_b 明显饱和；而 0.05 Hz 仍紧邻拐角频率（M₀^${expMs.toFixed(2)}），M_S 依然忠实反映地震大小。`
-          : `<b>Regime: m_b saturated while M_S remains responsive (0.05 Hz ≤ f_c = ${formatFreq(m.fc)} &lt; 1.0 Hz).</b> Because f_c has shifted left of 1 Hz, amplitude growth at 1 Hz has slowed to M₀^${expMb.toFixed(2)} (saturating m_b), whereas 0.05 Hz stays near the corner/plateau (M₀^${expMs.toFixed(2)}).`;
-      } else {
-        specMsg = isZh
-          ? `<b>当前状态：特大地震双饱和区（f_c = ${formatFreq(m.fc)} &lt; 0.05 Hz）。</b>拐角频率已同时移到 m_b (1 Hz) 和 M_S (0.05 Hz) 两条竖线左侧！两个固定频段的振幅均跌落到 ω⁻² 高频滚降区，仅按 ~M₀^(1/3) 缓慢上升（分别为 M₀^${expMb.toFixed(2)} 与 M₀^${expMs.toFixed(2)}），只有超长周期测量 M_W 才能准确度量。`
-          : `<b>Regime: Great-earthquake dual saturation (f_c = ${formatFreq(m.fc)} &lt; 0.05 Hz).</b> Corner frequency f_c is now left of BOTH vertical lines! Both 1 Hz (m_b) and 0.05 Hz (M_S) lie deep on the ω⁻² rolloff where amplitudes grow only as ~M₀^(1/3) (${expMb.toFixed(2)} and ${expMs.toFixed(2)}), leaving M_W as the only unsaturated scale.`;
+      // The boundaries separate teaching regimes. Use the actual local slope
+      // for each spectrum instead of assigning the asymptotic slope at f_c.
+      function bandSummary(name, f, exponent) {
+        const ratio = f / m.fc;
+        const regime = ratio <= 0.3 ? (isZh ? '近低频平台' : 'near the plateau')
+          : ratio >= 3 ? (isZh ? '高频衰减区' : 'high-frequency roll-off')
+          : (isZh ? '拐角过渡区' : 'corner transition');
+        return `<b>${name}</b> (${f} Hz) · f/f_c = ${ratio.toFixed(2)} · ${regime} · ${isZh ? '局部指数' : 'local exponent'} ${exponent.toFixed(2)}`;
       }
+      const specMsg = `<b>f_c = ${formatFreq(m.fc)}</b><br>` +
+        bandSummary('m_b', PHYS.fMb, expMb) + '<br>' +
+        bandSummary('M_S', PHYS.fMs, expMs) + '<br>' +
+        (isZh ? '固定应力降时，谱幅对 M₀ 的局部指数在低频极限趋近 1，在高频极限趋近 1/3。'
+          : 'At fixed stress drop the local amplitude exponent with respect to M₀ approaches 1 at low frequencies and 1/3 at high frequencies.');
       document.getElementById('callout-spectrum').innerHTML = specMsg;
 
-      // Magnitude plot callout
       const curveKey = showEmp
-        ? (isZh ? '红、绿虚线给出频谱预测。实线加入平滑饱和上限，分别趋近 6.68 和 8.42。' : 'Red and green dashed lines give spectral predictions. The solid curves apply soft caps approaching 6.68 and 8.42 respectively.')
-        : (isZh ? '红、绿实线仅显示频谱预测。启用经验饱和线，可以比较加入饱和上限后的结果。' : 'The solid red and green lines show spectral predictions alone. Enable empirical saturation to compare the capped curves.');
+        ? (isZh ? '虚线给出频谱预测。实线按教学示意分别趋近 6.68 和 8.42，实际震例可超出这两个值。' : 'Dashed lines show spectral predictions. The illustrative solid curves approach 6.68 and 8.42. Observations can exceed these values.')
+        : (isZh ? '红、绿实线仅显示频谱预测。启用经验饱和线，可比较加入经验渐近值后的结果。' : 'The solid red and green lines show spectral predictions alone. Enable empirical saturation to compare the illustrative asymptotes.');
       const magMsg = (isZh
         ? `<b>模型读数</b>　M_W = ${state.mw.toFixed(2)} 时，m_b ≈ ${mbDisp.toFixed(2)}，M_S ≈ ${msDisp.toFixed(2)}。`
         : `<b>Model estimates</b>　At M_W = ${state.mw.toFixed(2)}, m_b ≈ ${mbDisp.toFixed(2)} and M_S ≈ ${msDisp.toFixed(2)}. `) + curveKey;
       document.getElementById('callout-magnitude').innerHTML = magMsg;
 
-      // Render Table 9.1 rows
       if (state.activeTab !== 2) return;
       const tbody = document.getElementById('table-events-body');
       tbody.innerHTML = TABLE_9_1_EVENTS.map(ev => {
-        const diff = (ev.mw > ev.ms ? "+" : "") + (ev.mw - ev.ms).toFixed(1);
+        const diffVal = ev.mw - ev.ms;
+        const diffStr = diffVal > 0 ? `+${diffVal.toFixed(1)}` : (diffVal < 0 ? `−${Math.abs(diffVal).toFixed(1)}` : '0.0');
+        const diffColor = diffVal >= 0.4 ? 'text-amber-700' : 'text-slate-600';
         const activeRow = Math.abs(state.mw - ev.mw) < 0.005 ? 'bg-blue-50/80' : 'hover:bg-slate-50';
         return `
           <tr class="${activeRow} cursor-pointer transition" onclick="loadEventFromTable(${ev.mw}, '${ev.id}')">
@@ -1745,7 +1808,7 @@
             <td class="px-4 py-2.5 font-mono-code text-emerald-700">${ev.ms.toFixed(1)}</td>
             <td class="px-4 py-2.5 font-mono-code font-bold text-indigo-800">${ev.mw.toFixed(1)}</td>
             <td class="px-4 py-2.5 font-mono-code text-slate-700">${ev.m0_1e20}</td>
-            <td class="px-4 py-2.5 font-mono-code font-semibold text-amber-700">${diff}</td>
+            <td class="px-4 py-2.5 font-mono-code font-semibold ${diffColor}">${diffStr}</td>
             <td class="px-4 py-2.5 text-right">
               <span class="inline-flex items-center px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-semibold">${isZh ? '载入实验室' : 'Load in Lab'}</span>
             </td>
@@ -1817,12 +1880,12 @@
           panel.classList.remove('hidden');
           btn.classList.add('active');
           btn.classList.remove('text-slate-600');
-          btn.querySelector('span:first-child').className = 'w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center text-[11px] font-mono-code';
+          btn.querySelector('span:first-child').className = 'w-4 h-4 rounded bg-blue-600 text-white flex items-center justify-center text-[10px] font-mono-code';
         } else {
           panel.classList.add('hidden');
           btn.classList.remove('active');
           btn.classList.add('text-slate-600');
-          btn.querySelector('span:first-child').className = 'w-5 h-5 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-[11px] font-mono-code';
+          btn.querySelector('span:first-child').className = 'w-4 h-4 rounded bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-mono-code';
         }
       }
       requestAnimationFrame(renderAll);
@@ -1835,11 +1898,10 @@
     // Direct links may select a language. Carry it through to the other labs.
     function syncLabLanguage(lang) {
       document.querySelectorAll('[data-labs] a').forEach(link => { link.search = '?lang=' + lang; });
-      if (location.protocol === 'file:') return;
       const url = new URL(location.href);
       if (url.searchParams.get('lang') !== lang) {
         url.searchParams.set('lang', lang);
-        history.replaceState(history.state, '', url);
+        try { history.replaceState(history.state, '', url.href); } catch { /* Some local file viewers restrict URL updates. */ }
       }
     }
 
@@ -1893,9 +1955,9 @@
 
     function stepSweep(ts) {
       if (!state.sweeping) return;
-      const dt = Math.min(0.08, (ts - state.lastSweepTs) / 1000);
+      const dt = Math.min(0.05, Math.max(0.001, (ts - state.lastSweepTs) / 1000));
       state.lastSweepTs = ts;
-      let nextMw = state.mw + state.sweepDir * dt * 0.72;
+      let nextMw = state.mw + state.sweepDir * dt * 0.42; // Gentle ~13 s full sweep
       if (nextMw >= 9.5) {
         nextMw = 9.5;
         state.sweepDir = -1;
@@ -1926,40 +1988,130 @@
         drawSelfSimCanvases();
       });
 
-      // Click/drag horizontal scrub directly on Plot 2
+      // Plot 1 Interactive Hover + Horizontal Drag to shift corner frequency fc (and Mw)
+      const specCanvas = document.getElementById('canvas-spectrum');
+      let draggingSpec = false;
+
+      function updateSpecHover(clientX, clientY) {
+        const rect = specCanvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const pw = rect.width - SPEC_PAD.left - SPEC_PAD.right;
+        const frac = (x - SPEC_PAD.left) / pw;
+        const logF = SPEC_BOUNDS.logFMin + Math.max(0, Math.min(1, frac)) * (SPEC_BOUNDS.logFMax - SPEC_BOUNDS.logFMin);
+        const f = Math.pow(10, logF);
+        state.hoverSpec = { x, y, logF, f };
+      }
+
+      specCanvas.addEventListener('pointerdown', (e) => {
+        draggingSpec = true;
+        specCanvas.setPointerCapture(e.pointerId);
+        updateSpecHover(e.clientX, e.clientY);
+        stopSweep();
+        const targetMw = fcToMw(state.hoverSpec.f, state.stressDropMPa);
+        setMw(targetMw, true);
+      });
+
+      specCanvas.addEventListener('pointermove', (e) => {
+        updateSpecHover(e.clientX, e.clientY);
+        if (draggingSpec) {
+          const targetMw = fcToMw(state.hoverSpec.f, state.stressDropMPa);
+          setMw(targetMw, true);
+        } else {
+          drawSpectrumPlot();
+        }
+      });
+
+      specCanvas.addEventListener('pointerup', () => { draggingSpec = false; });
+      specCanvas.addEventListener('pointercancel', () => { draggingSpec = false; });
+      specCanvas.addEventListener('pointerleave', () => {
+        if (!draggingSpec) {
+          state.hoverSpec = null;
+          drawSpectrumPlot();
+        }
+      });
+
+      // Plot 2 Interactive Hover (with Table 9.1 event snap) + Horizontal Drag
       const magCanvas = document.getElementById('canvas-magnitude');
       let draggingMag = false;
-      function scrubFromPointer(clientX) {
+
+      function computeMagPointer(clientX, clientY) {
         const rect = magCanvas.getBoundingClientRect();
-        const padLeft = 48, padRight = 20;
-        const pw = rect.width - padLeft - padRight;
-        const t = Math.max(0, Math.min(1, (clientX - rect.left - padLeft) / pw));
-        const newMw = MAG_BOUNDS.mwMin + t * (MAG_BOUNDS.mwMax - MAG_BOUNDS.mwMin);
-        stopSweep();
-        setMw(newMw, true);
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const pw = rect.width - MAG_PAD.left - MAG_PAD.right;
+        const ph = rect.height - MAG_PAD.top - MAG_PAD.bottom;
+        const t = Math.max(0, Math.min(1, (x - MAG_PAD.left) / pw));
+        const mw = MAG_BOUNDS.mwMin + t * (MAG_BOUNDS.mwMax - MAG_BOUNDS.mwMin);
+
+        let nearestEv = null;
+        if (document.getElementById('chk-table91').checked) {
+          let bestDist = 14;
+          TABLE_9_1_EVENTS.forEach(ev => {
+            const ex = MAG_PAD.left + ((ev.mw - MAG_BOUNDS.mwMin) / (MAG_BOUNDS.mwMax - MAG_BOUNDS.mwMin)) * pw;
+            const ys = [ev.ms, ev.mb].filter(v => v !== null).map(v =>
+              MAG_PAD.top + ph - ((v - MAG_BOUNDS.magMin) / (MAG_BOUNDS.magMax - MAG_BOUNDS.magMin)) * ph
+            );
+            ys.forEach(ey => {
+              const d = Math.hypot(x - ex, y - ey);
+              if (d < bestDist) {
+                bestDist = d;
+                nearestEv = ev;
+              }
+            });
+          });
+        }
+        return { x, y, mw, event: nearestEv };
       }
+
       magCanvas.addEventListener('pointerdown', (e) => {
         draggingMag = true;
         magCanvas.setPointerCapture(e.pointerId);
-        scrubFromPointer(e.clientX);
+        const info = computeMagPointer(e.clientX, e.clientY);
+        state.hoverMag = info;
+        stopSweep();
+        if (info.event) {
+          applyPresetMw(info.event.mw, info.event.id);
+        } else {
+          setMw(info.mw, true);
+        }
       });
+
       magCanvas.addEventListener('pointermove', (e) => {
-        if (draggingMag) scrubFromPointer(e.clientX);
+        const info = computeMagPointer(e.clientX, e.clientY);
+        state.hoverMag = info;
+        if (draggingMag) {
+          setMw(info.mw, true);
+        } else {
+          drawMagnitudePlot();
+        }
       });
+
       magCanvas.addEventListener('pointerup', () => { draggingMag = false; });
       magCanvas.addEventListener('pointercancel', () => { draggingMag = false; });
+      magCanvas.addEventListener('pointerleave', () => {
+        if (!draggingMag) {
+          state.hoverMag = null;
+          drawMagnitudePlot();
+        }
+      });
 
-      window.addEventListener('resize', renderAll);
+      // ResizeObserver ensures canvases stay crisp even after Tailwind async styling or container resizes
       if (typeof ResizeObserver !== 'undefined') {
-        const observer = new ResizeObserver(renderAll);
-        document.querySelectorAll('canvas').forEach(el => observer.observe(el.parentElement));
+        const ro = new ResizeObserver(() => renderAll());
+        ['wrap-spectrum', 'wrap-magnitude', 'wrap-timedomain', 'wrap-selfsim-time', 'wrap-selfsim-freq'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) ro.observe(el);
+        });
       }
+      window.addEventListener('resize', renderAll);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       setupInteractions();
       setLanguage(new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en');
     });
+    window.addEventListener('load', renderAll);
   </script>
 </body>
 </html>

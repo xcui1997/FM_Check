@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3D Focal Mechanism &amp; Stereographic Projection Lab</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e40af'/%3E%3Cpath d='M3 17h6l3-9 5 17 4-13 2 5h6' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/labs-utilities.css">
+  <script src="./assets/three.min.js"></script>
+  <script src="./assets/OrbitControls.js"></script>
   <style>
     body { background: #f8fafc; color: #0f172a; }
     .font-mono {
@@ -139,13 +137,14 @@
       </div>
       <div class="lab-actions">
         <div class="lab-equation">M<sub>ij</sub> = M<sub>0</sub> (ŝ<sub>i</sub> n<sub>j</sub> + n<sub>i</sub> ŝ<sub>j</sub>)</div>
-        <div class="lab-lang" role="group" aria-label="中文 / English">
-          <button id="btnLangZH" type="button" aria-pressed="false">中文</button>
-          <button id="btnLangEN" type="button" aria-pressed="true">English</button>
+        <div class="lab-lang" role="group" aria-label="English / 中文">
+          <button lang="en" id="btnLangEN" type="button" aria-pressed="true">English</button>
+          <button lang="zh-CN" id="btnLangZH" type="button" aria-pressed="false">中文</button>
         </div>
       </div>
     </div>
     <nav data-labs id="labNavigation" aria-label="Interactive labs">
+        <a id="navCourse" href="./course.html?lang=en" style="grid-column:1/-1;background:#1d4ed8;color:white">← All chapters</a>
         <span id="navFocalMechanisms" aria-current="page">Focal Mechanisms</span>
         <a id="navGreenFunctions" href="./section_9_1_green_s_functions_the_moment_tensor_interactive_lab.html">Green’s Functions &amp; Moment Tensor</a>
         <a id="navSourceTheory" href="./chapter_9_source_theory_interactive_lab.html">Chapter 9 · Source Theory</a>
@@ -304,10 +303,10 @@
           <input type="range" id="sliderProfileAz" aria-labelledby="lblSliderProfile" min="0" max="360" step="1" value="45" class="amber-slider w-full">
         </div>
 
-        <!-- Stress Magnitude -->
+        <!-- Arrow display scale -->
         <div class="bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
           <div class="flex justify-between text-xs mb-1">
-            <span id="lblSliderStress" class="font-semibold text-slate-800">Stress Magnitude</span>
+            <span id="lblSliderStress" class="font-semibold text-slate-800">Arrow display scale</span>
             <span id="valStress" class="font-mono font-bold text-blue-700">1.20×</span>
           </div>
           <input type="range" id="sliderStress" aria-labelledby="lblSliderStress" min="0.5" max="2.0" step="0.05" value="1.20" class="rose-slider w-full">
@@ -414,7 +413,7 @@
           <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 text-[10px]">
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="chk2Field" checked class="rounded">
-              <span id="lbl2Vec" class="text-slate-700">Surface Vectors</span>
+              <span id="lbl2Vec" class="text-slate-700">P-wave polarity vectors</span>
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="chk2Rays" checked class="rounded">
@@ -458,7 +457,7 @@
           <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 text-[10px]">
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="chk3Field" checked class="rounded">
-              <span id="lbl3Vec" class="text-slate-700">Surface Vectors</span>
+              <span id="lbl3Vec" class="text-slate-700">P-wave polarity vectors</span>
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="chk3Rays" checked class="rounded">
@@ -507,7 +506,7 @@
         lblSliderProfile: "Section A–A' Azimuth",
         btnAlignParallel: '∥ Strike',
         btnAlignPerp: '⊥ Strike',
-        lblSliderStress: 'Stress Magnitude',
+        lblSliderStress: 'Arrow display scale',
         col1Title: '3D Fault Kinematics & Nodal Planes',
         col1Sub: 'Full focal sphere · Hanging-wall sawtooth slip-and-reset · NP1 & NP2',
         lblSlipReset: 'Slip → Reset',
@@ -526,7 +525,7 @@
         legLowerTitle: 'Lower Hemisphere (z ≤ 0)',
         legComp: 'Compressional (P-wave +)',
         legDilat: 'Dilatational (P-wave -)',
-        lblVec: 'Surface Vectors',
+        lblVec: 'P-wave polarity vectors',
         lblRays: 'Rays',
         col3Title: 'Cross-Section View: Back-Hemisphere Cutaway',
         col3SubPrefix: 'Cut along vertical plane',
@@ -537,7 +536,7 @@
         legBackAxes: "Horizontal: A → A' · Vertical: Depth ↓",
         legBackNote: 'Section Front shows the equal-area projection',
         regimes: {
-          low_thrust: 'Low-Angle Thrust',
+          dip_slip: 'Dip-slip (vertical / horizontal)',
           thrust: 'Thrust / Reverse',
           normal: 'Normal Fault',
           strike_slip: 'Strike-Slip',
@@ -587,7 +586,7 @@
         lblSliderProfile: "剖面 A–A' 方位角",
         btnAlignParallel: '∥ 平行走向',
         btnAlignPerp: '⊥ 垂直走向',
-        lblSliderStress: '应力幅值缩放',
+        lblSliderStress: '箭头显示缩放',
         col1Title: '三维断层运动学与双节面模型',
         col1Sub: '完整震源球 · 上盘单向滑移复位演示 · 断层面与辅助节面',
         lblSlipReset: '滑移 → 复位',
@@ -606,7 +605,7 @@
         legLowerTitle: '下半球碗壳 (z ≤ 0)',
         legComp: '压缩区 (P 波初动向上 +)',
         legDilat: '拉张区 (P 波初动向下 -)',
-        lblVec: '球面应力矢量',
+        lblVec: 'P 波极性矢量',
         lblRays: '投影射线',
         col3Title: '垂直剖面视角：后半球切割投影',
         col3SubPrefix: '沿垂直剖面线',
@@ -617,7 +616,7 @@
         legBackAxes: "水平 A → A' · 深度向下 ↓",
         legBackNote: '切换至剖面正视图查看等面积投影',
         regimes: {
-          low_thrust: '低角度逆冲断层',
+          dip_slip: '倾滑（垂直与水平节面）',
           thrust: '逆冲 / 逆断层',
           normal: '正断层',
           strike_slip: '走滑断层',
@@ -898,12 +897,13 @@
           const pVec = trendPlungeToNed(parseFloat(pMatch[1]), parseFloat(pMatch[2]));
           let tVec = trendPlungeToNed(parseFloat(tMatch[1]), parseFloat(tMatch[2]));
           const dotPT = dotVec(pVec, tVec);
-          if (Math.abs(dotPT) > 1 - 1e-10) return null;
+          // P and T must be orthogonal. Allow at most 2° for rounded inputs.
+          if (Math.abs(dotPT) > Math.sin(2*DEG2RAD) + 1e-12) return null;
           tVec = normalizeVec([tVec[0] - dotPT * pVec[0], tVec[1] - dotPT * pVec[1], tVec[2] - dotPT * pVec[2]]);
           const nVec = normalizeVec([tVec[0] + pVec[0], tVec[1] + pVec[1], tVec[2] + pVec[2]]);
           const dVec = normalizeVec([tVec[0] - pVec[0], tVec[1] - pVec[1], tVec[2] - pVec[2]]);
           const sdr = normalSlipToSDR(nVec, dVec);
-          return { ...sdr, formatKey: 'pt' };
+          return { ...sdr, formatKey: 'pt', adjustedT:Math.abs(dotPT)>1e-10 ? vecToTrendPlunge(tVec) : null };
         }
       }
 
@@ -946,15 +946,19 @@
       return null;
     }
 
-    function getRegimeKey(dipDeg, rakeDeg) {
-      const r = rakeDeg;
-      if (Math.abs(r - 90) <= 30) {
-        return dipDeg <= 35 ? 'low_thrust' : 'thrust';
-      } else if (Math.abs(r + 90) <= 30) {
-        return 'normal';
-      } else if (Math.abs(r) <= 25 || Math.abs(Math.abs(r) - 180) <= 25) {
-        return 'strike_slip';
+    // A teaching classification based on axis plunge, invariant under n ↔ d.
+    // Neither nodal plane is identified as the actual fault by this test.
+    function getRegimeKey({P, T}) {
+      const b = Math.abs(crossVec(P,T)[2]);
+      if (b < 1e-8) {
+        const diff = Math.abs(T[2]) - Math.abs(P[2]);
+        if (Math.abs(diff) < 1e-8) return 'dip_slip';
+        return diff > 0 ? 'thrust' : 'normal';
       }
+      const cutoff = Math.sin(50 * DEG2RAD) - 1e-10;
+      if (Math.abs(T[2]) >= cutoff) return 'thrust';
+      if (Math.abs(P[2]) >= cutoff) return 'normal';
+      if (b >= cutoff) return 'strike_slip';
       return 'oblique';
     }
 
@@ -1024,7 +1028,6 @@
           uRight:       { value: new THREE.Vector3(1, 0, 0) },
           uDown:        { value: new THREE.Vector3(0, 0, 1) },
           uInto:        { value: new THREE.Vector3(0, -1, 0) },
-          uStressScale: { value: 1.2 },
           uLightDir:    { value: new THREE.Vector3(0.48, 0.72, 0.50).normalize() },
           uCompDeep:    { value: new THREE.Color('#0e7490') },
           uCompBright:  { value: new THREE.Color('#06b6d4') },
@@ -1048,7 +1051,6 @@
           uniform vec3 uRight;
           uniform vec3 uDown;
           uniform vec3 uInto;
-          uniform float uStressScale;
           uniform vec3 uLightDir;
           uniform vec3 uCompDeep;
           uniform vec3 uCompBright;
@@ -1071,7 +1073,7 @@
             float aaWidth = max(length(gradSurf), 0.15) * 0.0085;
             float mask = smoothstep(-aaWidth, aaWidth, A);
 
-            float ampGain = clamp(abs(A) * 2.1 * (0.75 + 0.25 * uStressScale), 0.0, 1.0);
+            float ampGain = clamp(abs(A) * 2.1, 0.0, 1.0);
             vec3 compCol = mix(uCompDeep, uCompBright, ampGain * 0.65 + 0.15);
             vec3 baseColor = mix(uDilatColor, compCol, mask);
 
@@ -1119,7 +1121,6 @@
           uRight:       { value: new THREE.Vector3(1, 0, 0) },
           uDown:        { value: new THREE.Vector3(0, 0, 1) },
           uInto:        { value: new THREE.Vector3(0, -1, 0) },
-          uStressScale: { value: 1.2 },
           uRimColor:    { value: new THREE.Color('#38bdf8') },
           uCompDeep:    { value: new THREE.Color('#0e7490') },
           uCompBright:  { value: new THREE.Color('#06b6d4') },
@@ -1140,7 +1141,6 @@
           uniform vec3 uRight;
           uniform vec3 uDown;
           uniform vec3 uInto;
-          uniform float uStressScale;
           uniform vec3 uRimColor;
           uniform vec3 uCompDeep;
           uniform vec3 uCompBright;
@@ -1174,7 +1174,7 @@
             float aaWidth = max(length(gradSurf), 0.15) * 0.0085;
             float mask = smoothstep(-aaWidth, aaWidth, A);
 
-            float ampGain = clamp(abs(A) * 2.1 * (0.75 + 0.25 * uStressScale), 0.0, 1.0);
+            float ampGain = clamp(abs(A) * 2.1, 0.0, 1.0);
             vec3 compCol = mix(uCompDeep, uCompBright, ampGain * 0.65 + 0.15);
             vec3 col = mix(uDilatColor, compCol, mask);
 
@@ -1665,14 +1665,12 @@
         bowlMat.uniforms.uRight.value.copy(right3);
         bowlMat.uniforms.uDown.value.copy(down3);
         bowlMat.uniforms.uInto.value.copy(into3);
-        bowlMat.uniforms.uStressScale.value = stressMag;
 
         discMat.uniforms.uNormal.value.copy(n3);
         discMat.uniforms.uSlip.value.copy(d3);
         discMat.uniforms.uRight.value.copy(right3);
         discMat.uniforms.uDown.value.copy(down3);
         discMat.uniforms.uInto.value.copy(into3);
-        discMat.uniforms.uStressScale.value = stressMag;
 
         const ringKey = `${profileAzDeg}_${lang}`;
         if (lastRenderedKey !== ringKey) {
@@ -1735,7 +1733,7 @@
           ];
           const amp = 2 * dotVec(fm.n, dirNed) * dotVec(fm.d, dirNed);
           const mag = Math.abs(amp) * stressMag;
-          if (mag < 0.08) {
+          if (Math.abs(amp) < 0.08) {
             obj.visible = false;
             return;
           }
@@ -1839,11 +1837,10 @@
     // Direct links may select a language. Carry it through to the other labs.
     function syncLabLanguage(lang) {
       document.querySelectorAll('[data-labs] a').forEach(link => { link.search = '?lang=' + lang; });
-      if (location.protocol === 'file:') return;
       const url = new URL(location.href);
       if (url.searchParams.get('lang') !== lang) {
         url.searchParams.set('lang', lang);
-        history.replaceState(history.state, '', url);
+        try { history.replaceState(history.state, '', url.href); } catch { /* Some local file viewers restrict URL updates. */ }
       }
     }
 
@@ -1861,6 +1858,7 @@
 
       document.getElementById('uiTitle').textContent = d.uiTitle;
       document.getElementById('labNavigation').setAttribute('aria-label', d.labNavigation);
+      document.getElementById('navCourse').textContent = lang === 'zh' ? '← 全书目录' : '← All chapters';
       document.getElementById('navFocalMechanisms').textContent = d.navFocalMechanisms;
       document.getElementById('navGreenFunctions').textContent = d.navGreenFunctions;
       document.getElementById('navSourceTheory').textContent = d.navSourceTheory;
@@ -1930,8 +1928,12 @@
       const d = I18N[state.lang];
       const statusEl = document.getElementById('parseStatus');
       if (state.lastStatusType === 'parsed') {
-        const [fmtKey, s, dip, r] = state.lastStatusArgs;
+        const [fmtKey, s, dip, r, adjustedT] = state.lastStatusArgs;
         statusEl.textContent = d.statusParsed(d.formats[fmtKey], formatAngle(s).replace('°', ''), formatAngle(dip).replace('°', ''), formatAngle(r).replace('°', ''));
+        if (adjustedT) {
+          statusEl.textContent += (state.lang === 'zh' ? ' · 舍入校正后 T 轴约为 ' : ' · Rounded input corrected to orthogonal T ≈ ')
+            + adjustedT.trend + '° / ' + adjustedT.plunge + '°';
+        }
         statusEl.className = 'font-mono text-xs text-emerald-700';
       } else if (state.lastStatusType === 'preset') {
         statusEl.textContent = d.statusPreset(state.lastStatusArgs[0]);
@@ -1941,7 +1943,9 @@
         statusEl.textContent = d.statusSwapped(np1Str, np2Str);
         statusEl.className = 'font-mono text-xs text-purple-700';
       } else if (state.lastStatusType === 'error') {
-        statusEl.textContent = d.statusError;
+        statusEl.textContent = state.lastStatusArgs[0] === 'pt'
+          ? (state.lang === 'zh' ? 'P 与 T 轴应正交，请检查倾伏向和倾伏角。允许 2° 的舍入误差。' : 'P and T must be orthogonal within 2°. Check both trends and plunges.')
+          : d.statusError;
         statusEl.className = 'font-mono text-xs text-rose-700';
       } else {
         statusEl.textContent = d.statusDefault;
@@ -1981,10 +1985,13 @@
       const lblSecAz = document.getElementById('lblSecAz');
       if (lblSecAz) lblSecAz.textContent = `A–A' (${Math.round(state.profileAz)}°)`;
 
-      const regimeKey = getRegimeKey(state.dip, state.rake);
+      const regimeKey = getRegimeKey(fm);
       const pTP = vecToTrendPlunge(fm.P);
       const tTP = vecToTrendPlunge(fm.T);
 
+      document.getElementById('badgeRegime').title = state.lang === 'zh'
+        ? 'B 轴水平时为纯倾滑，按 T 与 P 轴倾伏角大小判定逆、正或未定。其余按 T、P、B 轴倾伏角达到 50° 归为逆、正、走滑，否则归为斜滑。无法确定真实断层面。'
+        : 'Horizontal B gives dip-slip, classified by relative T and P plunge. Otherwise ≥50° plunge of T, P or B denotes predominantly reverse, normal or strike-slip. The rest are oblique.';
       document.getElementById('badgeRegime').textContent = d.regimes[regimeKey];
       document.getElementById('readNP1').textContent = formatSDRTriplet(state.conjugatePair.np1);
       document.getElementById('readNP2').textContent = formatSDRTriplet(state.conjugatePair.np2);
@@ -2044,12 +2051,12 @@
       if (parsed) {
         setPrimarySDR(parsed.strike, parsed.dip, parsed.rake, true);
         state.lastStatusType = 'parsed';
-        state.lastStatusArgs = [parsed.formatKey, parsed.strike, parsed.dip, parsed.rake];
+        state.lastStatusArgs = [parsed.formatKey, parsed.strike, parsed.dip, parsed.rake, parsed.adjustedT];
         refreshStatusText();
         updateAll();
       } else {
         state.lastStatusType = 'error';
-        state.lastStatusArgs = [];
+        state.lastStatusArgs = /P\s*[:=(]/i.test(raw) && /T\s*[:=(]/i.test(raw) ? ['pt'] : [];
         refreshStatusText();
       }
     }

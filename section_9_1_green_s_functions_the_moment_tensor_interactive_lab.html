@@ -5,22 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Section 9.1: Green's Functions &amp; The Moment Tensor | Interactive Lab</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e40af'/%3E%3Cpath d='M3 17h6l3-9 5 17 4-13 2 5h6' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans SC"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="./assets/labs-utilities.css">
   <style>
     body {
       background-color: #F8FAFC;
@@ -115,13 +100,14 @@
       </div>
       <div class="lab-actions">
         <div class="lab-equation">u<sub>i</sub> = ∑<sub>j,k</sub> M<sub>jk</sub> ∗ ∂G<sub>ij</sub> / ∂ξ<sub>k</sub></div>
-        <div class="lab-lang" role="group" aria-label="中文 / English">
-          <button type="button" id="btn-lang-zh" data-lang="zh" aria-pressed="false">中文</button>
-          <button type="button" id="btn-lang-en" data-lang="en" aria-pressed="true">English</button>
+        <div class="lab-lang" role="group" aria-label="English / 中文">
+          <button lang="en" type="button" id="btn-lang-en" data-lang="en" aria-pressed="true">English</button>
+          <button lang="zh-CN" type="button" id="btn-lang-zh" data-lang="zh" aria-pressed="false">中文</button>
         </div>
       </div>
     </div>
     <nav data-labs id="lab-navigation" aria-label="Interactive labs">
+      <a href="./course.html?lang=en" data-en="← All chapters" data-zh="← 全书目录" style="grid-column:1/-1;background:#1d4ed8;color:white">← All chapters</a>
       <a href="./index.html" data-en="Focal Mechanisms" data-zh="三维震源机制">Focal Mechanisms</a>
       <span aria-current="page" data-en="Green’s Functions &amp; Moment Tensor" data-zh="格林函数与地震矩张量">Green’s Functions &amp; Moment Tensor</span>
       <a href="./chapter_9_source_theory_interactive_lab.html" data-en="Chapter 9 · Source Theory" data-zh="第 9 章 · 震源理论">Chapter 9 · Source Theory</a>
@@ -599,7 +585,7 @@
               <div class="text-xs space-y-1">
                 <div id="cell-detail-title" class="font-bold text-blue-900">M₁₂ (M_xy): Horizontal Shear Couple (f₁ force, δξ₂ arm)</div>
                 <p id="cell-detail-desc" class="text-slate-700 leading-snug">
-                  Opposing forces ±f₁ along North (x₁) offset along East (x₂). Generates clockwise torque around vertical axis; pairs with M₂₁.
+                  Opposing forces ±f₁ along North (x₁) offset along East (x₂). Generates counterclockwise torque viewed from above. It pairs with M₂₁.
                 </p>
               </div>
             </div>
@@ -780,27 +766,27 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3 text-xs">
             <div>
-              <label class="text-slate-600 font-semibold block mb-1" data-en="Source Operator" data-zh="震源算子 (Operator)">Source Operator</label>
+              <label for="green-mode" class="text-slate-600 font-semibold block mb-1" data-en="Source Operator" data-zh="震源算子 (Operator)">Source Operator</label>
               <select id="green-mode" onchange="updateGreenSimulation()" class="w-full bg-white text-slate-900 font-medium border border-slate-300 rounded-lg px-2 py-1.5 outline-none focus:border-blue-500">
-                <option value="single">1. Single Force Gᵢ₁</option>
-                <option value="dipole">2. Linear Dipole ∂Gᵢ₁/∂ξ₁</option>
-                <option value="couple">3. Single Couple ∂Gᵢ₁/∂ξ₂</option>
-                <option value="doubleCouple" selected>4. Double Couple (DC)</option>
+                <option value="single" data-en="1. Single Force Gᵢ₁" data-zh="1. 单力 Gᵢ₁">1. Single Force Gᵢ₁</option>
+                <option value="dipole" data-en="2. Linear Dipole ∂Gᵢ₁/∂ξ₁" data-zh="2. 线性偶极 ∂Gᵢ₁/∂ξ₁">2. Linear Dipole ∂Gᵢ₁/∂ξ₁</option>
+                <option value="couple" data-en="3. Single Couple ∂Gᵢ₁/∂ξ₂" data-zh="3. 单力偶 ∂Gᵢ₁/∂ξ₂">3. Single Couple ∂Gᵢ₁/∂ξ₂</option>
+                <option value="doubleCouple" selected data-en="4. Double Couple (DC)" data-zh="4. 双力偶 (DC)">4. Double Couple (DC)</option>
               </select>
             </div>
             <div>
               <div class="flex justify-between mb-1 font-semibold">
-                <span class="text-slate-600" data-en="Lever Arm δξ" data-zh="力臂微元间距 δξ">Lever Arm δξ</span>
+                <span class="text-slate-600" id="green-delta-label" data-en="Lever Arm δξ" data-zh="力臂微元间距 δξ">Lever Arm δξ</span>
                 <span id="val-delta-xi" class="font-mono text-amber-700">0.25 km</span>
               </div>
-              <input type="range" id="slider-delta-xi" min="0.05" max="0.85" step="0.05" value="0.25" class="w-full mt-1" oninput="updateGreenSimulation()">
+              <input type="range" id="slider-delta-xi" aria-labelledby="green-delta-label" min="0.05" max="0.85" step="0.05" value="0.25" class="w-full mt-1" oninput="updateGreenSimulation()">
             </div>
             <div>
               <div class="flex justify-between mb-1 font-semibold">
-                <span class="text-slate-600" data-en="Station Azimuth φ" data-zh="台站方位角 φ">Station Azimuth φ</span>
+                <span class="text-slate-600" id="green-azimuth-label" data-en="Station Azimuth φ" data-zh="台站方位角 φ">Station Azimuth φ</span>
                 <span id="val-station-az" class="font-mono text-blue-700">30°</span>
               </div>
-              <input type="range" id="slider-station-az" min="0" max="360" step="1" value="30" class="w-full mt-1" oninput="updateAzimuthFromSlider(this.value)">
+              <input type="range" id="slider-station-az" aria-labelledby="green-azimuth-label" min="0" max="360" step="1" value="30" class="w-full mt-1" oninput="updateAzimuthFromSlider(this.value)">
             </div>
           </div>
 
@@ -828,28 +814,27 @@
         <div class="lg:col-span-5 flex flex-col gap-4">
 
           <div class="card-academic rounded-2xl p-4 space-y-2 bg-amber-50/40 border-amber-200">
-            <div class="text-xs font-extrabold text-amber-900 uppercase tracking-wider" data-en="Physical Intuition: Why Does f(t) Become Time Derivative Ṁ(t)?" data-zh="核心物理图解：为什么 f(t) 会变成时间导数 Ṁ(t)？">
-              Physical Intuition: Why Does f(t) Become Time Derivative Ṁ(t)?
+            <div class="text-xs font-extrabold text-amber-900 tracking-wider" data-en="Why does a force pair give a time derivative?" data-zh="为什么力对会产生时间导数？">
+              Why does a force pair give a time derivative?
             </div>
-            <p class="text-xs text-slate-700 leading-relaxed" data-en="Because the two opposing forces are separated by δξ, their waves arrive with a tiny time lag δt = δξ·cosθ / c. Subtracting two slightly shifted identical pulses produces the first time derivative! Adjust δξ on the left to see this interference." data-zh="因为反向力偶的两个力相距 δξ，它们发出的地震波到达台站存在微小时间差 δt = δξ·cosθ / c。两个时间略微错开、极性相反的相同脉冲相减，在数学上正比于时间一阶导数！调节左侧 δξ 滑块可亲眼观察此干涉过程。">
-              Because the two opposing forces are separated by δξ, their waves arrive with a tiny time lag δt = δξ·cosθ / c. Subtracting two slightly shifted identical pulses produces the first time derivative! Adjust δξ on the left to see this interference.
+            <p class="text-xs text-slate-700 leading-relaxed" data-en="The signed delay is Δt = δξ (n · a)/v, with ray direction n, arm direction a and wave speed v. Each force contributes separately. The scaled sum approaches a derivative as the arm shrinks. A double couple uses two perpendicular pairs." data-zh="带符号时差 Δt = δξ (n · a)/v，n 为射线方向，a 为力臂方向，v 为相应波速。各力单独贡献波形，力臂缩短时，经缩放的叠加趋向导数。双力偶含两组正交的力对。">
+              The signed delay is Δt = δξ (n · a)/v, with ray direction n, arm direction a and wave speed v. Each force contributes separately. The scaled sum approaches a derivative as the arm shrinks. A double couple uses two perpendicular pairs.
             </p>
           </div>
 
           <div class="card-academic rounded-2xl p-4 flex-1 flex flex-col">
-            <div class="flex items-center justify-between mb-2">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900" data-en="3-Trace Wave Interference Breakdown at Station x (u_R)" data-zh="台站 x 三行同步波形干涉拆解 (u_R 径向)">3-Trace Wave Interference Breakdown at Station x (u_R)</h3>
-                <p class="text-[11px] text-slate-500" data-en="Trace ① (+f) + Trace ② (-f inverted) = Trace ③ Net Couple Waveform" data-zh="道① +f 贡献 + 道② -f 反相贡献 ＝ 道③ 净偶极波形">Trace ① (+f) + Trace ② (-f inverted) = Trace ③ Net Couple Waveform</p>
+            <div class="mb-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <h3 class="text-sm font-bold text-slate-900" data-en="Radial P and transverse S waves" data-zh="径向 P 波与横向 S 波">Radial P and transverse S waves</h3>
+                <span id="amp-ratio-badge" class="text-[11px] font-mono font-bold px-2 py-1 rounded bg-slate-100 text-slate-800 border border-slate-200">P: +0.87 | S: +0.50</span>
               </div>
-              <span id="amp-ratio-badge" class="text-[11px] font-mono font-bold px-2 py-1 rounded bg-slate-100 text-slate-800 border border-slate-200">
-                P: +0.87 | S: +0.50
-              </span>
+              <p class="text-xs text-slate-500" data-en="The badge gives point-source radiation factors. Each panel uses its own arrival time and normalization. Compare signs and shapes within a panel. P and S amplitudes cannot be compared." data-zh="数字表示点源辐射因子。两栏以各自的到时为零点并独立归一化。请在同一栏比较极性和形状，P、S 波振幅不可直接比较。">The badge gives point-source radiation factors. Each panel uses its own arrival time and normalization. Compare signs and shapes within a panel. P and S amplitudes cannot be compared.</p>
             </div>
 
             <div class="flex-1 min-h-[290px] bg-slate-50 rounded-xl border border-slate-200 p-2">
               <canvas id="canvas-green-seismogram" class="w-full h-full"></canvas>
             </div>
+            <p id="green-lags" class="text-xs text-slate-700 font-mono mt-2"></p>
           </div>
 
         </div>
@@ -934,8 +919,8 @@
               <h3 class="text-base font-bold text-slate-900" data-en="6 Weighted Elementary Force-Couple Traces &amp; Total Sum uᵢ(t)" data-zh="6 个基本力偶加权贡献与总合成地震图 uᵢ(t)">
                 6 Weighted Elementary Force-Couple Traces &amp; Total Sum uᵢ(t)
               </h3>
-              <p class="text-xs text-slate-500" data-en="Left icons show force-couple geometry; right curves show weighted waveforms; bottom bold curve is the total sum." data-zh="左侧图标展示该分量对应的力偶几何，右侧波形为加权贡献，底部粗黑线为六项代数之和。">
-                Left icons show force-couple geometry; right curves show weighted waveforms; bottom bold curve is the total sum.
+              <p class="text-xs text-slate-500" data-en="The bottom row sums six weighted traces. Each wave type uses a schematic scale without the speed factors α⁻³ and β⁻³. Compare polarity and cancellation only. P and S amplitudes cannot be compared." data-zh="底道为六项加权波形之和。各波型采用示意尺度，略去 α⁻³ 和 β⁻³ 等波速因子。可比较极性及相消关系，P、S 波振幅不可直接比较。">
+                The bottom row sums six weighted traces. Each wave type uses a schematic scale without the speed factors α⁻³ and β⁻³. Compare polarity and cancellation only. P and S amplitudes cannot be compared.
               </p>
             </div>
             <button type="button" onclick="syncTab3FromTab1()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800 transition" data-en="↻ Sync Weights from Tab 1" data-zh="↻ 同步模块一的 Mⱼₖ 权重">
@@ -976,8 +961,8 @@
         </div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
           <div class="font-bold text-amber-800 text-sm" data-en="3. Discussion Question" data-zh="3. 课堂思考题">3. Discussion Question</div>
-          <p class="text-slate-700" data-en="Question: If an underground pure isotropic explosion occurs (M₁₁ = M₂₂ = M₃₃ = M₀, off-diagonals = 0), what is the far-field S-wave amplitude in a homogeneous infinite medium? (Hint: Test orthogonal dipoles in Tab 2 to see S-wave cancellation!)" data-zh="思考：如果地下发生纯各向同性爆炸（M₁₁ = M₂₂ = M₃₃ = M₀，非对角元全为 0），在均匀无限大介质中远场 S 波振幅是多少？（提示：在模块二选择“线性偶极”观察三个正交偶极叠加后的 S 波相消！）">
-            Question: If an underground pure isotropic explosion occurs (M₁₁ = M₂₂ = M₃₃ = M₀, off-diagonals = 0), what is the far-field S-wave amplitude in a homogeneous infinite medium? (Hint: Test orthogonal dipoles in Tab 2 to see S-wave cancellation!)
+          <p class="text-slate-700" data-en="Does an isotropic explosion radiate far-field S waves in a homogeneous infinite medium? Choose Isotropic Explosion in tab 1, then sync weights in tab 3. Check u_T and the later S arrivals on u_R and u_Z." data-zh="均匀无限介质中的各向同性爆炸能否激发远场 S 波？在模块一选择各向同性爆炸，再到模块三同步权重，检查 u_T 以及 u_R、u_Z 上较晚的 S 波到时。">
+            Does an isotropic explosion radiate far-field S waves in a homogeneous infinite medium? Choose Isotropic Explosion in tab 1, then sync weights in tab 3. Check u_T and the later S arrivals on u_R and u_Z.
           </p>
         </div>
       </div>
@@ -1040,9 +1025,9 @@
       '12': {
         fDir: 'x', armDir: 'y',
         titleZh: 'M₁₂ (M_xy)：水平剪切力偶 (x₁-力, x₂-力臂)',
-        descZh: '沿 y 方向(东)错开力臂 δξ₂，施加沿 x 方向(北)的反向力偶 ±f₁。产生绕垂向轴的顺时针剪切趋势，需与 M₂₁ 配对平衡。',
+        descZh: '沿 y 方向(东)错开力臂 δξ₂，施加沿 x 方向(北)的反向力偶 ±f₁。产生俯视时绕垂向轴的逆时针力矩，需与 M₂₁ 配对平衡。',
         titleEn: 'M₁₂ (M_xy): Horizontal Shear Couple (f₁ force, δξ₂ arm)',
-        descEn: 'Opposing forces ±f₁ along North (x₁) offset along East (x₂). Generates clockwise torque around vertical axis; pairs with M₂₁.'
+        descEn: 'Opposing forces ±f₁ along North (x₁) offset along East (x₂). Generates counterclockwise torque viewed from above. It pairs with M₂₁.'
       },
       '13': {
         fDir: 'x', armDir: 'z',
@@ -1101,11 +1086,10 @@
     // Direct links may select a language. Carry it through to the other labs.
     function syncLabLanguage(lang) {
       document.querySelectorAll('[data-labs] a').forEach(link => { link.search = '?lang=' + lang; });
-      if (location.protocol === 'file:') return;
       const url = new URL(location.href);
       if (url.searchParams.get('lang') !== lang) {
         url.searchParams.set('lang', lang);
-        history.replaceState(history.state, '', url);
+        try { history.replaceState(history.state, '', url.href); } catch { /* Some local file viewers restrict URL updates. */ }
       }
     }
 
@@ -1793,10 +1777,10 @@
           const sVec = [Math.cos(strikeRad), Math.sin(strikeRad), 0];
           const uVec = [-n[2] * sVec[1], n[2] * sVec[0], n[0] * sVec[1] - n[1] * sVec[0]];
           const cosR = d[0]*sVec[0] + d[1]*sVec[1] + d[2]*sVec[2];
-          const sinR = -(d[0]*uVec[0] + d[1]*uVec[1] + d[2]*uVec[2]);
+          const sinR = (d[0]*uVec[0] + d[1]*uVec[1] + d[2]*uVec[2]);
           rakeRad = Math.atan2(sinR, cosR);
         }
-        let strike = Math.round((strikeRad * 180 / Math.PI + 360) % 360);
+        let strike = Math.round((strikeRad * 180 / Math.PI + 360) % 360) % 360;
         let dip = Math.round(dipRad * 180 / Math.PI);
         let rake = Math.round(rakeRad * 180 / Math.PI);
         if (rake > 180) rake -= 360;
@@ -1963,7 +1947,7 @@
     function project3D(x1, x2, x3, cx, cy, scale) {
       const wx = x2;
       const wy = -x3;
-      const wz = x1;
+      const wz = -x1; // East × Up = South, toward viewer at yaw = pitch = 0.
 
       const cosY = Math.cos(state.cam.yaw), sinY = Math.sin(state.cam.yaw);
       const cosP = Math.cos(state.cam.pitch), sinP = Math.sin(state.cam.pitch);
@@ -2285,7 +2269,7 @@
         let rP = 0;
         if (mode === 'single') rP = Math.abs(Math.cos(phi));
         else if (mode === 'dipole') rP = Math.pow(Math.cos(phi), 2);
-        else if (mode === 'couple') rP = Math.abs(Math.sin(phi) * Math.cos(phi)) * 1.8;
+        else if (mode === 'couple') rP = Math.abs(Math.sin(phi) * Math.cos(phi));
         else rP = Math.abs(Math.sin(2 * phi));
 
         const rad = orbitR * 0.78 * rP;
@@ -2307,7 +2291,7 @@
       ctx.strokeStyle = '#94A3B8';
       ctx.lineWidth = 1.2;
       ctx.setLineDash([5, 5]);
-      if (mode === 'single') {
+      if (mode === 'single' || mode === 'dipole') {
         ctx.beginPath();
         ctx.moveTo(cx - orbitR * 1.12, cy);
         ctx.lineTo(cx + orbitR * 1.12, cy);
@@ -2327,27 +2311,25 @@
       if (mode === 'couple' || mode === 'doubleCouple') {
         const qOff = orbitR * 0.56;
         ctx.fillStyle = '#DC2626';
-        ctx.fillText('Compression (+)', cx + qOff - 38, cy - qOff);
-        ctx.fillText('Compression (+)', cx - qOff - 38, cy + qOff + 8);
+        ctx.fillText(state.lang==='zh' ? '压缩 (+)' : 'Compression (+)', cx + qOff - 38, cy - qOff);
+        ctx.fillText(state.lang==='zh' ? '压缩 (+)' : 'Compression (+)', cx - qOff - 38, cy + qOff + 8);
         ctx.fillStyle = '#2563EB';
-        ctx.fillText('Dilatation (-)', cx - qOff - 32, cy - qOff);
-        ctx.fillText('Dilatation (-)', cx + qOff - 32, cy + qOff + 8);
+        ctx.fillText(state.lang==='zh' ? '膨胀 (−)' : 'Dilatation (-)', cx - qOff - 32, cy - qOff);
+        ctx.fillText(state.lang==='zh' ? '膨胀 (−)' : 'Dilatation (-)', cx + qOff - 32, cy + qOff + 8);
       } else if (mode === 'single') {
         ctx.fillStyle = '#DC2626';
-        ctx.fillText('Compression (+)', cx - 42, cy - orbitR * 0.62);
+        ctx.fillText(state.lang==='zh' ? '压缩 (+)' : 'Compression (+)', cx - 42, cy - orbitR * 0.62);
         ctx.fillStyle = '#2563EB';
-        ctx.fillText('Dilatation (-)', cx - 36, cy + orbitR * 0.68);
+        ctx.fillText(state.lang==='zh' ? '膨胀 (−)' : 'Dilatation (-)', cx - 36, cy + orbitR * 0.68);
       } else if (mode === 'dipole') {
         ctx.fillStyle = '#DC2626';
-        ctx.fillText('Compression (+)', cx - 42, cy - orbitR * 0.62);
-        ctx.fillText('Compression (+)', cx - 42, cy + orbitR * 0.68);
+        ctx.fillText(state.lang==='zh' ? '压缩 (+)' : 'Compression (+)', cx - 42, cy - orbitR * 0.62);
+        ctx.fillText(state.lang==='zh' ? '压缩 (+)' : 'Compression (+)', cx - 42, cy + orbitR * 0.68);
       }
 
-      if (mode !== 'dipole') {
-        ctx.fillStyle = '#64748B';
-        ctx.font = '10px "Inter", sans-serif';
-        ctx.fillText('Nodal Line', cx + orbitR * 0.72, cy - 5);
-      }
+      ctx.fillStyle = '#64748B';
+      ctx.font = '10px "Inter", sans-serif';
+      ctx.fillText(state.lang === 'zh' ? '节线' : 'Nodal line', cx + orbitR * 0.72, cy - 5);
 
       // Receiver Station Orbit Circle
       ctx.strokeStyle = '#CBD5E1';
@@ -2359,7 +2341,7 @@
       // Expanding P and S Wavefronts
       const maxWaveR = orbitR * 1.25;
       const pR = (state.green.pulseTime % 1.45) * maxWaveR;
-      const sR = pR * 0.58;
+      const sR = pR / Math.sqrt(3);
 
       const drawWaveRing = (rad, color, width) => {
         if (rad <= 3) return;
@@ -2455,140 +2437,103 @@
       ctx.restore();
     }
 
+    // Horizontal far field in North/East coordinates. For each force pair
+    // project the separation onto the ray BEFORE applying the time shift.
+    // Components are individually normalized; signs and delays are physical.
+    function greenComponents(mode, az, delta) {
+      const n = [Math.cos(az), Math.sin(az)];
+      const single = mode === 'single';
+      // Each entry specifies the directions of the force and lever arm.
+      const pairs = single ? [[0, null]] : mode === 'dipole' ? [[0,0]]
+        : mode === 'couple' ? [[0,1]] : [[0,1],[1,0]];
+      return [n,[-n[1],n[0]]].map((projection,j) => {
+        const speed = j === 0 ? 6 : 6 / Math.sqrt(3);
+        const duration = .18;
+        const peak = Math.sqrt(2/Math.E) / duration;
+        const terms = pairs.map(([force,arm]) => ({
+          gain: projection[force],
+          lag: single ? 0 : delta * n[arm] / speed
+        }));
+        const factor = pairs.reduce((sum,[force,arm]) =>
+          sum + projection[force]*(single ? 1 : n[arm]),0);
+        const pulse = t => Math.exp(-((t / duration) ** 2));
+        const rows = [[],[],[]];
+        for (let i=0; i<=240; i++) {
+          const t = (i-120) / 160;
+          let plus=0, minus=0;
+          for (const {gain,lag} of terms) {
+            plus += gain * pulse(t + lag/2);
+            if (!single) minus -= gain * pulse(t - lag/2);
+          }
+          rows[0].push(plus);
+          rows[1].push(minus);
+          rows[2].push((plus+minus) * (single ? 1 : speed/(delta*peak)));
+        }
+        return {rows,terms,speed,factor: Math.abs(factor)<1e-12 ? 0 : factor};
+      });
+    }
+
     function drawGreenSeismogram() {
       const canvas = document.getElementById('canvas-green-seismogram');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const dpr = window.devicePixelRatio || 1;
-      const w = canvas.width / dpr;
-      const h = canvas.height / dpr;
-
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, w, h);
-
-      const az = (state.green.stationAzDeg * Math.PI) / 180;
-      const mode = state.green.mode;
-      const delta = state.green.deltaXi;
-
-      let ampP = 0, ampS = 0;
-      if (mode === 'single') {
-        ampP = Math.cos(az);
-        ampS = -Math.sin(az);
-      } else if (mode === 'dipole') {
-        ampP = Math.pow(Math.cos(az), 2);
-        ampS = -Math.sin(az) * Math.cos(az);
-      } else if (mode === 'couple') {
-        ampP = Math.sin(az) * Math.cos(az) * 1.6;
-        ampS = Math.cos(az) * Math.cos(az) * 1.2;
-      } else {
-        ampP = Math.sin(2 * az);
-        ampS = Math.cos(2 * az);
-      }
-
+      const w = canvas.width/dpr, h = canvas.height/dpr;
+      const {mode,stationAzDeg,deltaXi} = state.green;
+      const waves=greenComponents(mode,stationAzDeg*Math.PI/180,deltaXi);
+      const zh=state.lang==='zh', single=mode==='single';
+      const signed=x=>(x>=0?'+':'')+x.toFixed(2);
       document.getElementById('amp-ratio-badge').textContent =
-        `P: ${(ampP >= 0 ? '+' : '') + ampP.toFixed(2)} | S: ${(ampS >= 0 ? '+' : '') + ampS.toFixed(2)}`;
-
-      const rowH = h / 3;
-      const padL = 12, padR = 12;
-      const plotW = w - padL - padR;
-      const tMax = 10.0;
-      const tP = 2.8;
-      const tS = 5.6;
-      const halfLag = (mode === 'single') ? 0 : delta * 0.45;
-
-      const N = 220;
-      const tr1 = new Float64Array(N);
-      const tr2 = new Float64Array(N);
-      const tr3 = new Float64Array(N);
-
-      for (let i = 0; i < N; i++) {
-        const t = (i / (N - 1)) * tMax;
-        const g1P = Math.exp(-Math.pow((t - (tP - halfLag)) / 0.34, 2));
-        const g1S = Math.exp(-Math.pow((t - (tS - halfLag)) / 0.42, 2));
-
-        const g2P = Math.exp(-Math.pow((t - (tP + halfLag)) / 0.34, 2));
-        const g2S = Math.exp(-Math.pow((t - (tS + halfLag)) / 0.42, 2));
-
-        tr1[i] = ampP * g1P + 0.65 * ampS * g1S;
-        if (mode === 'single') {
-          tr2[i] = 0;
-          tr3[i] = tr1[i];
-        } else {
-          tr2[i] = -(ampP * g2P + 0.65 * ampS * g2S);
-          const norm = 1.0 / Math.max(0.28, delta * 1.35);
-          tr3[i] = (tr1[i] + tr2[i]) * norm;
-        }
-      }
-
-      const trackMeta = [
-        {
-          data: tr1,
-          color: '#DC2626',
-          title: state.lang === 'zh' ? '① 正向力 +f (ξ + δξ/2)' : '① Force +f (ξ + δξ/2)'
-        },
-        {
-          data: tr2,
-          color: '#2563EB',
-          title: mode === 'single'
-            ? (state.lang === 'zh' ? '② 单力模式，无反向力' : '② No opposing force')
-            : (state.lang === 'zh' ? '② 反向力 −f (ξ − δξ/2)' : '② Force −f (ξ − δξ/2)')
-        },
-        {
-          data: tr3,
-          color: '#0F172A',
-          title: mode === 'single'
-            ? (state.lang === 'zh' ? '③ 远场脉冲 u(t) ∝ f(t)' : '③ Far-field pulse u(t) ∝ f(t)')
-            : (state.lang === 'zh' ? '③ 叠加波场 ∂G/∂ξ' : '③ Combined field ∂G/∂ξ')
-        }
-      ];
-
-      trackMeta.forEach((tr, idx) => {
-        const yMid = rowH * (idx + 0.58);
-        const ampScale = rowH * 0.34;
-
-        [tP, tS].forEach((ta, pIdx) => {
-          const tx = padL + (ta / tMax) * plotW;
-          ctx.save();
-          ctx.setLineDash([2, 3]);
-          ctx.strokeStyle = pIdx === 0 ? 'rgba(220,38,38,0.28)' : 'rgba(37,99,235,0.28)';
-          ctx.beginPath(); ctx.moveTo(tx, rowH*idx + 18); ctx.lineTo(tx, rowH*(idx+1) - 4); ctx.stroke();
-          if (idx === 0) {
-            ctx.fillStyle = pIdx === 0 ? '#DC2626' : '#2563EB';
-            ctx.font = 'bold 10px monospace';
-            ctx.fillText(pIdx === 0 ? 'P-wave' : 'S-wave', tx + 3, rowH*idx + 26);
-          }
-          ctx.restore();
+        'P: '+signed(waves[0].factor)+' | S: '+signed(waves[1].factor);
+      document.getElementById('slider-delta-xi').disabled=single;
+      document.getElementById('val-delta-xi').textContent=single?'—':deltaXi.toFixed(2)+' km';
+      const lags=waves.map((wave,j)=>(j?'S ':'P ')+wave.terms.map(x=>(1000*x.lag).toFixed(1)).join(' / ')+' ms');
+      document.getElementById('green-lags').textContent=single
+        ? (zh?'单点力，无配对时差。':'Single point force. No pair delay.')
+        : 'Δt  ·  '+lags.join('   ·   ')+(mode==='doubleCouple'?'  (M₁₂ / M₂₁)':'');
+      if (w<60 || h<60) return;
+      ctx.save();
+      ctx.scale(dpr,dpr);
+      ctx.clearRect(0,0,w,h);
+      // Both panels use time relative to their own unperturbed arrival.
+      const rowH=(h-48)/3, panel=w/2;
+      const titles=single
+        ? (zh?['① 单力','② 无反向力','③ 净响应']:['① Single force','② No opposing force','③ Net response'])
+        : (zh?['① 正向力之和','② 反向力之和','③ 归一化叠加']:['① Positive forces','② Negative forces','③ Scaled sum']);
+      waves.forEach(({rows,speed},j)=>{
+        const x0=j*panel+7, width=panel-14;
+        ctx.textAlign='center';
+        ctx.font='bold 11px sans-serif';
+        ctx.fillStyle=j?'#1e56ae':'#a83026';
+        ctx.fillText((j?'S · u_T    ':'P · u_R    ')+speed.toFixed(2)+' km/s',x0+width/2,14,width);
+        rows.forEach((values,i)=>{
+          const y0=19+i*rowH, mid=y0+rowH*.59;
+          ctx.beginPath();
+          ctx.moveTo(x0,mid);ctx.lineTo(x0+width,mid);
+          ctx.moveTo(x0+width/2,y0+15);ctx.lineTo(x0+width/2,y0+rowH-3);
+          ctx.strokeStyle='#c2cfde';ctx.lineWidth=1;ctx.stroke();
+          ctx.fillStyle=['#c6342e','#1e5bbb','#122236'][i];
+          ctx.textAlign='left';ctx.font='600 11px sans-serif';
+          ctx.fillText(titles[i],x0,y0+11,width);
+          ctx.beginPath();
+          values.forEach((v,k)=>{
+            const x=x0+k*width/(values.length-1);
+            const y=mid-v*rowH*(i === 2 ? .32 : .23);
+            if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+          });
+          ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=i===2?2.3:1.6;ctx.stroke();
         });
-
-        ctx.strokeStyle = '#CBD5E1';
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(padL, yMid); ctx.lineTo(w - padR, yMid); ctx.stroke();
-
-        ctx.fillStyle = tr.color;
-        ctx.font = 'bold 11px "Inter", sans-serif';
-        ctx.fillText(tr.title, padL, rowH * idx + 14);
-        ctx.fillStyle = '#94A3B8';
-        ctx.font = '9px "JetBrains Mono", monospace';
-        if (w > 350) ctx.fillText(state.lang === 'zh' ? '振幅' : 'Amplitude', w - 62, rowH * idx + 14);
-        if (idx === 2) {
-          ctx.fillText(state.lang === 'zh' ? '时间 (s) →' : 'Time (s) →', w - 68, h - 4);
-        }
-
-        ctx.beginPath();
-        for (let i = 0; i < N; i++) {
-          const x = padL + (i / (N - 1)) * plotW;
-          const y = yMid - Math.max(-1.1, Math.min(1.1, tr.data[i])) * ampScale;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = tr.color;
-        ctx.lineWidth = idx === 2 ? 2.3 : 1.7;
-        ctx.stroke();
+        ctx.fillStyle='#596e85';ctx.font='10px monospace';
+        ['−0.75','0','0.75 s'].forEach((v,k)=>{
+          ctx.textAlign=['left','center','right'][k];
+          ctx.fillText(v,x0+width*k/2,h-15);
+        });
+        ctx.textAlign='center';
+        ctx.fillText('t − '+(j?'t_S':'t_P'),x0+width/2,h-3);
       });
-
       ctx.restore();
     }
+
 
     // =========================================================================
     // 6. Module 3: Linear Superposition & Synthetic Seismogram Decomposition

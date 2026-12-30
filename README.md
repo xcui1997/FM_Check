@@ -6,7 +6,11 @@
 
 ---
 
-FM_Check is a set of five browser-based labs for teaching and exploring earthquake focal mechanisms and source physics. Use the interactive views to connect fault geometry, moment tensors, and rupture models with the radiation patterns, seismograms, and spectra they produce.
+**[Open the interactive seismology course](course.html?lang=en)** · [Section plans](course/PLAN.md) · [Review notes](course/review.html) · [Verification table](course/acceptance.csv) · [Full change log](course/CHANGES.md)
+
+The bilingual course follows the second edition of Peter M. Shearer's *Introduction to Seismology*. It covers 11 chapters, 5 appendices, and 84 section labs. Keep `course.html` next to the `course/` folder and open it in a browser for offline study. Search for a topic, choose a preset, adjust the parameters, and try the self-check. On a phone, switch between the diagram and the plot or enlarge either view. Use the arrow keys or touch a plot to inspect samples, and select CSV to save the data and settings. A manual checkmark does not count as a passed self-check. Browsers may isolate progress by file when opening local pages.
+
+The five specialty labs below link back to the course catalog. Use their interactive views to connect fault geometry, moment tensors, and rupture models with the radiation patterns, seismograms, and spectra they produce.
 
 ## Live demos
 
@@ -18,7 +22,7 @@ FM_Check is a set of five browser-based labs for teaching and exploring earthqua
 | [§§9.4.2, 9.5.1 & 9.7 · Magnitude Saturation & Source Spectra](https://xcui1997.github.io/FM_Check/section_9_4_9_7_magnitude_saturation_source_spectra_lab.html?lang=en) | Compare body-wave, surface-wave, and moment magnitudes as earthquake size and source spectrum change. | [HTML](section_9_4_9_7_magnitude_saturation_source_spectra_lab.html) |
 | [Finite-Fault Inversion Lab](https://xcui1997.github.io/FM_Check/finite_fault_inversion_lab.html?lang=en) | Start with one slip pulse, recover slip from synthetic waveforms, then explore the Venezuela doublet. | [HTML](finite_fault_inversion_lab.html) |
 
-Choose **English** or **中文** in the header. Links to the other labs keep your language selection.
+All pages open in English by default. Select **中文** for Chinese. The current URL and course links keep the selection. Open an address without a language parameter to return to the English default.
 
 ## Key features
 
@@ -64,7 +68,7 @@ Choose **English** or **中文** in the header. Links to the other labs keep you
 
 ## Run locally
 
-Open the corresponding HTML file directly in a modern browser. The finite-fault lab runs offline from the single file `finite_fault_inversion_lab.html`. For the other four labs, keep [labs.css](labs.css) in the same folder as the HTML files. Their fonts and libraries load from CDNs. The focal-mechanism lab (`index.html`) uses WebGL for its 3D views.
+Open the corresponding HTML file directly in a modern browser. The finite-fault lab runs offline from the single file `finite_fault_inversion_lab.html`. For the other four labs, keep [labs.css](labs.css) in the same folder as the HTML files. Keep the bundled assets/ folder beside them. The libraries run offline and the pages use system fonts. The focal-mechanism lab (`index.html`) uses WebGL for its 3D views.
 
 GitHub Pages publishes these files from the root of the `main` branch.
 

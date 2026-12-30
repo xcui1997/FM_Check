@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Introduction to Seismology · Interactive labs</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cpath d='M2 16h6l3-6 4 16 4-21 3 14 2-3h6' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="course/home.css">
+  <script defer src="course/catalog.js"></script>
+  <script defer src="course/home.js"></script>
+</head>
+<body id="top">
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="currentColor"/>
+          <path d="M3 16h5l3-6 4 16 4-21 3 14 2-3h5" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+        </svg>
+        <span data-en="Seismology Lab" data-zh="地震学交互实验室">Seismology Lab</span>
+      </a>
+      <nav><a href="#contents" data-en="All chapters" data-zh="全书目录">All chapters</a><a href="#labs" data-en="Featured labs" data-zh="专题实验">Featured labs</a></nav>
+      <div class="languages" role="group" aria-label="English / 中文">
+        <button lang="en" type="button" data-lang="en" aria-pressed="true">English</button>
+        <button lang="zh-CN" type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div class="wrap spread">
+        <section class="cover">
+          <div class="eyebrow" data-en="Peter M. Shearer · 2nd Edition" data-zh="Peter M. Shearer · 第 2 版">Peter M. Shearer · 2nd Edition</div>
+          <h1 data-en="Introduction to Seismology" data-zh="地震学导论">Introduction to Seismology</h1>
+          <div class="subtitle" lang="en">Introduction to Seismology</div>
+          <p data-en="How far did the waves travel? Change the source distance and compare the P and S arrival times." data-zh="从一条地震记录出发。调节震源距，观察先后到达的 P 波和 S 波之间相差多少秒。">How far did the waves travel? Change the source distance and compare the P and S arrival times.</p>
+          <a class="start" id="start" href="course/ch01.html?lang=en#1.1"><span data-en="Start with Chapter 1" data-zh="从第 1 章开始">Start with Chapter 1</span> <span aria-hidden="true">→</span></a>
+          <a id="resume" hidden></a>
+        </section>
+        <figure>
+          <figcaption>
+            <strong data-en="Synthetic seismogram" data-zh="合成地震图">Synthetic seismogram</strong>
+            <output id="timeGap" for="distance" aria-live="polite" aria-label="S − P time gap" data-en-aria-label="P–S arrival time gap">—</output>
+          </figcaption>
+          <canvas id="seismogram" role="img" aria-label="P and S arrivals on the synthetic seismogram" data-en-aria-label="P and S arrivals on the synthetic seismogram" aria-describedby="seismogramDesc"></canvas>
+          <p class="sr-only" id="seismogramDesc" data-en="The P wave arrives first. The time gap to the larger S wave grows with distance." data-zh="波形示意先到达的 P 波与后到达且振幅更大的 S 波，二者时差随震源距增大。">The P wave arrives first. The time gap to the larger S wave grows with distance.</p>
+          <div class="tune">
+            <label for="distance" data-en="Source distance" data-zh="震源距">Source distance</label>
+            <input type="range" id="distance" min="90" max="240" step="1" value="168">
+            <output id="distanceValue" for="distance" aria-live="off">168 km</output>
+          </div>
+          <div class="model"><span data-en="Uniform medium" data-zh="均匀介质">Uniform medium</span> · V<sub>P</sub> = 6.0 km/s &nbsp; V<sub>S</sub> = 3.5 km/s</div>
+        </figure>
+      </div>
+    </div>
+
+    <div class="wrap body-grid">
+      <section id="contents">
+        <div class="tools">
+          <h2 data-en="All chapters" data-zh="全书目录">All chapters</h2>
+          <div class="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none">
+              <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+            </svg>
+            <input type="search" id="query" aria-label="Search titles or section numbers" data-en-aria-label="Search chapter titles and section numbers" data-en-placeholder="Search English or Chinese titles and section numbers" placeholder="Search titles or section numbers" autocomplete="off">
+          </div>
+        </div>
+        <div class="summary">
+          <span id="tally" role="status" aria-live="polite" aria-atomic="true"></span>
+          <button id="expand" type="button"></button>
+        </div>
+        <div id="directory"></div>
+        <noscript><p data-en="Please enable JavaScript to use the interactive directory." data-zh="请启用 JavaScript 查看交互实验目录。">Please enable JavaScript to use the interactive directory.</p></noscript>
+      </section>
+      <aside id="labs">
+        <h2 data-en="Featured labs" data-zh="专题实验">Featured labs</h2>
+        <p data-en="Five extended studies for Chapter 9" data-zh="配合第 9 章深入探索震源物理">Five extended studies for Chapter 9</p>
+        <div id="labLinks"></div>
+        <small data-en="All labs run offline. Keep the extracted folders together." data-zh="全套实验支持离线运行。解压后请保留文件夹结构。">All labs run offline. Keep the extracted folders together.</small>
+        <section class="checklist">
+          <h3 data-en="Learning checklist" data-zh="学习清单">Learning checklist</h3>
+          <label id="completed" for="progress"></label>
+          <progress id="progress" value="0" max="1" aria-labelledby="completed" aria-label="Learning progress" data-en-aria-label="Learning progress"></progress>
+          <small id="passedCount"></small>
+          <small id="storageNote"></small>
+          <button type="button" id="print" data-en="Print checklist" data-zh="打印学习清单">Print checklist</button>
+          <small data-en="Print a copy to track your progress offline." data-zh="提示：可打印学习清单，便于离线记录进度。">Print a copy to track your progress offline.</small>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span data-en="Page numbers refer to Peter M. Shearer, Introduction to Seismology (2nd ed.)." data-zh="页码对应 Peter M. Shearer《地震学导论》第 2 版纸质书。">Page numbers refer to Peter M. Shearer, Introduction to Seismology (2nd ed.).</span>
+    <a id="reviewLink" href="course/review.html?lang=en" data-en="Section review and notes" data-zh="逐节核查与使用说明">Section review and notes</a>
+    <a href="#top" data-en="Back to top ↑" data-zh="回到顶部 ↑">Back to top ↑</a>
+  </footer>
+</body>
+</html>

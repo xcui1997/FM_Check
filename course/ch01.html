@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-zh="地震学课程 · 交互实验" data-en="Seismology Course · Interactive Labs">Seismology Course · Interactive Labs</title>
+  <link rel="stylesheet" href="chapter.css">
+  <link rel="stylesheet" href="polish.css">
+</head>
+<body data-chapter="1">
+  <noscript><p class="noscript-note" data-zh="启用 JavaScript 后刷新页面即可使用本节实验。" data-en="Enable JavaScript and reload this page to use the interactive lab.">Enable JavaScript and reload this page to use the interactive lab.</p></noscript>
+
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="../course.html?lang=en#ch01" id="brandLink" aria-label="Return to course catalog" data-aria-zh="返回课程目录" data-aria-en="Return to course catalog">
+        <svg class="brand-mark" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="0" y="0" width="32" height="32" rx="7" fill="#2563eb"></rect>
+          <path d="M4 16 L9 16 L11 9 L14 23 L17 12 L19 18 L21 16 L28 16"
+                fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"></path>
+        </svg>
+        <span class="brand-text" id="brandTitle" data-zh="地震学交互实验室" data-en="Seismology Lab">Seismology Lab</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Main navigation" data-aria-zh="主要导航" data-aria-en="Main navigation">
+        <a class="nav-link" id="navCatalog" href="../course.html?lang=en#ch01"
+           data-zh="课程目录" data-en="Course catalog">Course catalog</a>
+        <a class="nav-link" id="navLabs" href="../course.html?lang=en#labs"
+           data-zh="专题实验" data-en="Featured labs">Featured labs</a>
+      </nav>
+
+      <div class="header-right">
+        <div class="lang-group" role="group" aria-label="Language switch" data-aria-zh="语言切换" data-aria-en="Language switch">
+          <button lang="en" type="button" class="lang-btn" id="langEn" data-lang="en" aria-pressed="true" aria-label="English" data-aria-zh="英文" data-aria-en="English">English</button>
+          <button lang="zh-CN" type="button" class="lang-btn" id="langZh" data-lang="zh" aria-pressed="false" aria-label="Chinese" data-aria-zh="中文" data-aria-en="Chinese">中文</button>
+        </div>
+
+        <div class="chapter-switch" role="group" aria-label="Switch chapter" data-aria-zh="切换章节" data-aria-en="Switch chapter">
+          <label class="sr-only" for="chapterSelect" data-zh="选择章节" data-en="Select chapter">Select chapter</label>
+          <select id="chapterSelect" class="chapter-select" aria-label="Select chapter" data-aria-zh="选择章节" data-aria-en="Select chapter"><option value="" data-zh="选择章节" data-en="Select chapter">Select chapter</option></select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="chapter-main" id="chapterMain">
+
+    <section class="section-nav-wrap" id="sectionNavWrap" aria-label="Section navigation for this chapter" aria-controls="sectionNav" data-aria-zh="本章分节导航" data-aria-en="Section navigation for this chapter">
+      <nav class="section-nav" id="sectionNav" aria-label="Sections" data-aria-zh="分节" data-aria-en="Sections" role="navigation"></nav>
+    </section>
+
+    <section class="section-head" id="sectionHead">
+      <div class="section-meta" id="sectionMeta"></div>
+      <h1 class="section-title" id="sectionQuestion"></h1>
+      <p class="section-intro" id="sectionIntro"></p>
+    </section>
+
+    <p id="labError" role="alert" hidden></p>
+    <div class="exp-actions" id="expActions">
+      <div class="presets-group" id="presetsGroup" role="group" aria-label="Presets" data-aria-zh="预设" data-aria-en="Presets"></div>
+      <button type="button" class="btn btn-reset" id="resetBtn" data-zh="重置" data-en="Reset" aria-label="Reset parameters" data-aria-zh="重置参数" data-aria-en="Reset parameters">Reset</button>
+    </div>
+
+    <!-- 移动端选项卡 -->
+    <div class="figure-tabs" id="figureTabs" role="tablist" aria-label="Figure switch" data-aria-zh="图示切换" data-aria-en="Figure switch">
+      <button type="button" class="figure-tab active" id="tabScene" data-view="scene" role="tab" aria-selected="true" aria-controls="figures" data-zh="示意图" data-en="Diagram" aria-label="Show diagram" data-aria-zh="显示示意图" data-aria-en="Show diagram">Diagram</button>
+      <button type="button" class="figure-tab" id="tabPlot" data-view="plot" role="tab" aria-selected="false" aria-controls="figures" data-zh="曲线图" data-en="Plot" aria-label="Show plot" data-aria-zh="显示曲线图" data-aria-en="Show plot">Plot</button>
+    </div>
+
+    <section class="figures" id="figures" data-view="scene" aria-label="Experiment diagram and curves" data-aria-zh="实验图示与曲线" data-aria-en="Experiment diagram and curves">
+      <figure class="panel panel-scene">
+        <div class="panel-caption">
+          <figcaption class="panel-title" id="sceneTitle"></figcaption>
+          <button type="button" class="zoom-btn" data-kind="scene" aria-label="Enlarge diagram" data-aria-zh="放大示意图" data-aria-en="Enlarge diagram" data-zh="↗ 放大" data-en="↗ Enlarge">↗ Enlarge</button>
+        </div>
+        <div class="canvas-wrap scene-wrap">
+          <canvas id="sceneCanvas" class="scene-canvas" width="600" height="320"
+                  role="img" aria-label="Physics diagram" data-aria-zh="物理示意图" data-aria-en="Physics diagram"></canvas>
+        </div>
+        <div class="playback-wrap" id="playbackWrap">
+          <button type="button" class="btn btn-play" id="playBtn" data-zh="播放" data-en="Play" data-label-play-zh="播放" data-label-play-en="Play" data-label-pause-zh="暂停" data-label-pause-en="Pause" aria-label="Play" data-aria-zh="播放" data-aria-en="Play">Play</button>
+          <input type="range" class="scrub" id="scrub" min="0" max="1000" step="1" value="250"
+                 aria-label="Progress" data-aria-zh="进度" data-aria-en="Progress">
+        </div>
+      </figure>
+      <figure class="panel panel-plot">
+        <div class="panel-caption">
+          <figcaption class="panel-title" id="plotTitle"></figcaption>
+          <button type="button" id="csvBtn" class="zoom-btn" data-aria-zh="下载本次曲线数据和参数 CSV" data-aria-en="Download curve samples and parameters as CSV" aria-label="Download curve samples and parameters as CSV">↓ CSV</button>
+          <button type="button" class="zoom-btn" data-kind="plot" aria-label="Enlarge plot" data-aria-zh="放大曲线图" data-aria-en="Enlarge plot" data-zh="↗ 放大" data-en="↗ Enlarge">↗ Enlarge</button>
+        </div>
+        <div class="canvas-wrap plot-wrap">
+          <canvas id="plotCanvas" aria-describedby="plotReadout" class="plot-canvas" width="620" height="320"
+                  role="img" tabindex="0" aria-label="Quantitative curve plot" data-aria-zh="定量曲线图" data-aria-en="Quantitative curve plot"></canvas>
+        </div>
+        <output id="plotReadout" class="plot-readout" aria-live="off"></output>
+      </figure>
+    </section>
+
+    <section class="exp-area" id="expArea" aria-label="Interactive experiment area" data-aria-zh="交互实验区" data-aria-en="Interactive experiment area">
+      <div class="metrics-row" id="metricsRow"></div>
+      <div class="controls-row" id="controlsRow" role="group" aria-label="Experiment parameters" data-aria-zh="实验参数" data-aria-en="Experiment parameters"></div>
+      <p class="insight" id="insightLine" aria-live="polite"></p>
+    </section>
+
+    <section class="theory" id="theoryArea">
+      <h2 class="block-title" id="formulaHeading" data-zh="公式与原理" data-en="Equations and reasoning">Equations and reasoning</h2>
+      <div class="formula-box" id="formulaBox"></div>
+      <p class="derivation" id="derivationText"></p>
+      <h3 class="block-subtitle" id="limitsHeading" data-zh="适用条件与失效" data-en="Assumptions and limits">Assumptions and limits</h3>
+      <p class="limits" id="limitsText"></p>
+    </section>
+
+    <section class="steps" id="stepsArea">
+      <h2 class="block-title" id="stepsHeading" data-zh="动手任务" data-en="Try it yourself">Try it yourself</h2>
+      <ol class="steps-list" id="stepsList"></ol>
+    </section>
+
+    <section class="notes" id="notesArea" hidden>
+      <h2 class="block-title" id="notesHeading" data-zh="详细提示" data-en="Further notes">Further notes</h2>
+      <div class="notes-list" id="notesList"></div>
+    </section>
+
+    <section class="quiz" id="quizArea" aria-label="Concept self-check" data-aria-zh="概念自检" data-aria-en="Concept self-check">
+      <h2 class="block-title" id="quizHeading" data-zh="概念自检" data-en="Concept check">Concept check</h2>
+      <p class="quiz-question" id="quizQuestion"></p>
+      <div class="quiz-options" id="quizOptions" role="radiogroup" aria-label="Options" data-aria-zh="选项" data-aria-en="Options"></div>
+      <div class="quiz-feedback" id="quizFeedback" aria-live="polite" hidden></div>
+      <p class="quiz-done" id="quizDone" aria-live="polite" hidden></p>
+      <button type="button" class="btn btn-retry" id="quizRetry" data-zh="重做" data-en="Retry" aria-label="Retry self-check" data-aria-zh="重做自检" data-aria-en="Retry self-check" hidden>Retry</button>
+    </section>
+
+    <nav class="section-footer" id="sectionFooter" aria-label="Previous and next section" data-aria-zh="前后节导航" data-aria-en="Previous and next section">
+      <a class="pager pager-prev" id="prevLink" href="#" aria-label="Previous section" data-aria-zh="上一节" data-aria-en="Previous section"></a>
+      <a class="pager pager-catalog" id="catalogLink" href="../course.html?lang=en#ch01"
+         data-zh="返回课程目录" data-en="Course catalog">Course catalog</a>
+      <a class="pager pager-next" id="nextLink" href="#" aria-label="Next section" data-aria-zh="下一节" data-aria-en="Next section"></a>
+    </nav>
+
+    <section class="ch9-labs" id="ch9Labs" hidden aria-labelledby="ch9LabsHeading" data-aria-zh="第9章专题实验" data-aria-en="Chapter 9 featured labs" aria-label="Chapter 9 featured labs">
+      <h2 class="block-title" id="ch9LabsHeading" data-zh="第9章专题实验" data-en="Featured labs for Chapter 9">Featured labs for Chapter 9</h2>
+      <ul class="ch9-labs-list" id="ch9LabsList"></ul>
+    </section>
+
+  </main>
+
+  <!-- 高清放大 dialog -->
+  <dialog id="zoomDialog" aria-modal="true" aria-labelledby="zoomTitle" aria-describedby="zoomScroll">
+    <div class="zoom-head">
+      <h2 id="zoomTitle" class="zoom-title" data-zh="高清图示" data-en="Enlarged view">Enlarged view</h2>
+      <button type="button" id="zoomClose" class="zoom-btn" aria-label="Close" data-aria-zh="关闭" data-aria-en="Close" data-zh="✕ 关闭" data-en="✕ Close">✕ Close</button>
+    </div>
+    <div class="zoom-scroll" id="zoomScroll">
+      <canvas id="zoomCanvas" width="800" height="400" role="img" aria-describedby="zoomReadout"></canvas>
+    </div>
+    <output id="zoomReadout" class="plot-readout" aria-live="off"></output>
+  </dialog>
+
+  <script src="catalog.js"></script>
+  <script src="plot.js"></script>
+  <script src="sketch.js"></script>
+  <script src="chapter.js"></script>
+  <script src="modules/ch01.js"></script>
+  <script src="polish.js"></script>
+</body>
+</html>

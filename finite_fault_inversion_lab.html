@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>有限断层反演实验室 · 从合成波形到地震案例</title>
+<title>Finite-Fault Inversion Lab · Synthetic waveforms and a case study</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e40af'/%3E%3Cpath d='M3 17h6l3-9 5 17 4-13 2 5h6' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{--ink:#0f172a;--sub:#475569;--gray:#64748b;--line:#e2e8f0;--sky:#eff6ff;--blue:#2563eb;--deep:#1d4ed8;--gold:#d97706;--green:#047857;--mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace}
@@ -259,7 +259,45 @@ footer details{border:0;padding:0}
       nav[data-labs] > * { padding: 6px 5px; min-height: 35px; text-wrap: balance; }
       nav[data-labs] > :last-child { grid-column: 1 / -1; }
     }
-  </style>
+  /* Course identity and compact navigation, also embedded in the standalone lab. */
+header nav[data-labs] > :first-child {
+  background:#eff5ff!important; color:#174ab2!important; border:1px solid #caddff;
+  gap:7px; white-space:nowrap;
+}
+header nav[data-labs] > :first-child::before {
+  content:""; width:21px; height:21px; flex-shrink:0; border-radius:6px;
+  background:#2563eb center/20px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 16h6l2-8 3 16 3-12 2 6 2-2h8' stroke='white' stroke-width='2.3' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+header nav[data-labs] > [aria-current="page"] {color:white!important; background:#1e50bd!important}
+header nav[data-labs] > * {font-weight:600; font-size:12.5px; border-radius:8px}
+header a:focus-visible, header button:focus-visible {outline:3px solid #4783f1;outline-offset:-3px}
+@media screen and (max-width:1100px) {
+  header nav[data-labs], header.lab-header nav[data-labs] {
+    display:flex; flex-flow:row nowrap; gap:6px; overflow-x:auto; align-items:stretch;
+    scroll-padding-inline:12px; scrollbar-width:thin; scrollbar-color:#b7c9de transparent;
+    max-width:100%; padding-block:5px 9px;
+  }
+  header nav[data-labs] > *, header.lab-header nav[data-labs] > * {
+    padding:6px 10px; min-height:37px; white-space:nowrap; flex:0 0 auto;
+  }
+  .lab-header .lab-top, header #head .brand {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:7px 10px;
+    padding-block:12px 3px;
+  }
+  .lab-header .lab-top .lab-actions, #head .brand > .flex {display:contents}
+  .lab-header .lab-top .lab-equation, #head .brand .eq {
+    display:block; grid-area:2 / 1 / 3 / -1; white-space:normal; overflow-wrap:anywhere;
+    justify-self:start; font:500 14px/1.45 Georgia,"Times New Roman",serif;
+    color:#30445e; background:transparent; padding:0; border:0; max-width:100%;
+  }
+  .lab-header .lab-top .lab-lang, #head .brand > .flex > :last-child {grid-area:1 / 2}
+  .lab-header .lab-heading h1, #head .brand h1 {font-size:17px; line-height:1.35; margin-top:5px}
+}
+@media screen and (max-width:550px) {
+  header nav[data-labs] > :first-child {position:sticky; left:0; z-index:2; box-shadow:0 0 0 3px white}
+}
+
+</style>
 </head>
 <body>
 <header><div class="wrap" id="head"></div></header>
@@ -396,7 +434,8 @@ const records=Object.fromEntries(data.waves.map(x=>[x.id,x]));
 const vr=(d,y)=>100*(1-norm(sub(d,y))/norm(d));
 const tabs=['fit','fault','solve','joint','speed','evidence'];
 const lessons=['single','sum','invert','regularize','scan'];
-let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'zh',stage=0,tab=0,timer,frame;
+const pageLanguage=()=>new URLSearchParams(location.search).get('lang')==='zh'?'zh':'en';
+let lang=pageLanguage(),stage=0,tab=0,timer,frame;
 function loadRoute(){
   const key=location.hash.slice(1);
   tab=Math.max(0,tabs.indexOf(key));
@@ -430,11 +469,11 @@ function go(i){jump(tabs[i])}
 function lesson(i){jump(lessons[i]||tabs[0])}
 function language(code){
   lang=code;
-  if(location.protocol!=='file:'){
+  try {
     const url=new URL(location.href);
     url.searchParams.set('lang',lang);
     history.replaceState(history.state,'',url);
-  }
+  } catch {}
   render();
 }
 function render(){
@@ -442,10 +481,15 @@ function render(){
   document.title=T('有限断层反演实验室','Finite-Fault Inversion Lab')+' · '+(stage===-1?principleTitle():stage===5?titles()[tab]:courseTitles()[stage]);
   const links=[['index',T('三维震源机制','Focal Mechanisms')],['section_9_1_green_s_functions_the_moment_tensor_interactive_lab',T('格林函数与地震矩张量','Green’s Functions & Moment Tensor')],['chapter_9_source_theory_interactive_lab',T('第 9 章 · 震源理论','Chapter 9 · Source Theory')],['section_9_4_9_7_magnitude_saturation_source_spectra_lab',T('震级饱和与震源谱','Magnitude Saturation & Source Spectra')]];
   const eq=['ŷ(t) = b(t) + a h(t − δ)','M₀ = ∑ μᵢ Aᵢ sᵢ','J = ‖W(Ha − d)‖² + λR','J = J<sub>data</sub> + R<sub>s</sub> + R<sub>u</sub> + R<sub>shape</sub>','Tᵢ = min<sub>p</sub> ∑ ℓ<sub>pj</sub> / V<sub>r,j</sub>','VR = 100 (1 − ‖e‖² / ‖d‖²)'];
-  html('head',`<div class="row brand"><div><div class="flex"><span class="tag">${stage===5?T('2026.06.24 · 委内瑞拉双震','2026.06.24 · Venezuela doublet'):T('震源物理 · 有限断层','Source physics · Finite faults')}</span><span class="mini">${stage===-1?principleTitle():stage===5?T('实际案例','Case study'):T('合成实验','Synthetic lab')+' · 0'+(stage+1)+' / 05'}</span></div><h1>${T('有限断层反演实验室','Finite-Fault Inversion Lab')}</h1></div><div class="flex"><span class="eq">${stage===-1?'d = G(q) s + ε':stage===5?eq[tab]:courseEquations()[stage]}</span>${opts([['zh','中文'],['en','English']],lang,'language','dark')}</div></div>
-  <nav data-labs class="labs" aria-label="${T('互动实验','Interactive labs')}">${links.map(([href,t])=>`<a href="./${href}.html?lang=${lang}">${t}</a>`).join('')}<span aria-current="page">${T('有限断层反演','Finite-Fault Inversion')}</span></nav>
+  html('head',`<div class="row brand"><div><div class="flex"><span class="tag">${stage===5?T('2026.06.24 · 委内瑞拉双震','2026.06.24 · Venezuela doublet'):T('震源物理 · 有限断层','Source physics · Finite faults')}</span><span class="mini">${stage===-1?principleTitle():stage===5?T('实际案例','Case study'):T('合成实验','Synthetic lab')+' · 0'+(stage+1)+' / 05'}</span></div><h1>${T('有限断层反演实验室','Finite-Fault Inversion Lab')}</h1></div><div class="flex"><span class="eq">${stage===-1?'d = G(q) s + ε':stage===5?eq[tab]:courseEquations()[stage]}</span>${opts([['en','English'],['zh','中文']],lang,'language','dark')}</div></div>
+  <nav data-labs class="labs" aria-label="${T('互动实验','Interactive labs')}"><a href="./course.html?lang=${lang}" style="grid-column:1/-1;background:#1d4ed8;color:white">${T('← 全书目录','← All chapters')}</a>${links.map(([href,t])=>`<a href="./${href}.html?lang=${lang}">${t}</a>`).join('')}<span aria-current="page">${T('有限断层反演','Finite-Fault Inversion')}</span></nav>
   <nav class="tabs course" aria-label="${T('课程','Course')}">${principleLink()}${courseTitles().map((title,i)=>`<button class="${stage===i?'on':''}" ${stage===i?'aria-current="step"':''} onclick="lesson(${i})"><b>${i+1}</b>${title}</button>`).join('')}</nav>
   ${stage===5?`<nav class="tabs caseTabs" aria-label="${T('案例实验','Case lessons')}">${titles().map((title,i)=>`<button class="${tab===i?'on':''}" ${tab===i?'aria-current="step"':''} onclick="go(${i})"><b>${String.fromCharCode(65+i)}</b>${title}</button>`).join('')}</nav>`:''}`);
+  const languages=document.querySelector('#head .choices.dark');
+  languages.setAttribute('role','group');
+  languages.setAttribute('aria-label',T('语言','Language'));
+  languages.children[0].lang='en';
+  languages.children[1].lang='zh-CN';
   document.querySelectorAll('.tabs .on').forEach(active=>{
     const bar=active.parentElement;bar.scrollLeft=active.offsetLeft-(bar.clientWidth-active.clientWidth)/2;
   });
@@ -459,7 +503,7 @@ function render(){
 }
 function redraw(){if(stage===-1){drawPrinciple();return}if(stage<5){updateLesson();return}[drawFit,drawFault,drawSolve,drawJoint,drawSpeed,drawEvidence][tab]();if(tab===1)drawKernel()}
 window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(redraw,80)});
-window.addEventListener('popstate',()=>{loadRoute();render()});
+window.addEventListener('popstate',()=>{lang=pageLanguage();loadRoute();render()});
 
 
 // Plots use physical coordinates. Picking and keyboard nudging share one callback.
@@ -1317,7 +1361,7 @@ function sumLesson(){
     lessonCheck(T('从 A 到 B 晚起滑 2 s，但离 E 近了 6 km。B 的信号比 A 晚多久到 E？','B starts 2 s after A but is 6 km closer to E. How much later does B arrive at E?'),['0.5 s','2 s','3.5 s'],0,T('6 km ÷ 4 km/s 节省 1.5 s，所以只晚 2 − 1.5 = 0.5 s。','The wave saves 6 km ÷ 4 km/s = 1.5 s. The delay is 2 − 1.5 = 0.5 s.'))+
     `<div class="two">${card(T('逐格算一遍到站时间','Calculate arrivals patch by patch'),`<p>${T('以下为脉冲开始时刻，单位秒。每个峰再晚 1 s 出现。即使关掉 B，也会列出它的理论到时。','Times below are pulse onsets in seconds. Peaks follow 1 s later. Theoretical arrivals are listed even if B is muted.')}</p><div id="arrivalRows"></div>`)}
     ${card(T('这就是破裂方向性','This is rupture directivity'),`<p>${T('朝 E 的每一步都会缩短波的路程，抵消一部分起滑延迟。朝 W 的路程却越来越长。两边的滑移完全相同，峰高差别来自各脉冲到站时的重叠。','Each step shortens the path to E, offsetting some rupture delay. Paths to W get longer. Both stations see the same slip distribution, but the pulses overlap differently.')}</p>`+
-    det(T('查看正演公式','See the forward model'),calc('Tᵢ = 1 + xᵢ / Vᵣ<br>tₖᵢ = Tᵢ + |xₖ − xᵢ| / c<br>yₖ(t) = ∑ sᵢ ρ(t − tₖᵢ)')+`<p>${T('xᵢ 为格心坐标，xₖ 为台站坐标。ρ 是第一课单位滑移的脉冲。这里只演示直线路径、相同增益和同极性这个特例。','xᵢ and xₖ locate a patch and receiver. ρ is the unit-slip pulse from the single-trace case exercise. These straight paths share the same gain and polarity.')}</p>`))}</div>`);
+    det(T('查看正演公式','See the forward model'),calc('Tᵢ = 1 + xᵢ / Vᵣ<br>tₖᵢ = Tᵢ + |xₖ − xᵢ| / c<br>yₖ(t) = ∑ sᵢ ρ(t − tₖᵢ)')+`<p>${T('xᵢ 为格心坐标，xₖ 为台站坐标。ρ 是第一课单位滑移的脉冲。这里只演示直线路径、相同增益和同极性这个特例。','xᵢ and xₖ locate a patch and receiver. ρ is the unit-slip pulse from synthetic lesson 1 (One patch). These straight paths share the same gain and polarity.')}</p>`))}</div>`);
   drawSum();
 }
 let sumIndex=170;
@@ -1353,10 +1397,10 @@ function inverseSetup(){
   const v=inverse.mode==='peaks'?3:4,sites=({peaks:['west'],coincident:['east'],extra:['east','west']})[inverse.mode];
   return {v,sites,records:sites.map(k=>observation(k,v,2))};
 }
-function inverseMode(mode){
+function inverseMode(mode, reset=false){
   inverse.mode=mode;inverse.auto=false;inverse.reveal=false;
   if(mode==='peaks')inverse.s=[1,1,1];
-  if(mode==='coincident')inverse.s=[2,1,1];
+  if(mode==='coincident'||(mode==='extra'&&reset))inverse.s=[2,1,1];
   inverse.cursor=mode==='peaks'?170:160;
   inverseLesson();
 }
@@ -1385,7 +1429,7 @@ function inverseLesson(){
     ${pluralRange(synKeys.map((k,i)=>keySwatch(i,T('子断层 ','Patch ')+k)),inverse.s,'manualSlip')}
     <div class="btns">${btn(T('交换 A、B','Swap A/B'),'setTriplet([inverse.s[1],inverse.s[0],inverse.s[2]])')}${btn(T('最小二乘求解','Least squares'),'resolveSlip()','primary')}</div>
     <div id="invMetrics"></div><div id="truth"></div>
-    <div class="gap" id="revealButton"></div>`,resetBtn(`inverseMode('${mode}')`));
+    <div class="gap" id="revealButton"></div>`,resetBtn(`inverseMode('${mode}',true)`));
   lessonStart(T('反过来，只看波形，能找回三格滑移吗？','Can you recover the slips from the traces alone?'),T('用已知滑移生成黑线，再把答案藏起来。你调节三格滑移，程序画出蓝线。黑线减蓝线就是残差，所有残差的平方和越小，拟合越好。','We created the black trace from known slips and hid the answer. Your slips predict the blue trace. Black minus blue is the residual. A smaller sum of squared residuals means a better fit.'),
     split(left,controls)+
     lessonCheck(T('两组不同滑移都能完全拟合一条记录，哪种办法更能区分它们？','Two slip models match one trace perfectly. What could distinguish them?'),[T('重复这条记录','Duplicate that trace'),T('换方位再观测','Observe from another direction')],1,T('同一条记录重复几次仍是同一个条件。另一个方位能改变到时差，让原本重叠的贡献分开。','An identical record repeats a constraint. A different direction can separate the arrival times.'))+
