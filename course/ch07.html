@@ -6,6 +6,7 @@
   <title data-zh="地震学课程 · 交互实验" data-en="Seismology Course · Interactive Labs">Seismology Course · Interactive Labs</title>
   <link rel="stylesheet" href="chapter.css">
   <link rel="stylesheet" href="polish.css">
+  <link rel="stylesheet" href="lessons/player.css">
 </head>
 <body data-chapter="7">
   <noscript><p class="noscript-note" data-zh="启用 JavaScript 后刷新页面即可使用本节实验。" data-en="Enable JavaScript and reload this page to use the interactive lab.">Enable JavaScript and reload this page to use the interactive lab.</p></noscript>
@@ -50,6 +51,8 @@
 
     <section class="section-head" id="sectionHead">
       <div class="section-meta" id="sectionMeta"></div>
+      <div id="firstLook" class="first-look" hidden></div>
+      <div class="fl-jump"><span data-en="Explore the science" data-zh="动手实验">Explore the science</span><a id="bookLink" href="book-en.pdf">Picture book ↗</a></div>
       <h1 class="section-title" id="sectionQuestion"></h1>
       <p class="section-intro" id="sectionIntro"></p>
     </section>
@@ -158,7 +161,10 @@
   <script src="catalog.js"></script>
   <script src="plot.js"></script>
   <script src="sketch.js"></script>
-  <script src="chapter.js"></script>
+  <script src="lessons/player.js"></script>
+  <script src="lessons/paths.js"></script>
+  <script src="lessons/paths-art.js"></script>
+  <script src="chapter.js?v=story1"></script>
   <script src="modules/ch07.js"></script>
   <script src="polish.js"></script>
 </body>

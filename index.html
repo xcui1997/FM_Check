@@ -120,6 +120,7 @@
     }
   </style>
   <link rel="stylesheet" href="./labs.css">
+  <link rel="stylesheet" href="course/lessons/player.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
 
@@ -153,6 +154,7 @@
       </nav>
   </header>
 
+  <div class="first-look" data-lesson="9.3" hidden></div>
   <main class="lab-main flex-1 space-y-4">
     <div class="lab-lead">
       <h2><span lang="zh">交换两个节面，辐射图样会变吗？</span><span lang="en">Does swapping the nodal planes change the radiation pattern?</span></h2>
@@ -2292,5 +2294,9 @@
       requestAnimationFrame(animate);
     };
   </script>
+  <script src="course/lessons/player.js"></script>
+  <script src="course/lessons/sources.js"></script>
+  <script src="course/lessons/sources-art.js"></script>
+  <script src="course/lessons/standalone.js"></script>
 </body>
 </html>

@@ -21,6 +21,45 @@
     return n;
   }
 
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seconds=reduceMotion?80:0, running=!reduceMotion, lastTime, raf=0, inView=false;
+  const trace=node('div','trace-window');
+  const cursor=node('i');
+  cursor.id='traceClock';
+  $('seismogram').before(trace);trace.append($('seismogram'),cursor);
+  function race(){
+    const d=+$('distance').value, p=d/6, s=d/3.5;
+    const track=$('raceP').parentElement;
+    track.style.setProperty('--track','calc('+100*d/240+'% - '+80*d/240+'px)');
+    for(const [id,time] of [['raceP',p],['raceS',s]])$(id).style.setProperty('--run',Math.min(1,seconds/time)*100+'%');
+    const label=running?T('Ⅱ 暂停','Ⅱ Pause'):seconds>=80?T('↻ 再比一次','↻ Race again'):T('▶ 播放','▶ Play');
+    if($('racePlay').textContent!==label)$('racePlay').textContent=label;
+    const status=seconds<p?T('一起出发，蓝色跑得快！','Blue pulls ahead!'):seconds<s?T('P 波先到，S 波还在路上。','P is here. S is on the way.'):T('S 波也到了，相差 ','S arrives ')+(s-p).toFixed(1)+T(' 秒。',' s later.');
+    if($('raceStatus').textContent!==status)$('raceStatus').textContent=status;
+    cursor.style.left=(9+(trace.clientWidth-32)*seconds/80)+'px';
+  }
+  function clock(time) {
+    raf=0;
+    if(!running||!inView||document.hidden)return;
+    seconds=Math.min(80,seconds+Math.min(100,time-lastTime)*.006);
+    lastTime=time;
+    if(seconds>=80)running=false;
+    race();
+    if(running)raf=requestAnimationFrame(clock);
+  }
+  function wake(){
+    race();lastTime=performance.now();
+    if(!raf && running)raf=requestAnimationFrame(clock);
+  }
+  $('racePlay').onclick=()=>{
+    if(seconds>=80)seconds=0;
+    running=!running;wake();
+  };
+  $('distance').addEventListener('input',()=>{seconds=reduceMotion?80:0;running=!reduceMotion;wake();});
+  new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;wake();}).observe($('raceP'));
+  document.addEventListener('visibilitychange',wake);
+  window.addEventListener('resize',race);
+
   // An illustrative single-component trace, with physical arrival times in a homogeneous medium.
   function seismogram() {
     const canvas = $('seismogram');
@@ -259,6 +298,9 @@
       el.textContent = el.dataset[lang];
     }
     for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(lang === b.dataset.lang));
+    $('tryForce').href='course/ch02.html?lang='+lang+'#2.1';
+    $('book').href='course/book-'+lang+'.pdf';
+    race();
     $('reviewLink').href = 'course/review.html?lang=' + lang;
     $('progress').setAttribute('aria-label',T('学习进度','Learning progress'));
     $('query').placeholder = T('搜索中英文标题、节号','Search titles or section numbers');

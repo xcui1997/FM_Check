@@ -8,6 +8,14 @@
 
 **[Open the interactive seismology course](course.html?lang=en)** · [Section plans](course/PLAN.md) · [Review notes](course/review.html) · [Verification table](course/acceptance.csv) · [Full change log](course/CHANGES.md)
 
+## Learn with pictures
+
+Each of the 84 lessons begins with an animated question. Try [squeezing a rock](https://xcui1997.github.io/FM_Check/course/ch02.html?lang=en#2.1), [moving a grid](https://xcui1997.github.io/FM_Check/course/ch02.html?lang=en#2.2), or [following a wave through layers](https://xcui1997.github.io/FM_Check/course/ch04.html?lang=en#4.2). Tap the picture to pause, drag sideways to scrub, or tap a numbered step to play it by itself. Use the speed button to slow it down. The player starts paused when your device requests reduced motion. Each of the five specialty labs opens with a matching chapter 9 animation.
+
+The pictures exaggerate small movements. The damping example in Chapter 2 uses a separate spring model. Only **Try this step in the lab** transfers settings into the quantitative experiment. The [English picture book](course/book-en.pdf) and [Chinese picture book](course/book-zh.pdf) show all 260 steps. Tap the green box or scan its code for the matching online animation.
+
+To regenerate the books, run `node tools/picture-book.cjs` with Playwright, Chromium and Python ReportLab. Run `node tools/check-lessons.cjs` for browser checks. You can set `CHROME` and `PY` to local executable paths. The original section review and verification files describe the numerical labs.
+
 The bilingual course follows the second edition of Peter M. Shearer's *Introduction to Seismology*. It covers 11 chapters, 5 appendices, and 84 section labs. Keep `course.html` next to the `course/` folder and open it in a browser for offline study. Search for a topic, choose a preset, adjust the parameters, and try the self-check. On a phone, switch between the diagram and the plot or enlarge either view. Use the arrow keys or touch a plot to inspect samples, and select CSV to save the data and settings. A manual checkmark does not count as a passed self-check. Browsers may isolate progress by file when opening local pages.
 
 The five specialty labs below link back to the course catalog. Use their interactive views to connect fault geometry, moment tensors, and rupture models with the radiation patterns, seismograms, and spectra they produce.

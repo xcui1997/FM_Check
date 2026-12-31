@@ -8,6 +8,14 @@
 
 **[打开《地震学导论》全书交互课程](course.html?lang=zh)** · [分节教学设计](course/PLAN.zh-CN.md) · [逐节核验记录](course/review.html?lang=zh) · [验收清单](course/acceptance.zh-CN.csv) · [完整变更清单](course/CHANGES.zh-CN.md)
 
+## 先看动画
+
+每节从一个生活中的小问题开始。可以先看[挤压石头](https://xcui1997.github.io/FM_Check/course/ch02.html?lang=zh#2.1)、[方格变形](https://xcui1997.github.io/FM_Check/course/ch02.html?lang=zh#2.2)或[波穿过地层](https://xcui1997.github.io/FM_Check/course/ch04.html?lang=zh#4.2)。轻点画面暂停，左右拖动回看，点步骤按钮单独播放这一段。点倍速按钮可切换到半速。设备开启“减少动态效果”时，动画会停在第一步，等你按播放。5 个专题实验也配有第 9 章的相关动画。
+
+示意图会放大细微的变化。第 2 章的阻尼演示使用独立的弹簧模型。点击“用这一步做实验”可以把当前的设置带入下方的定量实验。[中文图解讲义](course/book-zh.pdf)和[英文图解讲义](course/book-en.pdf)各收录 260 步图解，点击绿色区域或扫码可以播放对应的在线动画。
+
+安装 Playwright、Chromium 和 Python ReportLab 后，运行 `node tools/picture-book.cjs` 可重新生成两本讲义。运行 `node tools/check-lessons.cjs` 可检查动画与传参。可用环境变量 `CHROME` 和 `PY` 指定可执行程序路径。原有的逐节审核记录和验收清单对应定量实验。
+
 直接打开任意页面均默认使用英文。点页首“中文”切换，当前地址和后续课程链接会保留选择。
 
 课程依据 Peter M. Shearer 第二版教材编排，涵盖 11 章、5 个附录和 84 节实验。下载后请保留 `course.html` 与 `course/` 的相对位置，在浏览器打开 `course.html` 即可离线学习。用目录检索关键词，选择实验预设，调节参数并完成自检。手机上可切换示意图和曲线，点“放大”查看细节。轻触曲线或按左右键可读最近采样点，点 CSV 可保存数据与当前参数。学习清单和自检通过分开记录，直接打开本地文件时浏览器可能隔离各页进度。

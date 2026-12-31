@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Introduction to Seismology · Interactive labs</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cpath d='M2 16h6l3-6 4 16 4-21 3 14 2-3h6' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="course/home.css">
+  <link rel="stylesheet" href="course/home.css?v=story1">
   <script defer src="course/catalog.js"></script>
-  <script defer src="course/home.js"></script>
+  <script defer src="course/home.js?v=story1"></script>
 </head>
 <body id="top">
   <header>
@@ -34,8 +34,12 @@
           <div class="eyebrow" data-en="Peter M. Shearer · 2nd Edition" data-zh="Peter M. Shearer · 第 2 版">Peter M. Shearer · 2nd Edition</div>
           <h1 data-en="Introduction to Seismology" data-zh="地震学导论">Introduction to Seismology</h1>
           <div class="subtitle" lang="en">Introduction to Seismology</div>
-          <p data-en="How far did the waves travel? Change the source distance and compare the P and S arrival times." data-zh="从一条地震记录出发。调节震源距，观察先后到达的 P 波和 S 波之间相差多少秒。">How far did the waves travel? Change the source distance and compare the P and S arrival times.</p>
+          <p data-en="Two waves set off together. Which one gets there first? Watch the race, then try moving the station farther away." data-zh="两列波一起出发，谁先跑到小房子？看看这场比赛，再把小房子挪远一点试试。">Two waves set off together. Which one gets there first? Watch the race, then try moving the station farther away.</p>
           <a class="start" id="start" href="course/ch01.html?lang=en#1.1"><span data-en="Start with Chapter 1" data-zh="从第 1 章开始">Start with Chapter 1</span> <span aria-hidden="true">→</span></a>
+          <div class="story-links">
+            <a id="tryForce" href="course/ch02.html?lang=en#2.1" data-en="Watch a rock squeeze →" data-zh="看动画 · 挤一挤石头 →">Watch a rock squeeze →</a>
+            <a id="book" href="course/book-en.pdf" data-en="Picture book · PDF ↓" data-zh="图解讲义 · PDF ↓">Picture book · PDF ↓</a>
+          </div>
           <a id="resume" hidden></a>
         </section>
         <figure>
@@ -43,6 +47,12 @@
             <strong data-en="Synthetic seismogram" data-zh="合成地震图">Synthetic seismogram</strong>
             <output id="timeGap" for="distance" aria-live="polite" aria-label="S − P time gap" data-en-aria-label="P–S arrival time gap">—</output>
           </figcaption>
+          <div class="race">
+            <div class="lane" id="raceP"><b>P</b><span><i></i></span></div>
+            <div class="lane" id="raceS"><b>S</b><span><i></i></span></div>
+            <svg viewBox="0 0 40 40" fill="none" stroke="#204368" stroke-width="2.6"><path d="M6 16v19h28V16L20 4Z" fill="white"/><path d="M1 20L20 3l19 17M16 35V22h8v13"/></svg>
+          </div>
+          <div class="race-controls"><button id="racePlay" type="button">▶</button><span id="raceStatus"></span></div>
           <canvas id="seismogram" role="img" aria-label="P and S arrivals on the synthetic seismogram" data-en-aria-label="P and S arrivals on the synthetic seismogram" aria-describedby="seismogramDesc"></canvas>
           <p class="sr-only" id="seismogramDesc" data-en="The P wave arrives first. The time gap to the larger S wave grows with distance." data-zh="波形示意先到达的 P 波与后到达且振幅更大的 S 波，二者时差随震源距增大。">The P wave arrives first. The time gap to the larger S wave grows with distance.</p>
           <div class="tune">

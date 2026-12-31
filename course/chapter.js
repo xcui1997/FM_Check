@@ -24,7 +24,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const all = COURSE.flatMap(c => c.sections.map(s => ({ ...s, chapter: c })));
   const route = s => (s.chapter === chapter ? '' : file(s.chapter) + '.html?lang=' + lang) + '#' + s.id;
   const controls = new Map();
-  let sec, model, result, choice, frame, lastTick, phase, activePreset;
+  let lesson, sec, model, result, choice, frame, lastTick, phase, activePreset;
   const view = window.CourseFigures({ t, $ , data: () => result, lang: () => lang, stop, fail });
   const rangeFill = input => input.style.setProperty('--progress',
     (100 * (input.valueAsNumber - Number(input.min)) / (input.max - input.min)) + '%');
@@ -249,6 +249,11 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   function render(keep = false) {
     stop();
+    const position = keep && lesson ? lesson.position : 0;
+    const auto = !keep || !lesson || lesson.running;
+    lesson?.destroy();
+    lesson = null;
+    $('firstLook').hidden = true;
     const previous = keep && model ? {values:values(),phase} : null;
     if (!keep) choice = null;
     controls.clear();
@@ -257,6 +262,8 @@ window.addEventListener('DOMContentLoaded', () => {
     const id = location.hash.slice(1).replace(/^section[-_]?/i,'');
     sec = chapter.sections.find(s => s.id === id) || chapter.sections[0];
     labels();
+    $('bookLink').textContent = t('下载图解讲义 ↗','Picture book ↗');
+    $('bookLink').href = 'book-'+lang+'.pdf#page='+(all.findIndex(s=>s.id===sec.id)+3);
     const areas = ['expActions','figureTabs','figures','expArea','theoryArea','stepsArea','quizArea'];
     try {
       model = window.__REG[sec.id](t);
@@ -285,6 +292,20 @@ window.addEventListener('DOMContentLoaded', () => {
       $('sectionQuestion').textContent = sec[lang];
       $('sectionIntro').textContent = '';
       fail(error);
+    }
+    if (model && window.FirstLook) {
+      lesson=FirstLook.mount($('firstLook'), {
+        id:sec.id, model, L:t, position, auto,
+        extra:window.springDemo?.(t),
+        transfer:v=>{
+          apply(v,v.$t);
+          const anchor=$('sectionQuestion');
+          anchor.style.scrollMarginTop='130px';
+          anchor.setAttribute('tabindex','-1');
+          anchor.focus({preventScroll:true});
+          anchor.scrollIntoView({block:'start'});
+        }
+      });
     }
   }
   $('quizRetry').onclick = () => { choice = null; quiz(); $('quizOptions').firstChild.focus({preventScroll:true}); };
